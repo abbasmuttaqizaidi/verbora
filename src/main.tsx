@@ -71,6 +71,7 @@ import {
   getSavedUploadPreset,
   saveUploadPreset,
   CLOUDINARY_CLOUD_NAME,
+  HOME_HERO_VIDEO_STORAGE_BYTES,
   MAX_STORAGE_BYTES,
   MAX_STORAGE_MB,
 } from './lib/cloudinary'
@@ -5781,7 +5782,11 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
       ? adminTrainerProfile.photo_size_bytes || 0
       : 0
 
-  const totalUsedStorageBytes = testimonialStorageBytes + courseStorageBytes + trainerStorageBytes
+  const totalUsedStorageBytes =
+    testimonialStorageBytes +
+    courseStorageBytes +
+    trainerStorageBytes +
+    HOME_HERO_VIDEO_STORAGE_BYTES
 
   const usedStorageMB = (totalUsedStorageBytes / (1024 * 1024)).toFixed(1)
   const maxStorageMB = MAX_STORAGE_MB
