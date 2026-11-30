@@ -8,6 +8,8 @@ const SUPABASE_ANON_KEY =
   process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_nIVc7DMCydkRh3jDWP0OPA_tMfbK1Zj'
 
 const COURSE_COLUMNS =
+  'id,title,tagline,short,summary,cover,banner,video,video_size_bytes,fee_amount,discount_percent,display_order,is_visible,is_upcoming,created_at,updated_at'
+const COURSE_NO_BANNER_COLUMNS =
   'id,title,tagline,short,summary,cover,video,video_size_bytes,fee_amount,discount_percent,display_order,is_visible,is_upcoming,created_at,updated_at'
 const COURSE_NO_VIDEO_COLUMNS =
   'id,title,tagline,short,summary,cover,fee_amount,discount_percent,display_order,is_visible,is_upcoming,created_at,updated_at'
@@ -49,7 +51,25 @@ async function fetchVisibleCourses() {
       `courses?select=${COURSE_COLUMNS}&is_visible=eq.true&order=display_order.asc`
     )
   } catch (err: any) {
-    const body = String(err?.body || '')
+    const body = String(err?.body || '').toLowerCase()
+    if (err?.status === 400 && (body.includes('banner') || body.includes('banner_size_bytes'))) {
+      try {
+        return await fetchSupabaseTable(
+          `courses?select=${COURSE_NO_BANNER_COLUMNS}&is_visible=eq.true&order=display_order.asc`
+        )
+      } catch (nestedErr: any) {
+        const nestedBody = String(nestedErr?.body || '').toLowerCase()
+        if (nestedErr?.status === 400 && (nestedBody.includes('video') || nestedBody.includes('video_size_bytes'))) {
+          try {
+            return await fetchSupabaseTable(
+              `courses?select=${COURSE_NO_VIDEO_COLUMNS}&is_visible=eq.true&order=display_order.asc`
+            )
+          } catch {
+            // fall through to legacy check
+          }
+        }
+      }
+    }
     if (err?.status === 400 && (body.includes('video') || body.includes('video_size_bytes'))) {
       try {
         return await fetchSupabaseTable(

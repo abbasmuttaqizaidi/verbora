@@ -25,7 +25,7 @@ import {
   Quote, HeartHandshake, Target, Award, BadgeCheck, ShieldCheck,
   MapPin, Send, Lock, KeyRound, RefreshCw, Trash2, Download, LogOut,
   Eye, EyeOff, Database, Inbox, Calendar, AlertCircle, FileText,
-  Plus, Edit3, Image, Upload, Video, ExternalLink, ArrowLeft, HardDrive, BookOpen, UserCheck, Trophy,
+  Plus, Edit3, Image, Upload, Video, ExternalLink, ArrowLeft, HardDrive, BookOpen, UserCheck, Trophy, GripVertical, Dumbbell,
 } from 'lucide-react'
 import './styles.css'
 import './adjustments.css'
@@ -35,6 +35,7 @@ import {
   LeadStats,
   LeadStatus,
   LeadSummary,
+  LeadType,
   LeadsPageResult,
   Testimonial,
   Course,
@@ -46,8 +47,14 @@ import {
 import { sanitizeRichHtml, stripHtmlToText } from './lib/richText'
 import { TrainerListEditor } from './components/TrainerListEditor'
 import {
+  BannerCropModal,
+  COURSE_BANNER_HEIGHT,
+  COURSE_BANNER_WIDTH,
+  COURSE_COVER_HEIGHT,
+  COURSE_COVER_WIDTH,
+} from './components/BannerCropModal'
+import {
   readCachedTestimonials,
-  readCachedTrainerProfile,
   writeCachedTrainerProfile,
   readCachedContestConfig,
   writeCachedContestConfig,
@@ -148,7 +155,7 @@ const courses = [
     summary: 'Master high-stakes stakeholder conversations, strategic persuasion, leadership presence, and crisp executive storytelling.',
     icon: Target,
     iconClass: 'aqua',
-    cover: 'https://res.cloudinary.com/mtjv4nu9/image/upload/v1795809129/verbora/courses/executive-communication.png',
+    cover: '/assets/courses-cover/executive-communication.png',
     topics: ['Boardroom & stakeholder pitching', 'Persuasive framing & conciseness', 'Handling tough Q&A with poise', 'Cross-cultural leadership fluency'],
   },
 ]
@@ -158,8 +165,11 @@ const courses = [
  * WHATSAPP DEMO BOOKING & POPUP CONFIGURATION
  * =========================================================================
  */
-export const WHATSAPP_PHONE_NUMBER = '919876543210'
+export const WHATSAPP_PHONE_NUMBER = '916362747891'
+export const OFFICIAL_PHONE_TEL = '+916362747891'
+export const OFFICIAL_PHONE_DISPLAY = '+916362747891'
 export const OFFICIAL_EMAIL = 'connect@verbora.in'
+export const OFFICIAL_ADDRESS = 'SG Palya, Bangalore, Karnataka 560029'
 
 // 48 Hours Cooldown: 48 * 60 * 60 * 1000 = 172,800,000 milliseconds
 export const POPUP_COOLDOWN_MS = 48 * 60 * 60 * 1000
@@ -214,7 +224,16 @@ function Brand({ light = false, compact = false, dark = false }: { light?: boole
   )
 }
 
-function DemoForm({ inModal = false, defaultCourse }: { inModal?: boolean; defaultCourse?: CourseId }) {
+function DemoForm({
+  inModal = false,
+  defaultCourse,
+  mode = 'demo',
+}: {
+  inModal?: boolean
+  defaultCourse?: CourseId
+  mode?: 'demo' | 'comm-gym'
+}) {
+  const isCommGymMode = mode === 'comm-gym'
   const { courses: dynamicCourses } = useMergedCourses()
   const [values, setValues] = useState<DemoValues>(() => ({
     name: '',
@@ -238,7 +257,7 @@ function DemoForm({ inModal = false, defaultCourse }: { inModal?: boolean; defau
     if (values.name.trim().length < 2) {
       return setError('Please enter your full name.')
     }
-    if (!values.course) {
+    if (!isCommGymMode && !values.course) {
       return setError('Please select a course to continue.')
     }
     if (values.email.trim() && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(values.email.trim())) {
@@ -248,23 +267,33 @@ function DemoForm({ inModal = false, defaultCourse }: { inModal?: boolean; defau
       return setError('Please enter a valid 10-digit phone number.')
     }
 
-    const selectedCourse = dynamicCourses.find(c => c.id === values.course)?.title || values.course
+    const selectedCourse = isCommGymMode
+      ? 'Communication Gym'
+      : dynamicCourses.find(c => c.id === values.course)?.title || values.course
     setSubmitting(true)
     setError('')
 
     try {
       const res = await api.leads.createLead({
-        lead_type: 'demo-booking',
+        lead_type: isCommGymMode ? 'comm-gym' : 'demo-booking',
         name: values.name.trim(),
         email: values.email.trim() || undefined,
         phone: values.phone.trim(),
         course: selectedCourse,
-        source: inModal ? 'popup-modal' : 'floating-card',
+        source: isCommGymMode ? 'comm-gym' : (inModal ? 'popup-modal' : 'floating-card'),
+        notes: isCommGymMode
+          ? 'Joined via Communication Gym section CTA (₹1,299/Month).'
+          : undefined,
         status: 'new',
       })
 
       if (!res.success) {
-        setError(res.error || 'Could not submit your demo request. Please try again.')
+        setError(
+          res.error ||
+            (isCommGymMode
+              ? 'Could not submit your membership request. Please try again.'
+              : 'Could not submit your demo request. Please try again.')
+        )
         return
       }
 
@@ -273,7 +302,12 @@ function DemoForm({ inModal = false, defaultCourse }: { inModal?: boolean; defau
       setPhase('done')
       recordPopupDismissed()
     } catch (err: any) {
-      setError(err?.message || 'Could not submit your demo request. Please try again.')
+      setError(
+        err?.message ||
+          (isCommGymMode
+            ? 'Could not submit your membership request. Please try again.'
+            : 'Could not submit your demo request. Please try again.')
+      )
     } finally {
       setSubmitting(false)
     }
@@ -283,8 +317,17 @@ function DemoForm({ inModal = false, defaultCourse }: { inModal?: boolean; defau
     <div className={`demo-card modern-demo-card ${inModal ? 'demo-card-modal' : ''}`} id={inModal ? undefined : 'demo-form'}>
       {/* Top Header */}
       <div className="modern-demo-header">
-        <h2>Book Your Free <span>Demo Session</span></h2>
-        <p>Experience our live spoken English coaching and get personalized feedback from our trainer desk.</p>
+        {isCommGymMode ? (
+          <>
+            <h2>Join the <span>Communication Gym</span></h2>
+            <p>₹1,299/Month · 3 live group sessions per week · Limited to 10 members per batch.</p>
+          </>
+        ) : (
+          <>
+            <h2>Book Your Free <span>Demo Session</span></h2>
+            <p>Experience our live spoken English coaching and get personalized feedback from our trainer desk.</p>
+          </>
+        )}
       </div>
 
       {phase === 'done' ? (
@@ -292,14 +335,18 @@ function DemoForm({ inModal = false, defaultCourse }: { inModal?: boolean; defau
           <div className="success-icon-wrap">
             <CheckCircle2 size={44} />
           </div>
-          <h3>Demo Request Received!</h3>
-          <p>Thank you! Your free demo session request has been saved. Our team will reach out to you shortly to schedule your slot.</p>
+          <h3>{isCommGymMode ? 'Membership Request Received!' : 'Demo Request Received!'}</h3>
+          <p>
+            {isCommGymMode
+              ? 'Thank you! Your VERBORA Communication Gym inquiry has been saved. Our team will reach out to you shortly with batch timings.'
+              : 'Thank you! Your free demo session request has been saved. Our team will reach out to you shortly to schedule your slot.'}
+          </p>
           <button
             type="button"
             className="modern-reset-btn"
             onClick={() => { setPhase('idle'); setValues({ name: '', email: '', phone: '', course: defaultCourse || '' }) }}
           >
-            Book another demo
+            {isCommGymMode ? 'Submit another inquiry' : 'Book another demo'}
           </button>
         </div>
       ) : (
@@ -320,26 +367,44 @@ function DemoForm({ inModal = false, defaultCourse }: { inModal?: boolean; defau
               </div>
             </div>
 
-            <div className="form-field-group">
-              <label className="field-label">Select Program <span className="req">*</span></label>
-              <div className="modern-input-field field-select">
-                <GraduationCap size={18} />
-                <select
-                  aria-label="Select course"
-                  value={values.course}
-                  onChange={e => update('course', e.target.value as CourseId | '')}
-                  required
+            {isCommGymMode ? (
+              <div className="form-field-group">
+                <label className="field-label">Membership Plan <span className="req">*</span></label>
+                <div
+                  className="modern-input-field"
+                  style={{
+                    background: '#f0f9ff',
+                    borderColor: '#bae6fd',
+                    color: '#0c4a6e',
+                    fontWeight: 600,
+                  }}
                 >
-                  <option value="">Choose a course...</option>
-                  {dynamicCourses.map(course => (
-                    <option key={course.id} value={course.id}>
-                      {course.title}
-                    </option>
-                  ))}
-                </select>
-                <ChevronDown size={15} className="select-arrow" />
+                  <Dumbbell size={17} />
+                  <span>Communication Gym (₹1,299/mo)</span>
+                </div>
               </div>
-            </div>
+            ) : (
+              <div className="form-field-group">
+                <label className="field-label">Select Program <span className="req">*</span></label>
+                <div className="modern-input-field field-select">
+                  <GraduationCap size={18} />
+                  <select
+                    aria-label="Select course"
+                    value={values.course}
+                    onChange={e => update('course', e.target.value as CourseId | '')}
+                    required
+                  >
+                    <option value="">Choose a course...</option>
+                    {dynamicCourses.map(course => (
+                      <option key={course.id} value={course.id}>
+                        {course.title}
+                      </option>
+                    ))}
+                  </select>
+                  <ChevronDown size={15} className="select-arrow" />
+                </div>
+              </div>
+            )}
           </div>
 
           <div className="form-row-2col">
@@ -379,7 +444,15 @@ function DemoForm({ inModal = false, defaultCourse }: { inModal?: boolean; defau
 
           <button className="primary-button modern-submit-btn" type="submit" disabled={submitting}>
             <Send size={16} />
-            <span>{submitting ? 'Submitting Demo Request...' : 'Book Free Demo Session'}</span>
+            <span>
+              {submitting
+                ? isCommGymMode
+                  ? 'Submitting Request...'
+                  : 'Submitting Demo Request...'
+                : isCommGymMode
+                  ? 'Join Communication Gym'
+                  : 'Book Free Demo Session'}
+            </span>
             <MoveRight size={16} />
           </button>
         </form>
@@ -431,7 +504,7 @@ function SiteHeader({ onDemo }: { onDemo: () => void }) {
       .toLowerCase()
       .includes(search.toLowerCase())
   )
-  const isHome = location === '/'
+  const isHome = location === '/' || location === '/home'
   const isAbout = location === '/about'
   const isTrainer = location === '/trainer' || location === '/trainers'
   const isStories = location === '/stories' || location === '/success-stories'
@@ -487,8 +560,13 @@ function SiteHeader({ onDemo }: { onDemo: () => void }) {
           {showContestLink && (
             <Link to="/contest" className={`nav-item nav-contest-link ${isContest ? 'nav-active' : ''}`} onClick={() => setMenuOpen(false)}>
               <span className="nav-contest-label-wrap">
-                <span className="nav-contest-dot" aria-hidden="true" />
+                <svg className="nav-contest-yt-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
+                  <circle cx="12" cy="12" r="2.4" fill="currentColor" />
+                  <path className="yt-wave-inner" d="M8.46 8.46a5 5 0 0 0 0 7.08M15.54 8.46a5 5 0 0 1 0 7.08" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+                  <path className="yt-wave-outer" d="M5.64 5.64a9 9 0 0 0 0 12.72M18.36 5.64a9 9 0 0 1 0 12.72" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
+                </svg>
                 <span>Contest</span>
+                <span className="nav-contest-live-tag">LIVE</span>
               </span>
               <ChevronRight size={15} className="mobile-link-arrow" />
             </Link>
@@ -510,7 +588,7 @@ function SiteHeader({ onDemo }: { onDemo: () => void }) {
         </nav>
         <div className="header-actions">
           <button className={`search-button ${searchOpen ? 'search-active' : ''}`} aria-label="Search courses" onClick={toggleSearch}><Search size={20} /></button>
-          <button className="primary-button header-join" onClick={onDemo}>Join Now <MoveRight size={15} /></button>
+          <button className="primary-button header-join" onClick={onDemo}>Book Free Demo <MoveRight size={15} /></button>
           <button className={`mobile-menu ${menuOpen ? 'menu-active' : ''}`} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={toggleMenu}>{menuOpen ? <X /> : <Menu />}</button>
         </div>
       </div>
@@ -555,7 +633,7 @@ function Hero() {
           preload="metadata"
         >
           <source
-            src="https://res.cloudinary.com/mtjv4nu9/video/upload/v1795687985/VIDEO-2026-11-25-15-59-08_2.mp4"
+            src="https://res.cloudinary.com/mtjv4nu9/video/upload/v1796039181/WhatsApp_Video_2026-11-30_at_1.21.06_PM.mp4"
             type="video/mp4"
           />
         </video>
@@ -614,13 +692,40 @@ function Hero() {
 }
 
 function CourseGridCard({ course }: { course: ReturnType<typeof useMergedCourses>['courses'][number] }) {
+  const localCoverFallback = `/assets/courses-cover/${course.id}.png`
+  const coverSrc = course.cover || (course.is_upcoming ? localCoverFallback : '')
+
+  const cardBody = (
+    <>
+      {coverSrc && (
+        <img
+          src={coverSrc}
+          alt={course.title}
+          className={`course-card-img ${course.is_upcoming ? 'is-blurred' : ''}`}
+          onError={e => {
+            if (!e.currentTarget.dataset.fallbackTried && e.currentTarget.getAttribute('src') !== localCoverFallback) {
+              e.currentTarget.dataset.fallbackTried = '1'
+              e.currentTarget.src = localCoverFallback
+            } else {
+              e.currentTarget.style.display = 'none'
+            }
+          }}
+        />
+      )}
+      {course.is_upcoming && (
+        <span className="course-card-upcoming-badge">Coming Soon</span>
+      )}
+      <div className="course-card-overlay">
+        <strong className="course-card-heading">{course.title}</strong>
+        <span className="course-card-subheading">{course.short}</span>
+      </div>
+    </>
+  )
+
   if (course.is_upcoming) {
     return (
       <div className="course-card is-upcoming" aria-label={`${course.title} — Coming Soon`}>
-        <div className="course-card-upcoming-body">
-          <strong className="course-card-upcoming-title">{course.title}</strong>
-          <span className="course-card-upcoming-badge">Coming Soon</span>
-        </div>
+        {cardBody}
       </div>
     )
   }
@@ -631,14 +736,7 @@ function CourseGridCard({ course }: { course: ReturnType<typeof useMergedCourses
       params={{ courseSlug: course.id }}
       className="course-card"
     >
-      {course.cover && <img src={course.cover} alt={course.title} className="course-card-img" />}
-      <div className="course-card-overlay">
-        <span className="course-card-icon-wrap">
-          <course.icon size={19} strokeWidth={2.4} />
-        </span>
-        <strong className="course-card-heading">{course.title}</strong>
-        <span className="course-card-subheading">{course.short}</span>
-      </div>
+      {cardBody}
     </Link>
   )
 }
@@ -655,6 +753,7 @@ function CoursesSection() {
   return (
     <section className="courses-section" id="courses">
       <div className="home-row-header">
+        <span className="home-courses-pill">Our Courses</span>
         <h2 className="home-row-title">Comprehensive Courses for Your Growth</h2>
         <p className="home-row-sub">Choose a structured program designed to build fluent, confident, and professional speech.</p>
       </div>
@@ -667,7 +766,6 @@ function CoursesSection() {
           ? Array.from({ length: 6 }).map((_, i) => (
               <div key={i} className="course-card course-card-skeleton skeleton-shimmer-dark">
                 <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
-                  <div style={{ width: 38, height: 38, borderRadius: '50%', background: 'rgba(255,255,255,0.16)' }} />
                   <div style={{ height: 16, width: '70%', borderRadius: 4, background: 'rgba(255,255,255,0.22)' }} />
                   <div style={{ height: 12, width: '48%', borderRadius: 4, background: 'rgba(255,255,255,0.15)' }} />
                 </div>
@@ -701,6 +799,7 @@ function TrainerPortraitBox({
   const resolvedSrc = (photoUrl || '').trim() || api.trainer.DEFAULT_TRAINER_PHOTO_URL
   return (
     <img
+      key={resolvedSrc}
       src={resolvedSrc}
       alt={`${name} - Master Communication Coach`}
       className={imgClassName}
@@ -870,44 +969,18 @@ function HomeTrainerSection({ onDemo }: { onDemo: () => void }) {
   )
 }
 
-const WHY_COMPARISONS = [
-  {
-    aspect: 'Speaking Time',
-    typical: 'Crowded batches where you listen passively and speak for 2 minutes.',
-    verbora: '1-on-1 live drills where you speak 80% of every session with instant fixes.',
-  },
-  {
-    aspect: 'Thinking Process',
-    typical: 'Mentally translating from Hindi or mother tongue mid-sentence.',
-    verbora: 'PREP & STAR speech frameworks so ideas flow directly in English.',
-  },
-  {
-    aspect: 'Between Classes',
-    typical: 'No guidance once the video call ends until next week.',
-    verbora: 'Daily WhatsApp voice-note critiques to wire clarity into daily habits.',
-  },
-  {
-    aspect: 'Real Pressure',
-    typical: 'Rehearsed textbook dialogues that fall apart in tough rooms.',
-    verbora: 'Simulated client calls, interviews, and leadership Q&A pushback.',
-  },
-]
-
-const WHY_PILLARS = [
+const WHY_TRUST_POINTS = [
   {
     num: '01',
-    title: 'Safe, Judgment-Free Room',
-    text: 'Hesitation vanishes when you have a dedicated mentor who corrects grammar and tone gently without classroom embarrassment.',
+    text: 'Our approach goes beyond teaching people how to speak. We focus on developing the individual as a whole — their ability to think independently, express ideas, listen actively, handle real-world situations and communicate with confidence.',
   },
   {
     num: '02',
-    title: 'Vocal Authority & Clarity',
-    text: 'Fluency is more than vocabulary. We refine pacing, strategic pauses, and word stress so colleagues listen the first time.',
+    text: "Every learner is different. That's why we believe in personalised guidance, practical experiences, spontaneous speaking exercises and meaningful interactions rather than repetitive lessons.",
   },
   {
     num: '03',
-    title: 'Ready for Real Stakes',
-    text: 'Train directly on your upcoming interviews, stakeholder updates, and client pitches rather than generic worksheets.',
+    text: 'Our vision is bigger than creating fluent speakers. We aspire to build a generation of articulate, confident and independent individuals who can express themselves without fear, lead with conviction and make their voices count.',
   },
 ]
 
@@ -916,77 +989,40 @@ function WhySection({ onDemo }: { onDemo?: () => void } = {}) {
     <section className="home-row-section why-verbora-section" id="about">
       <div className="why-editorial-grid">
         <div className="why-editorial-lead">
-          <span className="why-kicker">Why Verbora?</span>
+          <span className="why-kicker">WHY TRUST VERBORA?</span>
           <h2 className="why-headline">
-            You already know English grammar. <span>You just haven&apos;t trained the reflex to speak.</span>
+            Because every voice deserves to be <span>heard, respected and developed.</span>
           </h2>
           <p className="why-lead-copy">
-            Most professionals read emails and understand meetings effortlessly — yet freeze, translate, or lose impact the moment all eyes turn to them. Verbora replaces passive rules with guided speaking mileage.
+            At Verbora, we believe communication is not a skill that can be mastered through textbooks, memorised sentences or one-size-fits-all training. It develops in an environment where people feel respected, encouraged to speak, comfortable making mistakes and confident enough to challenge themselves.
           </p>
 
-          <div className="why-ratio-card" aria-label="Session practice breakdown: 80% active speaking and 20% practical frameworks">
-            <div className="why-ratio-header">
-              <span>Inside Every 1-on-1 Session</span>
-              <strong>80% Speaking · 20% Frameworks</strong>
-            </div>
-            <div className="why-ratio-bar">
-              <div className="why-ratio-fill" style={{ width: '80%' }} />
-            </div>
-            <div className="why-ratio-legend">
-              <span>Live voice drills, interruptions &amp; feedback</span>
-              <span>PREP / STAR structure</span>
-            </div>
+          <div className="why-ratio-card why-closing-card">
+            <p className="why-closing-copy">
+              At Verbora, we don&apos;t just train people to communicate. We create an environment where they discover the power of their own voice.
+            </p>
           </div>
 
-          <div className="why-actions-row">
-            {onDemo && (
+          {onDemo && (
+            <div className="why-actions-row">
               <button type="button" className="why-primary-btn" onClick={onDemo}>
                 <span>Book Free 1-on-1 Assessment</span>
                 <MoveRight size={16} strokeWidth={2.2} />
               </button>
-            )}
-            <Link className="why-secondary-link" to="/about">
-              Explore our method
-            </Link>
-          </div>
+            </div>
+          )}
         </div>
 
-        <div className="why-compare-card">
-          <div className="why-compare-top">
-            <span className="why-compare-col-label muted">Typical Spoken Classes</span>
-            <span className="why-compare-col-label brand">The VERBORA Method</span>
-          </div>
-          <div className="why-compare-list">
-            {WHY_COMPARISONS.map(row => (
-              <div className="why-compare-row" key={row.aspect}>
-                <div className="why-compare-cell is-typical">
-                  <X size={14} strokeWidth={2.3} aria-hidden="true" />
-                  <div>
-                    <span className="why-compare-tag">{row.aspect}</span>
-                    <p>{row.typical}</p>
-                  </div>
-                </div>
-                <div className="why-compare-cell is-verbora">
-                  <Check size={14} strokeWidth={2.5} aria-hidden="true" />
-                  <div>
-                    <span className="why-compare-tag">{row.aspect}</span>
-                    <p>{row.verbora}</p>
-                  </div>
-                </div>
+        <div className="why-compare-card why-belief-card">
+          <div className="why-belief-list">
+            {WHY_TRUST_POINTS.map(point => (
+              <div className="why-belief-row" key={point.num}>
+                <span className="why-belief-badge">{point.num}</span>
+                <p className="why-belief-text">{point.text}</p>
               </div>
             ))}
           </div>
         </div>
-      </div>
-
-      <div className="why-pillars-strip">
-        {WHY_PILLARS.map(pillar => (
-          <div className="why-pillar-item" key={pillar.num}>
-            <span className="why-pillar-num">{pillar.num}</span>
-            <h3 className="why-pillar-title">{pillar.title}</h3>
-            <p className="why-pillar-text">{pillar.text}</p>
-          </div>
-        ))}
       </div>
     </section>
   )
@@ -1311,10 +1347,11 @@ export function useCoursesQuery() {
 export function useTrainerProfileQuery() {
   return useQuery({
     queryKey: ['trainer-profile'],
-    initialData: () => readCachedTrainerProfile(),
-    initialDataUpdatedAt: 0,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
     queryFn: async () => {
-      const data = await api.home.getPublicHomeData()
+      const data = await api.home.getPublicHomeData(true)
       return data.trainerProfile
     },
   })
@@ -1348,125 +1385,193 @@ export function useContestConfigQuery(liveRefresh = false) {
   })
 }
 
-function HomeContestSection() {
-  const { data: loadedContest, isLoading } = useContestConfigQuery()
-  const showSkeleton = isLoading && !loadedContest
-  const contest = loadedContest || api.contest.DEFAULT_CONTEST_CONFIG
+const GYM_HIGHLIGHTS = [
+  { Icon: UsersRound, line1: 'Only', line2: '10 Members' },
+  { Icon: Calendar, line1: '3 Days', line2: 'a Week' },
+  { Icon: Star, line1: 'Interactive', line2: 'Sessions' },
+  { Icon: Rocket, line1: 'Confidence', line2: 'for Life' },
+]
 
-  if (showSkeleton) {
-    return (
-      <section className="home-row-section home-contest-section" id="contest" aria-busy="true">
-        <div className="home-contest-card is-skeleton">
-          <div className="home-contest-grid">
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 14 }}>
-              <div className="skeleton-shimmer-dark" style={{ height: 24, width: 170, borderRadius: 999 }} />
-              <div className="skeleton-shimmer-dark" style={{ height: 38, width: '88%', borderRadius: 8 }} />
-              <div className="skeleton-shimmer-dark" style={{ height: 42, width: '95%', borderRadius: 8 }} />
-              <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-                <div className="skeleton-shimmer-dark" style={{ height: 54, width: 170, borderRadius: 12 }} />
-                <div className="skeleton-shimmer-dark" style={{ height: 54, width: 170, borderRadius: 12 }} />
-              </div>
-              <div style={{ display: 'flex', gap: 12 }}>
-                <div className="skeleton-shimmer-dark" style={{ height: 44, width: 175, borderRadius: 999 }} />
-                <div className="skeleton-shimmer-dark" style={{ height: 44, width: 160, borderRadius: 999 }} />
-              </div>
-            </div>
-            <div className="home-contest-steps-glass" style={{ gap: 12 }}>
-              <div className="skeleton-shimmer-dark" style={{ height: 20, width: 150, borderRadius: 6 }} />
-              <div className="skeleton-shimmer-dark" style={{ height: 54, width: '100%', borderRadius: 12 }} />
-              <div className="skeleton-shimmer-dark" style={{ height: 54, width: '100%', borderRadius: 12 }} />
-              <div className="skeleton-shimmer-dark" style={{ height: 54, width: '100%', borderRadius: 12 }} />
-            </div>
-          </div>
-        </div>
-      </section>
-    )
-  }
-
-  if (!contest.is_active) return null
-
-  const showHomePrizes = contest.show_prizes !== false && contest.prizes.length > 0
-  const showHomeSteps = contest.show_steps !== false && contest.steps.length > 0
-
+function TheaterMasksIcon() {
   return (
-    <section className="home-row-section home-contest-section" id="contest">
-      <div className="home-contest-card">
-        <div className="home-contest-glow" aria-hidden="true" />
-        <div className={`home-contest-grid ${showHomeSteps ? '' : 'is-single-col'}`}>
-          <div className="home-contest-copy">
-            <div className="home-contest-top-badges">
-              <span className="home-contest-live-badge">
-                <span className="home-contest-live-dot" aria-hidden="true" />
-                <span>{contest.badge_text}</span>
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M3 4.5c0-.6.4-1 1-1h8c.6 0 1 .4 1 1v5.2c0 3.1-2.2 5.5-5 5.5s-5-2.4-5-5.5V4.5Z"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path d="M5.7 7.8h1.5M8.8 7.8h1.5M6.2 10.9c1.1 1.1 2.5 1.1 3.6 0" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+      <path
+        d="M11 8.5h9c.6 0 1 .4 1 1v4.8c0 3-2.2 5.4-5 5.4-2.1 0-3.9-1.3-4.6-3.3"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path d="M13.8 12.2h1.4M17 12.2h1.4M14.2 15.8c1-.9 2.5-.9 3.6 0" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+function GymBulbIcon() {
+  return (
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12 2.2v1.6M5.1 5.1l1.1 1.1M18.9 5.1l-1.1 1.1M2.5 11.5h1.6M19.9 11.5h1.6"
+        stroke="#fde047"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M8.5 15.2c-1.4-1-2.3-2.6-2.3-4.4a5.8 5.8 0 1 1 11.6 0c0 1.8-.9 3.4-2.3 4.4-.5.4-.8 1-.9 1.6H9.4c-.1-.6-.4-1.2-.9-1.6Z"
+        fill="#facc15"
+        fillOpacity="0.24"
+        stroke="#fde047"
+        strokeWidth="1.8"
+        strokeLinejoin="round"
+      />
+      <path d="M9.6 19.3h4.8M10.4 21.5h3.2" stroke="#bae6fd" strokeWidth="1.8" strokeLinecap="round" />
+    </svg>
+  )
+}
+
+const GYM_ACTIVITIES = [
+  { label: 'Group Discussions', Icon: MessageCircle },
+  { label: 'Debates & Role Plays', Icon: UsersRound },
+  { label: 'Extempore Speaking', Icon: Mic2 },
+  { label: 'English Learning', Icon: BookOpen },
+  { label: 'Storytelling & More!', Icon: TheaterMasksIcon },
+]
+
+const GYM_STEPS = [
+  {
+    step: '01',
+    title: 'Join a Small Group',
+    desc: 'Learn alongside 9 other enthusiastic learners from different walks of life.',
+  },
+  {
+    step: '02',
+    title: 'Train Three Days a Week',
+    desc: 'Participate in debates, role plays, impromptu speaking and English practice.',
+  },
+  {
+    step: '03',
+    title: 'Build Confidence',
+    desc: 'Get personalised feedback and see your progress.',
+  },
+]
+
+function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
+  return (
+    <section className="home-row-section comm-gym-section" id="communication-gym" aria-label="VERBORA Communication Gym">
+      <div className="comm-gym-card">
+        <div className="comm-gym-glow" aria-hidden="true" />
+        <div className="comm-gym-grid">
+          {/* Left Column: Badges, Hero Copy, 4 Feature Cards, Activities, CTA */}
+          <div className="comm-gym-left">
+            <div className="comm-gym-top-pills">
+              <span className="comm-gym-open-pill">
+                <span className="comm-gym-open-dot" aria-hidden="true" />
+                <span>Admissions Open</span>
               </span>
-              <span className="home-contest-fee-pill">{contest.entry_fee_label}</span>
+              <span className="comm-gym-price-pill">₹1,299 / Month</span>
             </div>
 
-            <h2 className="home-contest-title">{contest.title}</h2>
-            <p className="home-contest-subtitle">{contest.subtitle}</p>
+            <div className="comm-gym-heading-block">
+              <span className="comm-gym-brand-kicker">VERBORA</span>
+              <h2 className="comm-gym-title">Communication Gym</h2>
+              <p className="comm-gym-tagline">Speak. Debate. Role-play. Grow.</p>
+            </div>
 
-            {contest.topic && (
-              <div className="home-contest-topic-box">
-                <Mic2 size={16} />
-                <div>
-                  <span className="home-contest-topic-label">Speaking Topic</span>
-                  <strong>{contest.topic}</strong>
+            <p className="comm-gym-desc">
+              A practical communication community where you build fluency, confidence and public-speaking skills through real conversations, interactive activities and consistent practice.
+            </p>
+
+            <div className="comm-gym-highlights">
+              {GYM_HIGHLIGHTS.map(({ Icon, line1, line2 }) => (
+                <div key={line2} className="comm-gym-highlight-card">
+                  <span className="comm-gym-highlight-icon">
+                    <Icon size={21} />
+                  </span>
+                  <div className="comm-gym-highlight-text">
+                    <span>{line1}</span>
+                    <strong>{line2}</strong>
+                  </div>
                 </div>
-              </div>
-            )}
+              ))}
+            </div>
 
-            {showHomePrizes && (
-              <div className="home-contest-prizes-row">
-                {contest.prizes.slice(0, 3).map((prize, idx) => (
-                  <div key={`${prize.rank}-${idx}`} className="home-contest-prize-chip">
-                    <span className="home-contest-prize-rank">{prize.rank}</span>
-                    <strong>{prize.title}</strong>
+            <div className="comm-gym-activities-box">
+              <div className="comm-gym-activities-head">WHAT HAPPENS IN THE GYM?</div>
+              <div className="comm-gym-activities-grid">
+                {GYM_ACTIVITIES.map(({ label, Icon }) => (
+                  <div key={label} className="comm-gym-activity-item">
+                    <span className="comm-gym-activity-icon">
+                      <Icon size={20} />
+                    </span>
+                    <span>{label}</span>
                   </div>
                 ))}
               </div>
-            )}
+            </div>
 
-            <div className="home-contest-actions">
-              <Link to="/contest" className="home-contest-cta-btn">
-                <Trophy size={16} />
-                <span>Enter Contest Now</span>
+            <div className="comm-gym-cta-row">
+              <button type="button" className="comm-gym-cta-btn" onClick={onJoinGym}>
+                <span>Join the Communication Gym</span>
                 <MoveRight size={16} />
-              </Link>
-              <Link to="/contest" className="home-contest-secondary-btn">
-                <span>View Contest Details</span>
-              </Link>
-              <span className="home-contest-deadline">
-                <Clock size={14} />
-                <span>
-                  {api.contest.formatContestSchedule(
-                    contest.start_date,
-                    contest.end_date,
-                    contest.deadline_label
-                  )}
-                </span>
+              </button>
+              <span className="comm-gym-cta-divider" aria-hidden="true" />
+              <span className="comm-gym-batch-note">
+                <UsersRound size={15} />
+                <span>Limited to 10 members per batch</span>
               </span>
             </div>
           </div>
 
-          {showHomeSteps && (
-            <div className="home-contest-steps-glass">
-              <div className="home-contest-steps-head">
-                <Sparkles size={15} />
-                <span>How It Works</span>
+          {/* Center Column: Session Photograph */}
+          <div className="comm-gym-photo-wrap">
+            <img
+              src="https://res.cloudinary.com/mtjv4nu9/image/upload/v1796043940/WhatsApp_Image_2026-11-30_at_1.49.45_PM.jpg"
+              alt="VERBORA Communication Gym live group speaking practice session"
+              className="comm-gym-photo"
+              loading="lazy"
+            />
+          </div>
+
+          {/* Right Column: How It Works + Founding Membership Price Card */}
+          <div className="comm-gym-right">
+            <div className="comm-gym-how-card">
+              <div className="comm-gym-how-head">
+                <GymBulbIcon />
+                <span>HOW IT WORKS</span>
               </div>
-              <div className="home-contest-steps-list">
-                {contest.steps.map((s, idx) => (
-                  <div key={`${s.step}-${idx}`} className="home-contest-step-row">
-                    <span className="home-contest-step-num">{s.step}</span>
-                    <div>
-                      <strong>{s.title}</strong>
-                      <p>{s.desc}</p>
+              <div className="comm-gym-how-list">
+                {GYM_STEPS.map(item => (
+                  <div key={item.step} className="comm-gym-how-step">
+                    <span className="comm-gym-step-num">{item.step}</span>
+                    <div className="comm-gym-step-copy">
+                      <strong>{item.title}</strong>
+                      <p>{item.desc}</p>
                     </div>
                   </div>
                 ))}
               </div>
             </div>
-          )}
+
+            <div className="comm-gym-membership-card">
+              <span className="comm-gym-membership-kicker">FOUNDING MEMBERSHIP</span>
+              <div className="comm-gym-membership-price">
+                <strong>₹1,299</strong>
+                <span>/ month</span>
+              </div>
+              <p className="comm-gym-membership-meta">
+                3 Sessions per Week &nbsp;&bull;&nbsp; 10 Members per Batch
+              </p>
+              <div className="comm-gym-membership-pill">
+                A Practical Speaking Community for Life.
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -1477,7 +1582,8 @@ export function useMergedCourses() {
   const query = useCoursesQuery()
   const merged = useMemo(() => {
     if (Array.isArray(query.data)) {
-      return query.data
+      return [...query.data]
+        .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
         .filter(dynamic => dynamic.is_visible !== false)
         .map(dynamic => {
           const staticCourse = courses.find(c => c.id === dynamic.id)
@@ -1490,6 +1596,7 @@ export function useMergedCourses() {
             icon: staticCourse?.icon || courseIconMap[dynamic.id] || BookOpen,
             iconClass: staticCourse?.iconClass || dynamic.iconClass || 'aqua',
             cover: dynamic.cover === undefined ? (staticCourse?.cover || '') : (dynamic.cover || ''),
+            banner: (dynamic as { banner?: string | null }).banner?.trim() || '',
             video: dynamic.video && dynamic.video.trim() ? dynamic.video.trim() : '',
             topics: staticCourse?.topics || dynamic.topics || [],
             fee_amount: dynamic.fee_amount ?? 4999,
@@ -1503,6 +1610,7 @@ export function useMergedCourses() {
 
     return courses.map((staticCourse, index) => ({
       ...staticCourse,
+      banner: '',
       video: '',
       fee_amount: 4999,
       discount_percent: 0,
@@ -1687,10 +1795,14 @@ function SiteFooter({ onDemo }: { onDemo: () => void }) {
                 <Mail size={14} />
                 <span>{OFFICIAL_EMAIL}</span>
               </a>
-              <a href="tel:+919876543210" className="footer-contact-item">
+              <a href={`tel:${OFFICIAL_PHONE_TEL}`} className="footer-contact-item">
                 <Phone size={14} />
-                <span>+91 98765 43210</span>
+                <span>{OFFICIAL_PHONE_DISPLAY}</span>
               </a>
+              <div className="footer-contact-item">
+                <MapPin size={14} />
+                <span>{OFFICIAL_ADDRESS}</span>
+              </div>
               <div className="footer-contact-item">
                 <Clock size={14} />
                 <span>Mon – Sat: 9 AM – 8 PM</span>
@@ -1719,7 +1831,17 @@ function SiteFooter({ onDemo }: { onDemo: () => void }) {
   )
 }
 
-function DemoModal({ open, onClose, defaultCourse }: { open: boolean; onClose: () => void; defaultCourse?: CourseId }) {
+function DemoModal({
+  open,
+  onClose,
+  defaultCourse,
+  mode = 'demo',
+}: {
+  open: boolean
+  onClose: () => void
+  defaultCourse?: CourseId
+  mode?: 'demo' | 'comm-gym'
+}) {
   useEffect(() => {
     if (!open) return
     const keyDown = (event: KeyboardEvent) => {
@@ -1733,7 +1855,12 @@ function DemoModal({ open, onClose, defaultCourse }: { open: boolean; onClose: (
 
   return (
     <div className="modal-backdrop" onMouseDown={event => { if (event.target === event.currentTarget) onClose() }}>
-      <div className="modal-content" role="dialog" aria-modal="true" aria-label="Book a free demo">
+      <div
+        className="modal-content"
+        role="dialog"
+        aria-modal="true"
+        aria-label={mode === 'comm-gym' ? 'Join the Communication Gym' : 'Book a free demo'}
+      >
         <button
           type="button"
           className="modal-close"
@@ -1743,7 +1870,7 @@ function DemoModal({ open, onClose, defaultCourse }: { open: boolean; onClose: (
         >
           <X size={18} />
         </button>
-        <DemoForm inModal defaultCourse={defaultCourse} />
+        <DemoForm key={mode} inModal defaultCourse={defaultCourse} mode={mode} />
       </div>
     </div>
   )
@@ -1751,7 +1878,15 @@ function DemoModal({ open, onClose, defaultCourse }: { open: boolean; onClose: (
 
 function LandingPage() {
   const [modalOpen, setModalOpen] = useState(false)
-  const showDemo = () => setModalOpen(true)
+  const [modalMode, setModalMode] = useState<'demo' | 'comm-gym'>('demo')
+  const showDemo = () => {
+    setModalMode('demo')
+    setModalOpen(true)
+  }
+  const showJoinGym = () => {
+    setModalMode('comm-gym')
+    setModalOpen(true)
+  }
 
   // Automatic popup on initial visit with 48 hours cooldown
   useEffect(() => {
@@ -1760,6 +1895,7 @@ function LandingPage() {
     // Gentle 1.2s delay for clean entrance after hero loads
     const timer = window.setTimeout(() => {
       if (!isPopupOnCooldown()) {
+        setModalMode('demo')
         setModalOpen(true)
       }
     }, 1200)
@@ -1791,14 +1927,14 @@ function LandingPage() {
         <div className="content-shell without-demo">
           <CoursesSection />
           <PlacementsSection />
-          <HomeContestSection />
+          <CommunicationGymSection onJoinGym={showJoinGym} />
           <WhySection onDemo={showDemo} />
           <HomeTrainerSection onDemo={showDemo} />
           <StoriesSection />
         </div>
       </main>
       <SiteFooter onDemo={showDemo} />
-      <DemoModal open={modalOpen} onClose={handleCloseModal} />
+      <DemoModal open={modalOpen} onClose={handleCloseModal} mode={modalMode} />
     </>
   )
 }
@@ -1816,25 +1952,21 @@ function AboutPage() {
 
   const pillars = [
     {
-      icon: Mic2,
       title: 'Practice Over Theory',
       tag: '80% Speaking Practice',
       desc: 'You can never master speaking just by reading grammar rules. 80% of our session time is dedicated to active speaking drills, thought-flow exercises, and conversational practice.',
     },
     {
-      icon: HeartHandshake,
       title: 'Safe, Zero-Judgment Space',
       tag: 'Empathy First',
       desc: 'Hesitation stems from fear of judgment. Our trainers cultivate a welcoming, patient environment where mistakes are celebrated as milestones of progress.',
     },
     {
-      icon: Target,
       title: 'Personalized Coaching',
       tag: 'Tailored to Your Goal',
       desc: 'Whether preparing for a tech interview, leading team standups, or building daily conversational fluency, your trainer aligns exercises to your exact personal targets.',
     },
     {
-      icon: Sparkles,
       title: 'Real-World Fluency',
       tag: 'Lifelong Transformation',
       desc: 'We focus on practical workplace communication, meeting vocabulary, confident body language, and voice modulation that make you stand out anywhere.',
@@ -1966,9 +2098,6 @@ function AboutPage() {
           <div className="about-values-grid">
             {pillars.map(p => (
               <div key={p.title} className="about-value-card">
-                <span className="value-icon-wrap">
-                  <p.icon size={26} strokeWidth={2.2} />
-                </span>
                 <span className="value-badge">{p.tag}</span>
                 <h3>{p.title}</h3>
                 <p>{p.desc}</p>
@@ -2018,9 +2147,6 @@ function AboutPage() {
         {/* CTA Banner */}
         <section className="about-cta-section">
           <div className="about-cta-card">
-            <span className="cta-sparkle-pill">
-              <Sparkles size={15} /> Your Transformation Starts Here
-            </span>
             <h2>Ready to Speak With <span>Unshakable Confidence?</span></h2>
             <p>Book a free 1-on-1 consultation session with our expert trainers and experience the VERBORA difference.</p>
             <div className="about-cta-buttons">
@@ -2908,7 +3034,7 @@ function ContactPage() {
     },
     {
       q: 'Are sessions conducted online or offline?',
-      a: 'We conduct live interactive video coaching sessions globally via Zoom and Google Meet, featuring breakout conversation rooms, instant screen sharing, and real-time audio critique. Offline immersion workshops are hosted periodically at our New Delhi and Gurugram hubs.',
+      a: `We conduct live interactive video coaching sessions globally via Zoom and Google Meet, featuring breakout conversation rooms, instant screen sharing, and real-time audio critique. Offline workshops and speaking sessions are hosted at our hub in ${OFFICIAL_ADDRESS}.`,
     },
     {
       q: 'What actually happens in the Free Diagnostic Call?',
@@ -2929,18 +3055,18 @@ function ContactPage() {
       icon: MessageCircle,
       title: 'WhatsApp Admissions Desk',
       sub: 'Fastest response · Average 15 mins',
-      value: '+91 98765 43210',
+      value: OFFICIAL_PHONE_DISPLAY,
       actionText: 'Chat on WhatsApp',
-      actionHref: 'https://wa.me/919876543210?text=Hi%20VERBORA%2C%20I%20want%20to%20know%20more%20about%20your%20spoken%20English%20courses',
+      actionHref: `https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=Hi%20VERBORA%2C%20I%20want%20to%20know%20more%20about%20your%20spoken%20English%20courses`,
       badge: 'Recommended',
     },
     {
       icon: Phone,
       title: 'Direct Helpline',
       sub: 'Mon – Sat: 9:00 AM – 8:00 PM IST',
-      value: '+91 98765 43210',
+      value: OFFICIAL_PHONE_DISPLAY,
       actionText: 'Call Now',
-      actionHref: 'tel:+919876543210',
+      actionHref: `tel:${OFFICIAL_PHONE_TEL}`,
     },
     {
       icon: Mail,
@@ -2954,8 +3080,8 @@ function ContactPage() {
       icon: MapPin,
       title: 'Headquarters & Studio',
       sub: 'Live Coaching & Content Studio',
-      value: 'Connaught Place & Cyber City, New Delhi / Gurugram, India',
-      actionText: 'Global Online Classes',
+      value: OFFICIAL_ADDRESS,
+      actionText: 'Bangalore & Global Online Classes',
       actionHref: '#',
     },
   ]
@@ -3018,33 +3144,6 @@ function ContactPage() {
                       </div>
                     </div>
                   ))}
-                </div>
-
-                {/* Batch Schedules Box */}
-                <div className="contact-schedule-box">
-                  <div className="schedule-box-header">
-                    <Clock size={18} />
-                    <strong>Upcoming Batch Timings</strong>
-                  </div>
-                  <div className="schedule-pills">
-                    <div className="schedule-pill">
-                      <span>Morning Batches</span>
-                      <strong>7:30 AM – 9:00 AM IST</strong>
-                    </div>
-                    <div className="schedule-pill">
-                      <span>Evening Batches</span>
-                      <strong>7:00 PM – 8:30 PM IST</strong>
-                    </div>
-                    <div className="schedule-pill">
-                      <span>Night Executive</span>
-                      <strong>8:30 PM – 10:00 PM IST</strong>
-                    </div>
-                    <div className="schedule-pill">
-                      <span>Weekend Cohorts</span>
-                      <strong>Saturdays & Sundays</strong>
-                    </div>
-                  </div>
-                  <small className="schedule-note">★ New cohorts begin every Monday · 1-on-1 sessions scheduled per your personal availability.</small>
                 </div>
               </div>
 
@@ -3382,63 +3481,94 @@ function CourseDetail() {
   }
 
   const discountedPrice = Math.round(course.fee_amount * (1 - course.discount_percent / 100))
+  const localCoverFallback = `/assets/courses-cover/${course.id}.png`
+  const cardCoverFallback = course.cover?.trim() || localCoverFallback
+  const bannerImageSrc = course.banner?.trim() || cardCoverFallback
 
   return (
     <>
       <SiteHeader onDemo={() => setModalOpen(true)} />
       <main className="course-detail-page">
-        <div className="course-detail-banner">
-          <div className="detail-crumb">
-            <Link to="/">Home</Link>
-            <span>/</span>
-            <a href="/#courses">Courses</a>
-            <span>/</span>
-            <strong>{course.title}</strong>
+        <section className="course-detail-banner">
+          <div className="course-detail-banner-bg">
+            <img
+              src={bannerImageSrc}
+              alt={course.title}
+              className="course-detail-banner-img"
+              onError={e => {
+                const img = e.currentTarget
+                const step = img.dataset.fallbackStep || ''
+                if (!step && img.getAttribute('src') !== cardCoverFallback) {
+                  img.dataset.fallbackStep = 'cover'
+                  img.src = cardCoverFallback
+                } else if (step !== 'local' && img.getAttribute('src') !== localCoverFallback) {
+                  img.dataset.fallbackStep = 'local'
+                  img.src = localCoverFallback
+                } else {
+                  img.style.display = 'none'
+                }
+              }}
+            />
           </div>
-          <span className={`course-icon ${course.iconClass}`}>
-            <course.icon size={38} />
-          </span>
-          <h1>{course.title}</h1>
-          <p>{course.tagline}</p>
 
-          {/* Dynamic Fees & Discount Card + CTA */}
-          <div className="course-detail-price-box">
-            <div className="course-detail-price-info">
-              <div className="course-detail-price-meta">
-                <span className="course-detail-price-label">Course Fee</span>
-                {course.discount_percent > 0 && (
-                  <span className="course-detail-discount-tag">
-                    {course.discount_percent}% OFF
-                  </span>
-                )}
+          <div className="course-detail-banner-inner">
+            <div className="course-detail-banner-bar">
+              <div className="course-detail-banner-copy">
+                <div className="detail-crumb">
+                  <Link to="/">Home</Link>
+                  <span>/</span>
+                  <a href="/#courses">Courses</a>
+                  <span>/</span>
+                  <strong>{course.title}</strong>
+                </div>
+                <div className="course-detail-title-row">
+                  <div>
+                    <h1>{course.title}</h1>
+                    <p>{course.tagline}</p>
+                  </div>
+                </div>
               </div>
-              <div className="course-detail-price-row">
-                <span className="course-detail-price-current">
-                  ₹{discountedPrice.toLocaleString('en-IN')}
-                </span>
-                {course.discount_percent > 0 && (
-                  <span className="course-detail-price-original">
-                    ₹{course.fee_amount.toLocaleString('en-IN')}
-                  </span>
-                )}
+
+              {/* Dynamic Fees & Discount Card + CTA */}
+              <div className="course-detail-price-box">
+                <div className="course-detail-price-info">
+                  <div className="course-detail-price-meta">
+                    <span className="course-detail-price-label">Course Fee</span>
+                    {course.discount_percent > 0 && (
+                      <span className="course-detail-discount-tag">
+                        {course.discount_percent}% OFF
+                      </span>
+                    )}
+                  </div>
+                  <div className="course-detail-price-row">
+                    <span className="course-detail-price-current">
+                      ₹{discountedPrice.toLocaleString('en-IN')}
+                    </span>
+                    {course.discount_percent > 0 && (
+                      <span className="course-detail-price-original">
+                        ₹{course.fee_amount.toLocaleString('en-IN')}
+                      </span>
+                    )}
+                  </div>
+                  {course.discount_percent > 0 && (
+                    <span className="course-detail-price-savings">
+                      You save ₹{(course.fee_amount - discountedPrice).toLocaleString('en-IN')}
+                    </span>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  className="primary-button course-detail-cta-btn"
+                  onClick={() => setModalOpen(true)}
+                >
+                  <span>Book a Free Demo</span>
+                  <MoveRight size={16} />
+                </button>
               </div>
-              {course.discount_percent > 0 && (
-                <span className="course-detail-price-savings">
-                  You save ₹{(course.fee_amount - discountedPrice).toLocaleString('en-IN')}
-                </span>
-              )}
             </div>
-
-            <button
-              type="button"
-              className="primary-button course-detail-cta-btn"
-              onClick={() => setModalOpen(true)}
-            >
-              <span>Book a Free Demo</span>
-              <MoveRight size={16} />
-            </button>
           </div>
-        </div>
+        </section>
 
         {course.video && (
           <section className="course-detail-video-section" aria-label={`${course.title} preview video`}>
@@ -3464,7 +3594,6 @@ function CourseDetail() {
         <div className="course-detail-body">
           <div>
             <span className="section-kicker">The Program</span>
-            <h2>Find your voice. <span>Grow your confidence.</span></h2>
             <div
               className="course-detail-rich-text"
               dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(course.summary) }}
@@ -3520,7 +3649,7 @@ function WhatsAppFloatingButton() {
   return (
     <aside className="whatsapp-floating-wrap" aria-label="WhatsApp quick chat">
       <a
-        href="https://wa.me/919876543210?text=Hi%20VERBORA%2C%20I%20want%20to%20know%20more%20about%20your%20spoken%20English%20courses%20and%20book%20a%20free%20demo."
+        href={`https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=Hi%20VERBORA%2C%20I%20want%20to%20know%20more%20about%20your%20spoken%20English%20courses%20and%20book%20a%20free%20demo.`}
         target="_blank"
         rel="noopener noreferrer"
         className="whatsapp-floating-btn"
@@ -3807,7 +3936,7 @@ function ContestPage() {
                             </a>
                           )}
                           <a
-                            href={`https://wa.me/919876543210?text=${encodeURIComponent(
+                            href={`https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=${encodeURIComponent(
                               `Hi VERBORA! I just registered for ${contest.title}. Name: ${submittedEntry}`
                             )}`}
                             target="_blank"
@@ -4097,6 +4226,8 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     short: string
     cover: string
     cover_size_bytes: number
+    banner: string
+    banner_size_bytes: number
     video: string
     video_size_bytes: number
     fee_amount: number
@@ -4110,6 +4241,8 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     short: '',
     cover: '',
     cover_size_bytes: 0,
+    banner: '',
+    banner_size_bytes: 0,
     video: '',
     video_size_bytes: 0,
     fee_amount: 4999,
@@ -4118,9 +4251,19 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     is_upcoming: false,
   })
   const [savingCourse, setSavingCourse] = useState(false)
+  const [draggedCourseId, setDraggedCourseId] = useState<CourseId | null>(null)
+  const [dragOverCourseId, setDragOverCourseId] = useState<CourseId | null>(null)
+  const [savingCourseOrder, setSavingCourseOrder] = useState(false)
   const [courseCoverBusyMode, setCourseCoverBusyMode] = useState<'uploading' | 'removing' | null>(null)
   const uploadingCourseCover = courseCoverBusyMode !== null
   const [courseCoverError, setCourseCoverError] = useState<string | null>(null)
+  const [courseBannerBusyMode, setCourseBannerBusyMode] = useState<'uploading' | 'removing' | null>(null)
+  const uploadingCourseBanner = courseBannerBusyMode !== null
+  const [courseBannerError, setCourseBannerError] = useState<string | null>(null)
+  const [pendingCourseCrop, setPendingCourseCrop] = useState<{
+    target: 'cover' | 'banner'
+    file: File
+  } | null>(null)
   const [courseVideoBusyMode, setCourseVideoBusyMode] = useState<'uploading' | 'removing' | null>(null)
   const uploadingCourseVideo = courseVideoBusyMode !== null
   const [courseVideoError, setCourseVideoError] = useState<string | null>(null)
@@ -4129,6 +4272,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
   const [searchQuery, setSearchQuery] = useState('')
   const [debouncedSearch, setDebouncedSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('all')
+  const [leadTypeFilter, setLeadTypeFilter] = useState<'all' | LeadType>('all')
   const [leadsPage, setLeadsPage] = useState(1)
   const [selectedLeadForDesc, setSelectedLeadForDesc] = useState<LeadSummary | null>(null)
   const [exportingCsv, setExportingCsv] = useState(false)
@@ -4237,7 +4381,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
 
   useEffect(() => {
     setLeadsPage(1)
-  }, [statusFilter])
+  }, [statusFilter, leadTypeFilter])
 
   // Cached TanStack Query for Admin Testimonials & Courses across route switches
   const adminTestimonialsQuery = useQuery({
@@ -4367,7 +4511,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
 
   // Cached TanStack Query for paginated leads (only table columns, 20 per page)
   const leadsQuery = useQuery({
-    queryKey: ['admin-leads', leadsPage, debouncedSearch, statusFilter],
+    queryKey: ['admin-leads', leadTypeFilter, leadsPage, debouncedSearch, statusFilter],
     enabled: isAuthenticated,
     staleTime: 2 * 60_000,
     gcTime: 30 * 60_000,
@@ -4379,6 +4523,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
         pageSize: api.leads.LEADS_PAGE_SIZE,
         search: debouncedSearch,
         status: statusFilter,
+        leadType: leadTypeFilter,
       })
       if (!res.success && res.error) {
         setLeadsDbError(res.error)
@@ -4410,9 +4555,11 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
           totalLeads: 0,
           totalBookings: 0,
           totalContacts: 0,
+          totalCommGym: 0,
           newLeadsCount: 0,
           newBookingsCount: 0,
           newContactsCount: 0,
+          newCommGymCount: 0,
           contactedLeadsCount: 0,
           leadActionRate: 0,
         }
@@ -4474,9 +4621,61 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     })
   }
 
+  const persistReorderedCourses = async (reordered: Course[], previousCourses: Course[]) => {
+    const orderedIds = reordered.map(c => c.id)
+    const optimistic = reordered.map((c, idx) => ({ ...c, display_order: idx + 1 }))
+
+    setAdminCourses(optimistic)
+    queryClient.setQueryData<Course[]>(
+      ['courses'],
+      optimistic.filter(c => c.is_visible !== false)
+    )
+    setSavingCourseOrder(true)
+    try {
+      const res = await api.courses.reorderCourses(orderedIds)
+      setCoursesDbError(api.courses.getCoursesDbError())
+      if (res.success && res.data) {
+        setAdminCourses(res.data)
+        syncPublicHomeCache()
+        showToast('Course display order updated for /home!')
+      } else {
+        setAdminCourses(previousCourses)
+        queryClient.setQueryData<Course[]>(
+          ['courses'],
+          previousCourses.filter(c => c.is_visible !== false)
+        )
+        alert(`Error saving course order: ${res.error || 'Could not save course order to Supabase.'}`)
+      }
+    } catch (err: any) {
+      setAdminCourses(previousCourses)
+      queryClient.setQueryData<Course[]>(
+        ['courses'],
+        previousCourses.filter(c => c.is_visible !== false)
+      )
+      alert(`Error saving course order: ${err?.message || 'Unknown error'}`)
+    } finally {
+      setSavingCourseOrder(false)
+    }
+  }
+
+  const moveCourseToIndex = (sourceId: CourseId, targetIndex: number) => {
+    if (savingCourseOrder) return
+    const currentList = adminCourses.length > 0 ? adminCourses : api.courses.DEFAULT_INITIAL_COURSES
+    const fromIndex = currentList.findIndex(c => c.id === sourceId)
+    const clampedTarget = Math.max(0, Math.min(currentList.length - 1, targetIndex))
+    if (fromIndex === -1 || fromIndex === clampedTarget) return
+
+    const nextList = [...currentList]
+    const [moved] = nextList.splice(fromIndex, 1)
+    nextList.splice(clampedTarget, 0, moved)
+    void persistReorderedCourses(nextList, currentList)
+  }
+
   const handleEditCourse = (course: Course) => {
     setEditingCourse(course)
     setCourseCoverError(null)
+    setCourseBannerError(null)
+    setPendingCourseCrop(null)
     setCourseVideoError(null)
     setCourseForm({
       title: course.title,
@@ -4485,6 +4684,8 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
       short: course.short,
       cover: course.cover || '',
       cover_size_bytes: course.cover ? (course.cover_size_bytes || 0) : 0,
+      banner: course.banner || '',
+      banner_size_bytes: course.banner ? (course.banner_size_bytes || 0) : 0,
       video: course.video || '',
       video_size_bytes: course.video ? (course.video_size_bytes || 0) : 0,
       fee_amount: course.fee_amount,
@@ -4510,94 +4711,178 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
       deleteMediaFromCloudinary(draftCover, 'image').catch(() => {})
     }
 
+    const draftBanner = (courseForm.banner || '').trim()
+    const dbBanner = (editingCourse.banner || '').trim()
+    // If user uploaded a new cropped banner during this modal session and cancels, clean it up from Cloudinary
+    if (draftBanner && draftBanner !== dbBanner && draftBanner.includes('cloudinary.com')) {
+      deleteMediaFromCloudinary(draftBanner, 'image').catch(() => {})
+    }
+
     setEditingCourse(null)
     setCourseCoverError(null)
+    setCourseBannerError(null)
+    setPendingCourseCrop(null)
     setCourseVideoError(null)
   }
 
-  const handleUploadCourseCoverFile = async (e: React.ChangeEvent<HTMLInputElement>) => {
+  const courseImageCropConfig = {
+    cover: {
+      sizeKey: 'cover_size_bytes' as const,
+      folder: 'verbora/courses',
+      setBusy: setCourseCoverBusyMode,
+      setError: setCourseCoverError,
+      label: 'cover image',
+      headingLabel: 'Crop Course Cover (/home Card)',
+      aspectLabel: '1:1 square home card',
+      destinationLabel: '/home course card',
+      previewHeading: 'Saved Card Image Preview',
+      outputFileSuffix: 'cover',
+      outputWidth: COURSE_COVER_WIDTH,
+      outputHeight: COURSE_COVER_HEIGHT,
+      confirmRemoveMsg: (title: string) =>
+        `Remove cover image from "${title}"? This will also delete it from Cloudinary.`,
+    },
+    banner: {
+      sizeKey: 'banner_size_bytes' as const,
+      folder: 'verbora/courses/banners',
+      setBusy: setCourseBannerBusyMode,
+      setError: setCourseBannerError,
+      label: 'banner image',
+      headingLabel: 'Crop Course Banner',
+      aspectLabel: '16:5 widescreen',
+      destinationLabel: 'course detail page',
+      previewHeading: 'Saved Banner Preview',
+      outputFileSuffix: 'banner',
+      outputWidth: COURSE_BANNER_WIDTH,
+      outputHeight: COURSE_BANNER_HEIGHT,
+      confirmRemoveMsg: (title: string) =>
+        `Remove banner image from "${title}"? The course page will fall back to its cover image.`,
+    },
+  }
+
+  const handleSelectCourseImageFile = (
+    target: 'cover' | 'banner',
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
     const file = e.target.files?.[0]
     e.target.value = ''
     if (!file || !editingCourse) return
 
-    const netUsedBytes = Math.max(0, totalUsedStorageBytes - (editingCourse.cover_size_bytes || 0))
+    const cfg = courseImageCropConfig[target]
+    if (!file.type.startsWith('image/')) {
+      cfg.setError('Please select a valid image file (JPG, PNG, or WEBP).')
+      return
+    }
+    if (file.size > 20 * 1024 * 1024) {
+      cfg.setError('Selected image exceeds 20MB limit.')
+      return
+    }
+
+    cfg.setError(null)
+    setPendingCourseCrop({ target, file })
+  }
+
+  const handleConfirmCroppedCourseImage = async (croppedFile: File) => {
+    if (!editingCourse || !pendingCourseCrop) return
+
+    const { target } = pendingCourseCrop
+    const cfg = courseImageCropConfig[target]
+    const existingBytes =
+      target === 'cover'
+        ? (editingCourse.cover_size_bytes || 0)
+        : (editingCourse.banner_size_bytes || 0)
+    const netUsedBytes = Math.max(0, totalUsedStorageBytes - existingBytes)
     const remainingBytes = Math.max(0, MAX_STORAGE_BYTES - netUsedBytes)
 
-    setCourseCoverBusyMode('uploading')
-    setCourseCoverError(null)
-    const unsavedDraftCover =
-      courseForm.cover && courseForm.cover !== editingCourse.cover ? courseForm.cover : null
+    cfg.setBusy('uploading')
+    cfg.setError(null)
+    const currentDraftUrl = target === 'cover' ? courseForm.cover : courseForm.banner
+    const savedDbUrl = target === 'cover' ? editingCourse.cover : editingCourse.banner
+    const unsavedDraftUrl =
+      currentDraftUrl && currentDraftUrl !== savedDbUrl ? currentDraftUrl : null
 
     try {
       saveUploadPreset(customPreset)
       const result = await uploadImageToCloudinary(
-        file,
+        croppedFile,
         customPreset,
-        'verbora/courses',
+        cfg.folder,
         remainingBytes
       )
-      if (result.url) {
-        if (unsavedDraftCover && unsavedDraftCover.includes('cloudinary.com')) {
-          deleteMediaFromCloudinary(unsavedDraftCover, 'image').catch(() => {})
-        }
-        setCourseForm(prev => ({
-          ...prev,
-          cover: result.url!,
-          cover_size_bytes: result.bytes || file.size,
-        }))
-        showToast('Course cover image uploaded!')
-      } else {
-        setCourseCoverError(result.error || 'Failed to upload cover image.')
+      if (!result.url) {
+        const message = result.error || `Failed to upload cropped ${cfg.label}.`
+        cfg.setError(message)
+        throw new Error(message)
       }
-    } catch (err: any) {
-      setCourseCoverError(err?.message || 'Error uploading cover image.')
+
+      if (unsavedDraftUrl && unsavedDraftUrl.includes('cloudinary.com')) {
+        deleteMediaFromCloudinary(unsavedDraftUrl, 'image').catch(() => {})
+      }
+
+      const uploadedBytes = result.bytes || croppedFile.size
+      setCourseForm(prev =>
+        target === 'cover'
+          ? { ...prev, cover: result.url!, cover_size_bytes: uploadedBytes }
+          : { ...prev, banner: result.url!, banner_size_bytes: uploadedBytes }
+      )
+      setPendingCourseCrop(null)
+      showToast(`Cropped course ${cfg.label} uploaded! Click "Save Changes" to save it.`)
     } finally {
-      setCourseCoverBusyMode(null)
+      cfg.setBusy(null)
     }
   }
 
-  const handleRemoveCourseCover = async () => {
+  const handleRemoveCourseImage = async (target: 'cover' | 'banner') => {
     if (!editingCourse) return
-    const currentFormCover = courseForm.cover
-    const dbCover = editingCourse.cover
-    if (!currentFormCover && !dbCover) return
-    if (!window.confirm(`Remove cover image from "${editingCourse.title}"? This will also delete it from Cloudinary.`)) {
+    const cfg = courseImageCropConfig[target]
+    const currentFormUrl = target === 'cover' ? courseForm.cover : courseForm.banner
+    const dbUrl = target === 'cover' ? editingCourse.cover : editingCourse.banner
+    if (!currentFormUrl && !dbUrl) return
+    if (!window.confirm(cfg.confirmRemoveMsg(editingCourse.title))) {
       return
     }
 
-    setCourseCoverBusyMode('removing')
-    setCourseCoverError(null)
+    cfg.setBusy('removing')
+    cfg.setError(null)
     try {
       const urlsToDestroy = Array.from(
         new Set(
-          [currentFormCover, dbCover].filter(
+          [currentFormUrl, dbUrl].filter(
             (u): u is string => Boolean(u && u.includes('cloudinary.com'))
           )
         )
       )
 
+      const updatePayload =
+        target === 'cover'
+          ? { cover: '', cover_size_bytes: 0 }
+          : { banner: '', banner_size_bytes: 0 }
+
       const [res] = await Promise.all([
-        api.courses.updateCourse(editingCourse.id, {
-          cover: '',
-          cover_size_bytes: 0,
-        }),
+        api.courses.updateCourse(editingCourse.id, updatePayload),
         ...urlsToDestroy.map(u => deleteMediaFromCloudinary(u, 'image').catch(() => null)),
       ])
       setCoursesDbError(api.courses.getCoursesDbError())
 
       if (res.success && res.data) {
         setEditingCourse(res.data)
-        setCourseForm(prev => ({ ...prev, cover: '', cover_size_bytes: 0 }))
+        setCourseForm(prev =>
+          target === 'cover'
+            ? { ...prev, cover: '', cover_size_bytes: 0 }
+            : { ...prev, banner: '', banner_size_bytes: 0 }
+        )
         setAdminCourses(prev => prev.map(c => (c.id === editingCourse.id ? res.data! : c)))
         syncPublicHomeCache()
-        showToast(`Cover image removed from "${editingCourse.title}"!`)
+        showToast(
+          `${target === 'cover' ? 'Cover image' : 'Banner image'} removed from "${editingCourse.title}"!`
+        )
       } else {
-        setCourseCoverError(res.error || 'Failed to clear course image in database.')
+        cfg.setError(res.error || `Failed to clear course ${cfg.label} in database.`)
       }
     } catch (err: any) {
-      setCourseCoverError(err?.message || 'Failed to remove course image.')
+      cfg.setError(err?.message || `Failed to remove course ${cfg.label}.`)
     } finally {
-      setCourseCoverBusyMode(null)
+      cfg.setBusy(null)
     }
   }
 
@@ -4955,6 +5240,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     }
     setSavingCourse(true)
     const previousCover = editingCourse.cover
+    const previousBanner = editingCourse.banner
     const previousVideo = editingCourse.video
     try {
       const res = await api.courses.updateCourse(editingCourse.id, {
@@ -4964,6 +5250,8 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
         short: courseForm.short,
         cover: courseForm.cover.trim(),
         cover_size_bytes: courseForm.cover.trim() ? courseForm.cover_size_bytes : 0,
+        banner: courseForm.banner.trim(),
+        banner_size_bytes: courseForm.banner.trim() ? courseForm.banner_size_bytes : 0,
         video: courseForm.video.trim(),
         video_size_bytes: courseForm.video.trim() ? courseForm.video_size_bytes : 0,
         fee_amount: courseForm.fee_amount,
@@ -4980,6 +5268,13 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
           previousCover.includes('cloudinary.com')
         ) {
           deleteMediaFromCloudinary(previousCover, 'image').catch(() => {})
+        }
+        if (
+          previousBanner &&
+          previousBanner !== res.data.banner &&
+          previousBanner.includes('cloudinary.com')
+        ) {
+          deleteMediaFromCloudinary(previousBanner, 'image').catch(() => {})
         }
         if (
           previousVideo &&
@@ -5330,7 +5625,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     const res = await api.leads.updateLeadStatus(id, newStatus)
     if (res.success) {
       queryClient.setQueryData<LeadsPageResult>(
-        ['admin-leads', leadsPage, debouncedSearch, statusFilter],
+        ['admin-leads', leadTypeFilter, leadsPage, debouncedSearch, statusFilter],
         old =>
           old
             ? {
@@ -5357,7 +5652,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     const res = await api.leads.deleteLead(id)
     if (res.success) {
       queryClient.setQueryData<LeadsPageResult>(
-        ['admin-leads', leadsPage, debouncedSearch, statusFilter],
+        ['admin-leads', leadTypeFilter, leadsPage, debouncedSearch, statusFilter],
         old =>
           old
             ? {
@@ -5434,9 +5729,11 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     totalLeads: 0,
     totalBookings: 0,
     totalContacts: 0,
+    totalCommGym: 0,
     newLeadsCount: 0,
     newBookingsCount: 0,
     newContactsCount: 0,
+    newCommGymCount: 0,
     contactedLeadsCount: 0,
     leadActionRate: 0,
   }
@@ -5444,6 +5741,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     totalLeads,
     totalBookings,
     totalContacts,
+    totalCommGym,
     newLeadsCount,
     newBookingsCount,
     newContactsCount: unreadContactsCount,
@@ -5468,6 +5766,9 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     let bytes = 0
     if (c.cover && c.cover.includes('cloudinary.com')) {
       bytes += c.cover_size_bytes || 0
+    }
+    if (c.banner && c.banner.includes('cloudinary.com')) {
+      bytes += c.banner_size_bytes || 0
     }
     if (c.video && c.video.includes('cloudinary.com')) {
       bytes += c.video_size_bytes || 0
@@ -5504,16 +5805,19 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
       const res = await api.leads.getAllLeadsForExport({
         search: debouncedSearch,
         status: statusFilter,
+        leadType: leadTypeFilter,
       })
       const rowsData = res.data || []
       const headers = ['Lead Type', 'ID', 'Date', 'Name', 'Phone', 'Email', 'Course', 'Status', 'Inquiry Details']
       const rows = rowsData.map(l => {
-        const details =
-          l.lead_type === 'demo-booking'
+        const isGym = api.leads.isCommGymLead(l)
+        const details = isGym
+          ? l.notes || l.message || 'Communication Gym inquiry'
+          : l.lead_type === 'demo-booking'
             ? `${l.time_slot ? `Slot: ${l.time_slot}` : 'Anytime slot'}${l.notes ? ` | ${l.notes}` : ''}`
             : `${l.goal ? `Goal: ${l.goal} | ` : ''}${l.message || 'No written message'}`
         return [
-          l.lead_type === 'demo-booking' ? 'Demo Booking' : 'Contact Message',
+          api.leads.getLeadTypeLabel(l),
           l.id,
           `"${new Date(l.created_at).toLocaleString()}"`,
           `"${l.name || ''}"`,
@@ -5796,7 +6100,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
               <span className="admin-stat-label">Response Engagement</span>
               <div className="admin-stat-icon"><Target size={18} /></div>
             </div>
-            <div className="admin-stat-value">{leadActionRate}%</div>
+              <div className="admin-stat-value">{leadActionRate}%</div>
             <div className="admin-stat-sub">
               <span className="admin-stat-sub-badge">{contactedLeadsCount} Contacted</span>
               <span>conversion pipeline</span>
@@ -5829,6 +6133,18 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                 <Download size={14} />
                 <span>{exportingCsv ? 'Exporting...' : 'Export All Leads CSV'}</span>
               </button>
+
+              <select
+                className="admin-filter-select"
+                aria-label="Filter by lead type"
+                value={leadTypeFilter}
+                onChange={e => setLeadTypeFilter(e.target.value as 'all' | LeadType)}
+              >
+                <option value="all">All Types ({totalLeads})</option>
+                <option value="demo-booking">Demo Booking ({totalBookings})</option>
+                <option value="comm-gym">Cmm Gym ({totalCommGym})</option>
+                <option value="contact-enquiry">Contact Query ({totalContacts})</option>
+              </select>
 
               {/* Status Dropdown Filter */}
               <select
@@ -5933,12 +6249,15 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                     </tr>
                   ) : (
                     paginatedLeads.map(lead => {
+                      const isGymLead = api.leads.isCommGymLead(lead)
                       const cleanPhone = (lead.phone || '').replace(/[^0-9]/g, '')
                       const waUrl = cleanPhone
                         ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-                            lead.lead_type === 'demo-booking'
-                              ? `Hi ${lead.name}, thank you for booking your Free Diagnostic Session with Verbora for ${lead.course}. When would be a good time to connect?`
-                              : `Hi ${lead.name}, thank you for reaching out to Verbora regarding ${lead.course}. How can we assist you?`
+                            isGymLead
+                              ? `Hi ${lead.name}, thank you for applying to the VERBORA Communication Gym (₹1,299/Month)! When would be a good time to share batch timings and get you started?`
+                              : lead.lead_type === 'demo-booking'
+                                ? `Hi ${lead.name}, thank you for booking your Free Diagnostic Session with Verbora for ${lead.course}. When would be a good time to connect?`
+                                : `Hi ${lead.name}, thank you for reaching out to Verbora regarding ${lead.course}. How can we assist you?`
                           )}`
                         : null
                       const isUnreadNew = lead.status === 'new'
@@ -5969,19 +6288,26 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                           </td>
 
                           <td>
-                            <span className="admin-lead-type-pill-black">
-                              {lead.lead_type === 'demo-booking' ? (
-                                <>
-                                  <Calendar size={11} />
-                                  <span>Demo Booking</span>
-                                </>
-                              ) : (
-                                <>
-                                  <Inbox size={11} />
-                                  <span>Contact Query</span>
-                                </>
-                              )}
-                            </span>
+                            {isGymLead ? (
+                              <span className="admin-lead-type-pill-comm-gym">
+                                <Dumbbell size={11} />
+                                <span>Cmm Gym</span>
+                              </span>
+                            ) : (
+                              <span className="admin-lead-type-pill-black">
+                                {lead.lead_type === 'demo-booking' ? (
+                                  <>
+                                    <Calendar size={11} />
+                                    <span>Demo Booking</span>
+                                  </>
+                                ) : (
+                                  <>
+                                    <Inbox size={11} />
+                                    <span>Contact Query</span>
+                                  </>
+                                )}
+                              </span>
+                            )}
                           </td>
 
                           <td>
@@ -6800,101 +7126,175 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                     ))}
                   </div>
                 ) : (
-                  <div className="admin-courses-grid">
-                    {(adminCourses.length > 0 ? adminCourses : api.courses.DEFAULT_INITIAL_COURSES).map(c => {
-                      const discountedPrice = Math.round((c.fee_amount || 0) * (1 - (c.discount_percent || 0) / 100))
-                      const isCourseVisible = c.is_visible !== false
+                  <>
+                    <div className="admin-courses-order-toolbar">
+                      <div className="admin-courses-order-hint">
+                        <GripVertical size={15} />
+                        <span>
+                          Grab any course card&apos;s top header bar to drag &amp; reorder how courses appear on{' '}
+                          <code>/home</code> &amp; <code>/courses</code>.
+                        </span>
+                      </div>
+                      <span className={`admin-courses-order-status${savingCourseOrder ? ' is-saving' : ''}`}>
+                        {savingCourseOrder ? 'Saving order...' : 'Drag Header to Reorder'}
+                      </span>
+                    </div>
 
-                      return (
-                        <div key={c.id} className={`admin-course-card ${isCourseVisible ? '' : 'is-hidden'}`}>
-                          <div className="admin-course-card-header">
-                            <div>
-                              <h3 className="admin-course-title">{c.title}</h3>
-                              <p className="admin-course-tagline">{c.tagline}</p>
-                            </div>
-                            <span
-                              style={{
-                                fontSize: 10.5,
-                                fontWeight: 700,
-                                background: '#f1f5f9',
-                                color: '#475569',
-                                padding: '3px 8px',
-                                borderRadius: 6,
-                                border: '1px solid #e2e8f0',
+                    <div className="admin-courses-grid">
+                      {(adminCourses.length > 0 ? adminCourses : api.courses.DEFAULT_INITIAL_COURSES).map((c, index) => {
+                        const discountedPrice = Math.round((c.fee_amount || 0) * (1 - (c.discount_percent || 0) / 100))
+                        const isCourseVisible = c.is_visible !== false
+                        const isDragging = draggedCourseId === c.id
+                        const isDragOver = dragOverCourseId === c.id && draggedCourseId !== c.id
+
+                        return (
+                          <div
+                            key={c.id}
+                            data-course-id={c.id}
+                            onDragOver={e => {
+                              e.preventDefault()
+                              e.dataTransfer.dropEffect = 'move'
+                              if (draggedCourseId && draggedCourseId !== c.id && dragOverCourseId !== c.id) {
+                                setDragOverCourseId(c.id)
+                              }
+                            }}
+                            onDragLeave={e => {
+                              if (!e.currentTarget.contains(e.relatedTarget as Node)) {
+                                setDragOverCourseId(prev => (prev === c.id ? null : prev))
+                              }
+                            }}
+                            onDrop={e => {
+                              e.preventDefault()
+                              const droppedId = (e.dataTransfer.getData('text/plain') as CourseId) || draggedCourseId
+                              setDraggedCourseId(null)
+                              setDragOverCourseId(null)
+                              if (droppedId && droppedId !== c.id) {
+                                moveCourseToIndex(droppedId, index)
+                              }
+                            }}
+                            className={`admin-course-card ${isCourseVisible ? '' : 'is-hidden'} ${isDragging ? 'is-dragging' : ''} ${isDragOver ? 'is-drag-over' : ''}`}
+                          >
+                            <div
+                              className="admin-course-drag-bar"
+                              draggable={!savingCourseOrder}
+                              title="Drag this header bar to reorder"
+                              onDragStart={e => {
+                                setDraggedCourseId(c.id)
+                                e.dataTransfer.effectAllowed = 'move'
+                                e.dataTransfer.setData('text/plain', c.id)
+                                const cardEl = e.currentTarget.closest('.admin-course-card')
+                                if (cardEl && typeof e.dataTransfer.setDragImage === 'function') {
+                                  e.dataTransfer.setDragImage(cardEl, 24, 20)
+                                }
+                              }}
+                              onDragEnd={() => {
+                                setDraggedCourseId(null)
+                                setDragOverCourseId(null)
                               }}
                             >
-                              {c.short}
-                            </span>
-                          </div>
+                              <span className="admin-course-drag-handle">
+                                <GripVertical size={15} />
+                                <span className="admin-course-order-num">#{index + 1}</span>
+                              </span>
 
-                          <div>
-                            <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 4 }}>
-                              Course Description (Summary)
-                            </label>
-                            <div className="admin-course-description-box" title={stripHtmlToText(c.summary)}>
-                              {stripHtmlToText(c.summary)}
+                              {isDragOver ? (
+                                <span className="admin-course-drop-indicator">
+                                  Drop here → Position #{index + 1}
+                                </span>
+                              ) : (
+                                <span className="admin-course-drag-caption">Drag header</span>
+                              )}
                             </div>
-                          </div>
 
-                          <div className="admin-course-pricing-strip">
-                            <div className="admin-course-price-col">
-                              <span className="admin-course-price-label">Live Pricing</span>
-                              <div className="admin-course-effective-price">
-                                <span>₹{discountedPrice.toLocaleString('en-IN')}</span>
-                                {(c.discount_percent || 0) > 0 && (
-                                  <span className="admin-course-original-price">
-                                    ₹{(c.fee_amount || 0).toLocaleString('en-IN')}
-                                  </span>
-                                )}
+                            <div className="admin-course-card-header">
+                              <div>
+                                <h3 className="admin-course-title">{c.title}</h3>
+                                <p className="admin-course-tagline">{c.tagline}</p>
+                              </div>
+                              <span
+                                style={{
+                                  fontSize: 10.5,
+                                  fontWeight: 700,
+                                  background: '#f1f5f9',
+                                  color: '#475569',
+                                  padding: '3px 8px',
+                                  borderRadius: 6,
+                                  border: '1px solid #e2e8f0',
+                                }}
+                              >
+                                {c.short}
+                              </span>
+                            </div>
+
+                            <div>
+                              <label style={{ display: 'block', fontSize: 11, fontWeight: 700, color: '#64748b', textTransform: 'uppercase', letterSpacing: '0.04em', marginBottom: 4 }}>
+                                Course Description (Summary)
+                              </label>
+                              <div className="admin-course-description-box" title={stripHtmlToText(c.summary)}>
+                                {stripHtmlToText(c.summary)}
                               </div>
                             </div>
 
-                            {(c.discount_percent || 0) > 0 ? (
-                              <span className="admin-course-discount-badge">
-                                {c.discount_percent}% OFF
-                              </span>
-                            ) : (
-                              <span style={{ fontSize: 11.5, fontWeight: 600, color: '#64748b' }}>
-                                Regular Price
-                              </span>
-                            )}
-                          </div>
+                            <div className="admin-course-pricing-strip">
+                              <div className="admin-course-price-col">
+                                <span className="admin-course-price-label">Live Pricing</span>
+                                <div className="admin-course-effective-price">
+                                  <span>₹{discountedPrice.toLocaleString('en-IN')}</span>
+                                  {(c.discount_percent || 0) > 0 && (
+                                    <span className="admin-course-original-price">
+                                      ₹{(c.fee_amount || 0).toLocaleString('en-IN')}
+                                    </span>
+                                  )}
+                                </div>
+                              </div>
 
-                          <div className="admin-course-actions">
-                            <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                              <span
-                                className={`admin-course-visibility-badge ${isCourseVisible ? 'is-visible' : 'is-hidden'}`}
-                              >
-                                {isCourseVisible ? <Eye size={12} /> : <EyeOff size={12} />}
-                                <span>{isCourseVisible ? 'Visible on Site' : 'Hidden from Site'}</span>
-                              </span>
-                              {c.is_upcoming && (
-                                <span className="admin-course-visibility-badge is-upcoming-admin">
-                                  <span>Upcoming</span>
+                              {(c.discount_percent || 0) > 0 ? (
+                                <span className="admin-course-discount-badge">
+                                  {c.discount_percent}% OFF
                                 </span>
-                              )}
-                              {c.video && (
-                                <span className="admin-course-visibility-badge is-video-admin">
-                                  <Video size={12} />
-                                  <span>Video</span>
+                              ) : (
+                                <span style={{ fontSize: 11.5, fontWeight: 600, color: '#64748b' }}>
+                                  Regular Price
                                 </span>
                               )}
                             </div>
 
-                            <button
-                              type="button"
-                              className="admin-action-btn admin-btn-edit"
-                              style={{ padding: '6px 14px', borderRadius: 6, gap: 6 }}
-                              onClick={() => handleEditCourse(c)}
-                            >
-                              <Edit3 size={13} />
-                              <span>Edit Course</span>
-                            </button>
+                            <div className="admin-course-actions">
+                              <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
+                                <span
+                                  className={`admin-course-visibility-badge ${isCourseVisible ? 'is-visible' : 'is-hidden'}`}
+                                >
+                                  {isCourseVisible ? <Eye size={12} /> : <EyeOff size={12} />}
+                                  <span>{isCourseVisible ? 'Visible on Site' : 'Hidden from Site'}</span>
+                                </span>
+                                {c.is_upcoming && (
+                                  <span className="admin-course-visibility-badge is-upcoming-admin">
+                                    <span>Upcoming</span>
+                                  </span>
+                                )}
+                                {c.video && (
+                                  <span className="admin-course-visibility-badge is-video-admin">
+                                    <Video size={12} />
+                                    <span>Video</span>
+                                  </span>
+                                )}
+                              </div>
+
+                              <button
+                                type="button"
+                                className="admin-action-btn admin-btn-edit"
+                                style={{ padding: '6px 14px', borderRadius: 6, gap: 6 }}
+                                onClick={() => handleEditCourse(c)}
+                              >
+                                <Edit3 size={13} />
+                                <span>Edit Course</span>
+                              </button>
+                            </div>
                           </div>
-                        </div>
-                      )
-                    })}
-                  </div>
+                        )
+                      })}
+                    </div>
+                  </>
                 )}
               </>
             )}
@@ -7651,7 +8051,9 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                   </div>
 
                   <div className="admin-course-edit-field admin-course-cover-field">
-                    <label>Course Cover Image</label>
+                    <label>
+                      Course Cover Image (/home Card • {COURSE_COVER_WIDTH}×{COURSE_COVER_HEIGHT}px)
+                    </label>
                     <div className="admin-course-cover-row">
                       <div className="admin-course-cover-left">
                         {courseForm.cover ? (
@@ -7666,38 +8068,49 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                           </div>
                         )}
                         <div className="admin-course-cover-meta">
-                          <strong>{courseForm.cover ? 'Cover Image Ready' : 'No Cover Image'}</strong>
+                          <strong>
+                            {courseCoverBusyMode === 'uploading'
+                              ? 'Uploading Cover...'
+                              : courseCoverBusyMode === 'removing'
+                                ? 'Removing Cover...'
+                                : courseForm.cover
+                                  ? 'Cover Image Ready'
+                                  : 'No Cover Image'}
+                          </strong>
                           <span>
                             {courseForm.cover
                               ? courseForm.cover_size_bytes > 0
-                                ? `${(courseForm.cover_size_bytes / (1024 * 1024)).toFixed(2)} MB`
-                                : 'Attached'
-                              : 'Upload JPG, PNG or WEBP'}
+                                ? `${(courseForm.cover_size_bytes / (1024 * 1024)).toFixed(2)} MB • ${COURSE_COVER_WIDTH}×${COURSE_COVER_HEIGHT}`
+                                : `Attached • ${COURSE_COVER_WIDTH}×${COURSE_COVER_HEIGHT} px`
+                              : `Upload & crop to ${COURSE_COVER_WIDTH}×${COURSE_COVER_HEIGHT} px`}
                           </span>
                         </div>
                       </div>
 
                       <div className="admin-course-cover-btns">
-                        <label className="admin-course-cover-upload-btn">
-                          <Upload size={13} />
-                          <span>{courseForm.cover ? 'Change' : 'Upload'}</span>
-                          <input
-                            type="file"
-                            accept="image/*"
-                            disabled={uploadingCourseCover}
-                            onChange={handleUploadCourseCoverFile}
-                            style={{ display: 'none' }}
-                          />
-                        </label>
-                        {courseForm.cover && (
+                        {!courseForm.cover ? (
+                          <label className="admin-course-cover-upload-btn">
+                            <Upload size={13} className={courseCoverBusyMode === 'uploading' ? 'spin' : ''} />
+                            <span>
+                              {courseCoverBusyMode === 'uploading' ? 'Uploading...' : 'Crop & Upload'}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              disabled={uploadingCourseCover}
+                              onChange={e => handleSelectCourseImageFile('cover', e)}
+                              style={{ display: 'none' }}
+                            />
+                          </label>
+                        ) : (
                           <button
                             type="button"
                             className="admin-course-cover-remove-btn"
                             disabled={uploadingCourseCover}
-                            onClick={handleRemoveCourseCover}
+                            onClick={() => handleRemoveCourseImage('cover')}
                           >
                             <Trash2 size={12} />
-                            <span>Remove</span>
+                            <span>{courseCoverBusyMode === 'removing' ? 'Removing...' : 'Remove'}</span>
                           </button>
                         )}
                       </div>
@@ -7705,6 +8118,78 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                     {courseCoverError && (
                       <span style={{ display: 'block', marginTop: 4, fontSize: 11, color: '#dc2626', fontWeight: 600 }}>
                         {courseCoverError}
+                      </span>
+                    )}
+                  </div>
+
+                  <div className="admin-course-edit-field admin-course-cover-field">
+                    <label>
+                      Course Banner Image (Full Width • {COURSE_BANNER_WIDTH}×{COURSE_BANNER_HEIGHT}px)
+                    </label>
+                    <div className="admin-course-cover-row">
+                      <div className="admin-course-cover-left">
+                        {courseForm.banner ? (
+                          <img
+                            src={courseForm.banner}
+                            alt={`${courseForm.title || editingCourse.title} banner`}
+                            className="admin-course-banner-thumb"
+                          />
+                        ) : (
+                          <div className="admin-course-banner-empty" title="No banner image (falls back to cover image)">
+                            <Image size={16} />
+                          </div>
+                        )}
+                        <div className="admin-course-cover-meta">
+                          <strong>
+                            {courseBannerBusyMode === 'uploading'
+                              ? 'Uploading Banner...'
+                              : courseBannerBusyMode === 'removing'
+                                ? 'Removing Banner...'
+                                : courseForm.banner
+                                  ? 'Full-Width Banner Ready'
+                                  : 'Using Cover Fallback'}
+                          </strong>
+                          <span>
+                            {courseForm.banner
+                              ? courseForm.banner_size_bytes > 0
+                                ? `${(courseForm.banner_size_bytes / (1024 * 1024)).toFixed(2)} MB • ${COURSE_BANNER_WIDTH}×${COURSE_BANNER_HEIGHT}`
+                                : `Cropped ${COURSE_BANNER_WIDTH}×${COURSE_BANNER_HEIGHT} px`
+                              : `Upload & crop to ${COURSE_BANNER_WIDTH}×${COURSE_BANNER_HEIGHT} px`}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="admin-course-cover-btns">
+                        {!courseForm.banner ? (
+                          <label className="admin-course-cover-upload-btn">
+                            <Upload size={13} className={courseBannerBusyMode === 'uploading' ? 'spin' : ''} />
+                            <span>
+                              {courseBannerBusyMode === 'uploading' ? 'Uploading...' : 'Crop & Upload'}
+                            </span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              disabled={uploadingCourseBanner}
+                              onChange={e => handleSelectCourseImageFile('banner', e)}
+                              style={{ display: 'none' }}
+                            />
+                          </label>
+                        ) : (
+                          <button
+                            type="button"
+                            className="admin-course-cover-remove-btn"
+                            disabled={uploadingCourseBanner}
+                            onClick={() => handleRemoveCourseImage('banner')}
+                          >
+                            <Trash2 size={12} />
+                            <span>{courseBannerBusyMode === 'removing' ? 'Removing...' : 'Remove'}</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                    {courseBannerError && (
+                      <span style={{ display: 'block', marginTop: 4, fontSize: 11, color: '#dc2626', fontWeight: 600 }}>
+                        {courseBannerError}
                       </span>
                     )}
                   </div>
@@ -7933,7 +8418,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                 </button>
                 <button
                   type="submit"
-                  disabled={savingCourse}
+                  disabled={savingCourse || uploadingCourseCover || uploadingCourseBanner}
                   style={{
                     background: '#0284c7',
                     border: 'none',
@@ -7952,6 +8437,53 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
           </div>
         </div>
       )}
+
+      <BannerCropModal
+        open={Boolean(editingCourse && pendingCourseCrop)}
+        file={pendingCourseCrop?.file || null}
+        courseTitle={courseForm.title || editingCourse?.title || 'Course'}
+        headingLabel={
+          pendingCourseCrop
+            ? courseImageCropConfig[pendingCourseCrop.target].headingLabel
+            : 'Crop Course Image'
+        }
+        aspectLabel={
+          pendingCourseCrop
+            ? courseImageCropConfig[pendingCourseCrop.target].aspectLabel
+            : '16:5 widescreen'
+        }
+        destinationLabel={
+          pendingCourseCrop
+            ? courseImageCropConfig[pendingCourseCrop.target].destinationLabel
+            : 'course page'
+        }
+        previewHeading={
+          pendingCourseCrop
+            ? courseImageCropConfig[pendingCourseCrop.target].previewHeading
+            : 'Saved Image Preview'
+        }
+        outputFileSuffix={
+          pendingCourseCrop
+            ? courseImageCropConfig[pendingCourseCrop.target].outputFileSuffix
+            : 'banner'
+        }
+        outputWidth={
+          pendingCourseCrop
+            ? courseImageCropConfig[pendingCourseCrop.target].outputWidth
+            : COURSE_BANNER_WIDTH
+        }
+        outputHeight={
+          pendingCourseCrop
+            ? courseImageCropConfig[pendingCourseCrop.target].outputHeight
+            : COURSE_BANNER_HEIGHT
+        }
+        onCancel={() => {
+          if (!uploadingCourseCover && !uploadingCourseBanner) {
+            setPendingCourseCrop(null)
+          }
+        }}
+        onConfirm={handleConfirmCroppedCourseImage}
+      />
 
       {/* Minimal Confirmation Modal for Start / Stop Contest */}
       {pendingContestToggle && (
@@ -8077,8 +8609,9 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                   }
                   const hasGoal = !!detail.goal
                   const hasSlot = !!detail.time_slot
-                  const text =
-                    detail.lead_type === 'demo-booking'
+                  const text = api.leads.isCommGymLead(detail)
+                    ? detail.notes || detail.message || 'Requested to join VERBORA Communication Gym.'
+                    : detail.lead_type === 'demo-booking'
                       ? detail.notes || 'Free demo session requested via website.'
                       : detail.message || 'No written message provided.'
                   return (
@@ -8467,6 +9000,10 @@ const STATIC_ROUTE_SEO: Record<string, { title: string; description: string }> =
     title: 'VERBORA Spoken English — 1-on-1 Communication Coaching & Public Speaking',
     description: 'VERBORA Spoken English (www.verbora.in) — 1-on-1 speech coaching, business English, public speaking & interview preparation. Transform into a confident English speaker.',
   },
+  '/home': {
+    title: 'VERBORA Spoken English — 1-on-1 Communication Coaching & Public Speaking',
+    description: 'VERBORA Spoken English (www.verbora.in) — 1-on-1 speech coaching, business English, public speaking & interview preparation. Transform into a confident English speaker.',
+  },
   '/courses': {
     title: 'Courses | VERBORA — Spoken English & Communication Programs',
     description: 'Explore VERBORA structured communication programs: Spoken English, Business English, Public Speaking, Interview Preparation, and Personality Development.',
@@ -8551,6 +9088,7 @@ function RootLayout() {
 
 const rootRoute = createRootRoute({ component: RootLayout, notFoundComponent: NotFoundPage })
 const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: LandingPage })
+const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/home', component: LandingPage })
 const coursesIndexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/courses', component: CoursesPage })
 const courseRoute = createRoute({ getParentRoute: () => rootRoute, path: '/courses/$courseSlug', component: CourseDetail })
 const aboutRoute = createRoute({ getParentRoute: () => rootRoute, path: '/about', component: AboutPage })
@@ -8606,6 +9144,7 @@ const adminContestRoute = createRoute({ getParentRoute: () => rootRoute, path: '
 
 const routeTree = rootRoute.addChildren([
   indexRoute,
+  homeRoute,
   coursesIndexRoute,
   courseRoute,
   aboutRoute,
@@ -8656,28 +9195,28 @@ if (!isInitialAdminPath) {
   void queryClient.prefetchQuery({
     queryKey: ['courses'],
     queryFn: async () => {
-      const data = await api.home.getPublicHomeData()
+      const data = await api.home.getPublicHomeData(true)
       return data.courses
     },
   })
   void queryClient.prefetchQuery({
     queryKey: ['testimonials'],
     queryFn: async () => {
-      const data = await api.home.getPublicHomeData()
+      const data = await api.home.getPublicHomeData(true)
       return data.testimonials
     },
   })
   void queryClient.prefetchQuery({
     queryKey: ['trainer-profile'],
     queryFn: async () => {
-      const data = await api.home.getPublicHomeData()
+      const data = await api.home.getPublicHomeData(true)
       return data.trainerProfile
     },
   })
   void queryClient.prefetchQuery({
     queryKey: ['contest-config'],
     queryFn: async () => {
-      const data = await api.home.getPublicHomeData()
+      const data = await api.home.getPublicHomeData(true)
       return data.contestConfig
     },
   })

@@ -22,28 +22,60 @@ export default defineConfig({
               process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_nIVc7DMCydkRh3jDWP0OPA_tMfbK1Zj'
 
             const courseCols =
+              'id,title,tagline,short,summary,cover,banner,video,video_size_bytes,fee_amount,discount_percent,display_order,is_visible,is_upcoming,created_at,updated_at'
+            const noBannerCourseCols =
               'id,title,tagline,short,summary,cover,video,video_size_bytes,fee_amount,discount_percent,display_order,is_visible,is_upcoming,created_at,updated_at'
             const legacyCourseCols =
               'id,title,tagline,short,summary,cover,fee_amount,discount_percent,display_order,is_visible,is_upcoming,created_at,updated_at'
             const testiCols =
               'id,name,role,image,video,text,badge,is_active,is_spotlight,display_order,created_at'
+            const trainerFullCols =
+              'id,hero_kicker,name,role_title,quote,bio,photo_url,photo_size_bytes,credential_label,experience_label,learners_label,rating_label,story_heading,story_body,stats,updated_at'
+            const trainerCoreCols =
+              'id,name,role_title,quote,bio,photo_url,photo_size_bytes,credential_label,experience_label,learners_label,rating_label,story_heading,story_body,updated_at'
+            const contestLegacyCols =
+              'id,is_active,badge_text,hero_pill_text,title,subtitle,description,deadline_label,entry_fee_label,prizes,steps,rules,updated_at'
+            const contestFullCols = `${contestLegacyCols},topic,gmeet_url,start_date,end_date,show_prizes,show_steps`
             const headers = {
               apikey: supabaseAnonKey,
               Authorization: `Bearer ${supabaseAnonKey}`,
               Accept: 'application/json',
             }
 
-            let [coursesRes, testimonialsRes] = await Promise.all([
+            let [coursesRes, testimonialsRes, trainerRes, contestRes] = await Promise.all([
               fetch(`${supabaseUrl}/rest/v1/courses?select=${courseCols}&is_visible=eq.true&order=display_order.asc`, { headers }),
               fetch(
                 `${supabaseUrl}/rest/v1/testimonials?select=${testiCols}&is_active=eq.true&order=display_order.asc,created_at.desc`,
                 { headers }
               ),
+              fetch(`${supabaseUrl}/rest/v1/trainer_profile?select=${trainerFullCols}&id=eq.master-trainer&limit=1`, { headers }),
+              fetch(`${supabaseUrl}/rest/v1/contest_config?select=${contestFullCols}&id=eq.active-contest&limit=1`, { headers }),
             ])
 
             if (coursesRes.status === 400) {
               coursesRes = await fetch(
+                `${supabaseUrl}/rest/v1/courses?select=${noBannerCourseCols}&is_visible=eq.true&order=display_order.asc`,
+                { headers }
+              )
+            }
+
+            if (coursesRes.status === 400) {
+              coursesRes = await fetch(
                 `${supabaseUrl}/rest/v1/courses?select=${legacyCourseCols}&order=display_order.asc`,
+                { headers }
+              )
+            }
+
+            if (trainerRes.status === 400) {
+              trainerRes = await fetch(
+                `${supabaseUrl}/rest/v1/trainer_profile?select=${trainerCoreCols}&id=eq.master-trainer&limit=1`,
+                { headers }
+              )
+            }
+
+            if (contestRes.status === 400) {
+              contestRes = await fetch(
+                `${supabaseUrl}/rest/v1/contest_config?select=${contestLegacyCols}&id=eq.active-contest&limit=1`,
                 { headers }
               )
             }
@@ -55,15 +87,20 @@ export default defineConfig({
               return
             }
 
-            const [courses, testimonials] = await Promise.all([
+            const [courses, testimonials, trainerRows, contestRows] = await Promise.all([
               coursesRes.json(),
               testimonialsRes.json(),
+              trainerRes.ok ? trainerRes.json().catch(() => null) : Promise.resolve(null),
+              contestRes.ok ? contestRes.json().catch(() => null) : Promise.resolve(null),
             ])
+
+            const trainerProfile = Array.isArray(trainerRows) ? trainerRows[0] || null : null
+            const contestConfig = Array.isArray(contestRows) ? contestRows[0] || null : null
 
             res.statusCode = 200
             res.setHeader('Content-Type', 'application/json')
             res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate')
-            res.end(JSON.stringify({ courses, testimonials }))
+            res.end(JSON.stringify({ courses, testimonials, trainerProfile, contestConfig }))
           } catch (err: any) {
             res.statusCode = 500
             res.setHeader('Content-Type', 'application/json')

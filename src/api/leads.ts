@@ -7,14 +7,82 @@ import {
   LeadStats,
   LeadStatus,
   LeadSummary,
+  LeadType,
   LeadsPageResult,
 } from '../types/database'
 
-const LEAD_SUMMARY_COLUMNS = 'id,created_at,lead_type,name,email,phone,course,status'
+const LEAD_SUMMARY_COLUMNS = 'id,created_at,lead_type,name,email,phone,course,source,status'
 const LEAD_DETAIL_COLUMNS =
   'id,created_at,lead_type,name,email,phone,course,time_slot,goal,message,source,notes,status'
 
 export const LEADS_PAGE_SIZE = 20
+
+export const COMM_GYM_LEAD_FILTER =
+  'lead_type.eq.comm-gym,source.eq.comm-gym,course.eq.Communication Gym'
+
+export type LeadTypeFilter = 'all' | LeadType
+
+export function isCommGymLead(
+  lead: Pick<LeadSummary, 'lead_type' | 'source' | 'course'>
+): boolean {
+  return (
+    lead.lead_type === 'comm-gym' ||
+    lead.source === 'comm-gym' ||
+    lead.course === 'Communication Gym'
+  )
+}
+
+export function getLeadTypeLabel(
+  lead: Pick<LeadSummary, 'lead_type' | 'source' | 'course'>
+): 'Cmm Gym' | 'Demo Booking' | 'Contact Query' {
+  if (isCommGymLead(lead)) return 'Cmm Gym'
+  return lead.lead_type === 'demo-booking' ? 'Demo Booking' : 'Contact Query'
+}
+
+function applyLeadFilters<T extends { eq: Function; or: Function }>(
+  query: T,
+  {
+    search = '',
+    status = 'all',
+    leadType = 'all',
+  }: {
+    search?: string
+    status?: string
+    leadType?: LeadTypeFilter
+  }
+): T {
+  let nextQuery = query
+
+  if (status && status !== 'all') {
+    nextQuery = nextQuery.eq('status', status)
+  }
+
+  if (leadType === 'comm-gym') {
+    nextQuery = nextQuery.or(COMM_GYM_LEAD_FILTER)
+  } else if (leadType === 'demo-booking') {
+    nextQuery = nextQuery
+      .eq('lead_type', 'demo-booking')
+      .or('source.is.null,source.neq.comm-gym')
+      .or('course.is.null,course.neq.Communication Gym')
+  } else if (leadType === 'contact-enquiry') {
+    nextQuery = nextQuery
+      .eq('lead_type', 'contact-enquiry')
+      .or('source.is.null,source.neq.comm-gym')
+      .or('course.is.null,course.neq.Communication Gym')
+  }
+
+  const trimmed = search.trim()
+  if (trimmed) {
+    const safePattern = trimmed.replace(/[%_,()]/g, '')
+    if (safePattern) {
+      nextQuery = nextQuery.or(
+        `name.ilike.%${safePattern}%,phone.ilike.%${safePattern}%,email.ilike.%${safePattern}%,course.ilike.%${safePattern}%`
+      )
+    }
+  }
+
+  return nextQuery
+}
 
 export async function createLead(input: CreateLeadInput): Promise<ApiResponse<Lead>> {
   const fallbackRecord: Lead = {
@@ -28,28 +96,46 @@ export async function createLead(input: CreateLeadInput): Promise<ApiResponse<Le
     time_slot: input.time_slot || null,
     goal: input.goal || null,
     message: input.message?.trim() || null,
-    source: input.source || 'website',
+    source: input.source || (input.lead_type === 'comm-gym' ? 'comm-gym' : 'website'),
     notes: input.notes || null,
     status: input.status || 'new',
   }
 
+  const payload = {
+    lead_type: fallbackRecord.lead_type,
+    name: fallbackRecord.name,
+    email: fallbackRecord.email,
+    phone: fallbackRecord.phone,
+    course: fallbackRecord.course,
+    time_slot: fallbackRecord.time_slot,
+    goal: fallbackRecord.goal,
+    message: fallbackRecord.message,
+    source: fallbackRecord.source,
+    notes: fallbackRecord.notes,
+    status: fallbackRecord.status,
+  }
+
   return executeQuery(
     async () => {
-      const { error } = await supabase
-        .from('leads')
-        .insert({
-          lead_type: fallbackRecord.lead_type,
-          name: fallbackRecord.name,
-          email: fallbackRecord.email,
-          phone: fallbackRecord.phone,
-          course: fallbackRecord.course,
-          time_slot: fallbackRecord.time_slot,
-          goal: fallbackRecord.goal,
-          message: fallbackRecord.message,
-          source: fallbackRecord.source,
-          notes: fallbackRecord.notes,
-          status: fallbackRecord.status,
+      const { error } = await supabase.from('leads').insert(payload)
+
+      // Backward-compatible fallback if live Supabase DB still has the older 2-value CHECK constraint on lead_type
+      if (
+        error &&
+        fallbackRecord.lead_type === 'comm-gym' &&
+        (error.code === '23514' || /lead_type/i.test(error.message || ''))
+      ) {
+        const compatRetry = await supabase.from('leads').insert({
+          ...payload,
+          lead_type: 'demo-booking',
+          source: 'comm-gym',
+          course: payload.course || 'Communication Gym',
         })
+        if (!compatRetry.error) {
+          return { data: fallbackRecord, error: null }
+        }
+        return { data: null, error: compatRetry.error }
+      }
 
       if (error) {
         return { data: null, error }
@@ -70,38 +156,30 @@ export async function getLeadsPage({
   pageSize = LEADS_PAGE_SIZE,
   search = '',
   status = 'all',
+  leadType = 'all',
 }: {
   page?: number
   pageSize?: number
   search?: string
   status?: string
+  leadType?: LeadTypeFilter
 } = {}): Promise<ApiResponse<LeadsPageResult>> {
   const safePage = Math.max(1, page)
   const from = (safePage - 1) * pageSize
   const to = from + pageSize - 1
 
   return executeQuery(async () => {
-    let query = supabase
+    const baseQuery = supabase
       .from('leads')
       .select(LEAD_SUMMARY_COLUMNS, { count: 'exact' })
       .order('created_at', { ascending: false })
       .range(from, to)
 
-    if (status && status !== 'all') {
-      query = query.eq('status', status)
-    }
-
-    const trimmed = search.trim()
-    if (trimmed) {
-      const safePattern = trimmed.replace(/[%_,()]/g, '')
-      if (safePattern) {
-        query = query.or(
-          `name.ilike.%${safePattern}%,phone.ilike.%${safePattern}%,email.ilike.%${safePattern}%,course.ilike.%${safePattern}%`
-        )
-      }
-    }
-
-    const { data, count, error } = await query
+    const { data, count, error } = await applyLeadFilters(baseQuery, {
+      search,
+      status,
+      leadType,
+    })
 
     if (error) {
       return { data: null, error }
@@ -142,36 +220,66 @@ export async function getLeadStats(): Promise<ApiResponse<LeadStats>> {
     totalLeads: 0,
     totalBookings: 0,
     totalContacts: 0,
+    totalCommGym: 0,
     newLeadsCount: 0,
     newBookingsCount: 0,
     newContactsCount: 0,
+    newCommGymCount: 0,
     contactedLeadsCount: 0,
     leadActionRate: 0,
   }
 
   return executeQuery(async () => {
-    const [totalRes, bookingsRes, newRes, newBookingsRes] = await Promise.all([
+    const [
+      totalRes,
+      contactsRes,
+      commGymRes,
+      newRes,
+      newContactsRes,
+      newCommGymRes,
+    ] = await Promise.all([
       supabase.from('leads').select('id', { count: 'exact', head: true }),
-      supabase.from('leads').select('id', { count: 'exact', head: true }).eq('lead_type', 'demo-booking'),
+      supabase
+        .from('leads')
+        .select('id', { count: 'exact', head: true })
+        .eq('lead_type', 'contact-enquiry')
+        .or('source.is.null,source.neq.comm-gym')
+        .or('course.is.null,course.neq.Communication Gym'),
+      supabase.from('leads').select('id', { count: 'exact', head: true }).or(COMM_GYM_LEAD_FILTER),
       supabase.from('leads').select('id', { count: 'exact', head: true }).eq('status', 'new'),
       supabase
         .from('leads')
         .select('id', { count: 'exact', head: true })
-        .eq('lead_type', 'demo-booking')
+        .eq('lead_type', 'contact-enquiry')
+        .or('source.is.null,source.neq.comm-gym')
+        .or('course.is.null,course.neq.Communication Gym')
+        .eq('status', 'new'),
+      supabase
+        .from('leads')
+        .select('id', { count: 'exact', head: true })
+        .or(COMM_GYM_LEAD_FILTER)
         .eq('status', 'new'),
     ])
 
-    const firstError = totalRes.error || bookingsRes.error || newRes.error || newBookingsRes.error
+    const firstError =
+      totalRes.error ||
+      contactsRes.error ||
+      commGymRes.error ||
+      newRes.error ||
+      newContactsRes.error ||
+      newCommGymRes.error
     if (firstError) {
       return { data: null, error: firstError }
     }
 
     const totalLeads = totalRes.count ?? 0
-    const totalBookings = bookingsRes.count ?? 0
-    const totalContacts = Math.max(0, totalLeads - totalBookings)
+    const totalContacts = contactsRes.count ?? 0
+    const totalCommGym = commGymRes.count ?? 0
+    const totalBookings = Math.max(0, totalLeads - totalContacts - totalCommGym)
     const newLeadsCount = newRes.count ?? 0
-    const newBookingsCount = newBookingsRes.count ?? 0
-    const newContactsCount = Math.max(0, newLeadsCount - newBookingsCount)
+    const newContactsCount = newContactsRes.count ?? 0
+    const newCommGymCount = newCommGymRes.count ?? 0
+    const newBookingsCount = Math.max(0, newLeadsCount - newContactsCount - newCommGymCount)
     const contactedLeadsCount = Math.max(0, totalLeads - newLeadsCount)
     const leadActionRate = totalLeads > 0 ? Math.round((contactedLeadsCount / totalLeads) * 100) : 0
 
@@ -180,9 +288,11 @@ export async function getLeadStats(): Promise<ApiResponse<LeadStats>> {
         totalLeads,
         totalBookings,
         totalContacts,
+        totalCommGym,
         newLeadsCount,
         newBookingsCount,
         newContactsCount,
+        newCommGymCount,
         contactedLeadsCount,
         leadActionRate,
       },
@@ -197,31 +307,23 @@ export async function getLeadStats(): Promise<ApiResponse<LeadStats>> {
 export async function getAllLeadsForExport({
   search = '',
   status = 'all',
+  leadType = 'all',
 }: {
   search?: string
   status?: string
+  leadType?: LeadTypeFilter
 } = {}): Promise<ApiResponse<Lead[]>> {
   return executeQuery(async () => {
-    let query = supabase
+    const baseQuery = supabase
       .from('leads')
       .select(LEAD_DETAIL_COLUMNS)
       .order('created_at', { ascending: false })
 
-    if (status && status !== 'all') {
-      query = query.eq('status', status)
-    }
-
-    const trimmed = search.trim()
-    if (trimmed) {
-      const safePattern = trimmed.replace(/[%_,()]/g, '')
-      if (safePattern) {
-        query = query.or(
-          `name.ilike.%${safePattern}%,phone.ilike.%${safePattern}%,email.ilike.%${safePattern}%,course.ilike.%${safePattern}%`
-        )
-      }
-    }
-
-    const { data, error } = await query
+    const { data, error } = await applyLeadFilters(baseQuery, {
+      search,
+      status,
+      leadType,
+    })
     return { data: (data as Lead[]) || [], error }
   }, [])
 }

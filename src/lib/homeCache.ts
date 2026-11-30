@@ -1,7 +1,6 @@
 import { Course, Testimonial, TrainerProfile, ContestConfig } from '../types/database'
 
 const TESTIMONIALS_CACHE_KEY = 'verbora_cache_testimonials_v1'
-const TRAINER_CACHE_KEY = 'verbora_cache_trainer_v1'
 const CONTEST_CACHE_KEY = 'verbora_cache_contest_v1'
 const CACHE_TTL_MS = 1000 * 60 * 60 * 12 // 12 hours max client snapshot age
 
@@ -93,11 +92,12 @@ export function writeCachedTestimonials(testimonials: Testimonial[]): void {
 }
 
 export function readCachedTrainerProfile(): TrainerProfile | undefined {
-  return readObjectCache<TrainerProfile>(TRAINER_CACHE_KEY)
+  // Always fetch fresh trainer profile from database / API - do not serve stale data from localStorage
+  return undefined
 }
 
-export function writeCachedTrainerProfile(profile: TrainerProfile): void {
-  writeObjectCache(TRAINER_CACHE_KEY, profile)
+export function writeCachedTrainerProfile(_profile: TrainerProfile): void {
+  // Do not write trainer profile to localStorage
 }
 
 export function readCachedContestConfig(): ContestConfig | undefined {

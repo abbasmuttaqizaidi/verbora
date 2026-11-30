@@ -97,6 +97,11 @@ for (const course of courseMeta) {
 
 const pages = [
   {
+    path: 'home',
+    title: 'VERBORA Spoken English — 1-on-1 Communication Coaching & Public Speaking',
+    description: 'VERBORA Spoken English (www.verbora.in) — 1-on-1 speech coaching, business English, public speaking & interview preparation. Transform into a confident English speaker.',
+  },
+  {
     path: 'courses',
     title: 'Courses | VERBORA — Spoken English & Communication Programs',
     description: 'Explore VERBORA programs in Spoken English, Business English, Public Speaking, Interview Prep, and Personality Development.',

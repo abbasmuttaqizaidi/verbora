@@ -210,7 +210,11 @@ export async function uploadImageToCloudinary(
     return { url: null, error: 'Image size exceeds 20MB limit.' }
   }
 
-  const maxDimension = folder.includes('courses') ? 1000 : 640
+  const maxDimension = folder.includes('courses/banners')
+    ? 1600
+    : folder.includes('courses')
+      ? 1000
+      : 640
   const uploadFile = await optimizeImageForUpload(file, maxDimension)
 
   if (uploadFile.size > 10 * 1024 * 1024) {

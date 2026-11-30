@@ -4,7 +4,7 @@ export interface ApiResponse<T> {
   success: boolean
 }
 
-export type LeadType = 'demo-booking' | 'contact-enquiry'
+export type LeadType = 'demo-booking' | 'contact-enquiry' | 'comm-gym'
 export type LeadStatus = 'new' | 'contacted' | 'scheduled' | 'completed' | 'cancelled'
 
 export interface LeadSummary {
@@ -15,6 +15,7 @@ export interface LeadSummary {
   email?: string | null
   phone?: string | null
   course: string
+  source?: string | null
   status: LeadStatus
 }
 
@@ -22,7 +23,6 @@ export interface Lead extends LeadSummary {
   time_slot?: string | null
   goal?: string | null
   message?: string | null
-  source?: string | null
   notes?: string | null
 }
 
@@ -37,9 +37,11 @@ export interface LeadStats {
   totalLeads: number
   totalBookings: number
   totalContacts: number
+  totalCommGym: number
   newLeadsCount: number
   newBookingsCount: number
   newContactsCount: number
+  newCommGymCount: number
   contactedLeadsCount: number
   leadActionRate: number
 }
@@ -112,6 +114,8 @@ export interface Course {
   summary: string
   topics?: string[]
   iconClass: string
+  banner?: string | null
+  banner_size_bytes?: number | null
   cover: string
   cover_size_bytes?: number | null
   video?: string | null
@@ -130,10 +134,13 @@ export type UpdateCourseInput = {
   short?: string
   cover?: string
   cover_size_bytes?: number | null
+  banner?: string | null
+  banner_size_bytes?: number | null
   video?: string | null
   video_size_bytes?: number | null
   fee_amount?: number
   discount_percent?: number
+  display_order?: number
   is_visible?: boolean
   is_upcoming?: boolean
 }

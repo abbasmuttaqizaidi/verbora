@@ -12,7 +12,6 @@ import {
   mapContestRow,
 } from './contest'
 import {
-  readCachedContestConfig,
   writeCachedContestConfig,
   writeCachedCourses,
   writeCachedTestimonials,
@@ -27,6 +26,7 @@ export interface PublicHomeData {
 }
 
 let inflightHomeRequest: Promise<PublicHomeData> | null = null
+let inflightFreshHomeRequest: Promise<PublicHomeData> | null = null
 
 /**
  * Fetches visible Home courses, active testimonials, trainer profile, and contest config
@@ -35,6 +35,9 @@ let inflightHomeRequest: Promise<PublicHomeData> | null = null
 export async function getPublicHomeData(bypassCache = false): Promise<PublicHomeData> {
   if (!bypassCache && inflightHomeRequest) {
     return inflightHomeRequest
+  }
+  if (bypassCache && inflightFreshHomeRequest) {
+    return inflightFreshHomeRequest
   }
 
   const run = async (): Promise<PublicHomeData> => {
@@ -52,21 +55,28 @@ export async function getPublicHomeData(bypassCache = false): Promise<PublicHome
 
         if (rawCourses !== null) {
           const visibleCourses = mergeVisibleCourseRows(rawCourses)
-          const trainerProfile = rawTrainer
-            ? mapTrainerRow(rawTrainer)
-            : { ...DEFAULT_TRAINER_PROFILE }
-          const contestConfig = rawContest
-            ? mapContestRow(rawContest)
-            : (readCachedContestConfig() || { ...DEFAULT_CONTEST_CONFIG })
+          let trainerProfile: TrainerProfile
+          if (rawTrainer) {
+            trainerProfile = mapTrainerRow(rawTrainer)
+          } else {
+            const directTrainer = await getTrainerProfile().catch(() => null)
+            trainerProfile = directTrainer?.data || { ...DEFAULT_TRAINER_PROFILE }
+          }
+
+          let contestConfig: ContestConfig
+          if (rawContest) {
+            contestConfig = mapContestRow(rawContest)
+          } else {
+            const directContest = await getContestConfig().catch(() => null)
+            contestConfig = directContest?.data || { ...DEFAULT_CONTEST_CONFIG }
+          }
 
           writeCachedCourses(visibleCourses)
           if (rawTestimonials.length > 0) {
             writeCachedTestimonials(rawTestimonials)
           }
           writeCachedTrainerProfile(trainerProfile)
-          if (rawContest) {
-            writeCachedContestConfig(contestConfig)
-          }
+          writeCachedContestConfig(contestConfig)
 
           return {
             courses: visibleCourses,
@@ -104,9 +114,14 @@ export async function getPublicHomeData(bypassCache = false): Promise<PublicHome
     if (inflightHomeRequest === promise) {
       inflightHomeRequest = null
     }
+    if (inflightFreshHomeRequest === promise) {
+      inflightFreshHomeRequest = null
+    }
   })
 
-  if (!bypassCache) {
+  if (bypassCache) {
+    inflightFreshHomeRequest = promise
+  } else {
     inflightHomeRequest = promise
   }
 

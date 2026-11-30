@@ -8,7 +8,7 @@
 CREATE TABLE IF NOT EXISTS public.leads (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
-  lead_type TEXT NOT NULL DEFAULT 'demo-booking' CHECK (lead_type IN ('demo-booking', 'contact-enquiry')),
+  lead_type TEXT NOT NULL DEFAULT 'demo-booking' CHECK (lead_type IN ('demo-booking', 'contact-enquiry', 'comm-gym')),
   name TEXT NOT NULL,
   email TEXT,
   phone TEXT,
@@ -20,6 +20,11 @@ CREATE TABLE IF NOT EXISTS public.leads (
   notes TEXT,
   status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'scheduled', 'completed', 'cancelled'))
 );
+
+-- Safely widen check constraint on existing deployments to support 'comm-gym'
+ALTER TABLE public.leads DROP CONSTRAINT IF EXISTS leads_lead_type_check;
+ALTER TABLE public.leads
+  ADD CONSTRAINT leads_lead_type_check CHECK (lead_type IN ('demo-booking', 'contact-enquiry', 'comm-gym'));
 
 CREATE INDEX IF NOT EXISTS idx_leads_created_at ON public.leads(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_leads_status ON public.leads(status);
@@ -159,6 +164,8 @@ CREATE TABLE IF NOT EXISTS public.courses (
   summary TEXT NOT NULL,
   cover TEXT,
   cover_size_bytes BIGINT DEFAULT 0,
+  banner TEXT,
+  banner_size_bytes BIGINT DEFAULT 0,
   video TEXT,
   video_size_bytes BIGINT DEFAULT 0,
   fee_amount NUMERIC NOT NULL DEFAULT 4999,
@@ -170,6 +177,8 @@ CREATE TABLE IF NOT EXISTS public.courses (
 
 ALTER TABLE public.courses ADD COLUMN IF NOT EXISTS cover TEXT;
 ALTER TABLE public.courses ADD COLUMN IF NOT EXISTS cover_size_bytes BIGINT DEFAULT 0;
+ALTER TABLE public.courses ADD COLUMN IF NOT EXISTS banner TEXT;
+ALTER TABLE public.courses ADD COLUMN IF NOT EXISTS banner_size_bytes BIGINT DEFAULT 0;
 ALTER TABLE public.courses ADD COLUMN IF NOT EXISTS video TEXT;
 ALTER TABLE public.courses ADD COLUMN IF NOT EXISTS video_size_bytes BIGINT DEFAULT 0;
 ALTER TABLE public.courses ADD COLUMN IF NOT EXISTS is_visible BOOLEAN NOT NULL DEFAULT true;
