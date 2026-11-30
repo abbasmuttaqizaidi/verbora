@@ -374,6 +374,51 @@ html {
   flex-shrink: 0;
 }
 
+.brand-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.brand-wordmark {
+  display: block;
+  width: auto;
+  height: 30px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.brand.brand-compact .brand-wordmark {
+  height: 25px;
+}
+
+.site-header.site-header-home .brand-wordmark {
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.55));
+}
+
+.site-header.site-header-subpage .brand-wordmark,
+.site-header:not(.site-header-home) .brand-wordmark,
+.brand.brand-dark .brand-wordmark {
+  filter: none !important;
+}
+
+footer.site-footer .brand.brand-compact .brand-symbol {
+  width: 48px;
+  height: 48px;
+}
+
+footer.site-footer .brand.brand-compact .brand-wordmark {
+  height: 27px;
+}
+
+footer.site-footer .brand.brand-compact .brand-copy small {
+  color: #7dd3fc !important;
+  font-size: 7.5px;
+}
+
 .brand-copy strong {
   font-family: 'Montserrat', 'Manrope', -apple-system, sans-serif !important;
   font-weight: 800 !important;
@@ -2076,6 +2121,15 @@ footer.site-footer::before {
     letter-spacing: 0.12em !important;
   }
 
+  .brand.brand-compact .brand-wordmark {
+    height: 20px !important;
+    width: auto !important;
+  }
+
+  .site-header.site-header-home .brand-wordmark {
+    filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.7)) !important;
+  }
+
   .brand.brand-compact .brand-copy small {
     font-family: 'DM Sans', -apple-system, sans-serif !important;
     font-size: 6px !important;
@@ -2967,6 +3021,20 @@ footer.site-footer::before {
 
 /* Extra small devices (<= 420px: iPhone SE, Galaxy, etc.) */
 @media (max-width: 420px) {
+  .brand.brand-compact .brand-symbol {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  .brand.brand-compact .brand-wordmark {
+    height: 17px !important;
+  }
+
+  .brand.brand-compact .brand-copy small {
+    font-size: 5.5px !important;
+    letter-spacing: 0.1em !important;
+  }
+
   .hero-highlights {
     gap: 6px !important;
   }
@@ -7213,11 +7281,28 @@ footer.site-footer::before {
 }
 
 .admin-sidebar-brand .admin-nav-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
   font-size: 19px;
   font-weight: 900;
   letter-spacing: 0.1em;
   color: #0f172a;
   text-decoration: none;
+}
+
+.admin-nav-logo-symbol {
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.admin-nav-logo-wordmark {
+  height: 19px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
 }
 
 .admin-sidebar-brand .admin-nav-badge {

@@ -191,15 +191,23 @@ function Brand({ light = false, compact = false, dark = false }: { light?: boole
   return (
     <Link to="/" className={`brand ${light ? 'brand-light' : ''} ${compact ? 'brand-compact' : ''} ${dark ? 'brand-dark' : ''}`} aria-label="VERBORA home">
       <img
-        src="/assets/verbora-symbol-nav.png"
-        alt="VERBORA Logo"
+        src={dark ? '/assets/verbora-symbol-nav-dark.png' : '/assets/verbora-symbol-nav.png'}
+        alt=""
+        aria-hidden="true"
         className="brand-symbol"
         width={compact ? 44 : 52}
         height={compact ? 44 : 52}
         loading="eager"
       />
       <span className="brand-copy">
-        <strong>VERBORA</strong>
+        <img
+          src={dark ? '/assets/verbora-wordmark-nav-dark.png' : '/assets/verbora-wordmark-nav.png'}
+          alt="VERBORA"
+          className="brand-wordmark"
+          width={compact ? 140 : 168}
+          height={compact ? 25 : 30}
+          loading="eager"
+        />
         <small>SPEAK · EXPRESS · GROW</small>
       </span>
     </Link>
@@ -5536,7 +5544,23 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
         {/* Sidebar */}
         <aside className={`admin-sidebar ${sidebarOpen ? 'sidebar-open' : ''}`}>
           <div className="admin-sidebar-brand">
-            <Link to="/" className="admin-nav-logo">VERBORA</Link>
+            <Link to="/" className="admin-nav-logo" aria-label="VERBORA home">
+              <img
+                src="/assets/verbora-symbol-nav-dark.png"
+                alt=""
+                aria-hidden="true"
+                className="admin-nav-logo-symbol"
+                width={30}
+                height={30}
+              />
+              <img
+                src="/assets/verbora-wordmark-nav-dark.png"
+                alt="VERBORA"
+                className="admin-nav-logo-wordmark"
+                width={106}
+                height={19}
+              />
+            </Link>
             <span className="admin-nav-badge">Edu Admin</span>
           </div>
 
