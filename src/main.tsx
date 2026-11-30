@@ -1178,6 +1178,100 @@ const placementCompanies = [
       </svg>
     ),
   },
+  {
+    id: 'microsoft',
+    name: 'Microsoft',
+    subtitle: 'Cloud & Enterprise Tech',
+    renderLogo: () => (
+      <svg viewBox="0 0 162 36" className="placement-logo-svg" aria-hidden="true">
+        <rect x="6" y="8" width="8.5" height="8.5" fill="#f25022" />
+        <rect x="16" y="8" width="8.5" height="8.5" fill="#7fba00" />
+        <rect x="6" y="18" width="8.5" height="8.5" fill="#00a4ef" />
+        <rect x="16" y="18" width="8.5" height="8.5" fill="#ffb900" />
+        <text
+          x="32"
+          y="24.5"
+          fill="#374151"
+          fontFamily="Manrope, 'DM Sans', sans-serif"
+          fontSize="22"
+          fontWeight="700"
+          letterSpacing="-0.5"
+        >
+          Microsoft
+        </text>
+      </svg>
+    ),
+  },
+  {
+    id: 'google',
+    name: 'Google',
+    subtitle: 'Search, AI & Cloud',
+    renderLogo: () => (
+      <svg viewBox="0 0 132 36" className="placement-logo-svg" aria-hidden="true">
+        <text
+          x="66"
+          y="25.5"
+          textAnchor="middle"
+          fontFamily="'DM Sans', Manrope, sans-serif"
+          fontSize="25"
+          fontWeight="800"
+          letterSpacing="-0.7"
+        >
+          <tspan fill="#4285F4">G</tspan>
+          <tspan fill="#EA4335">o</tspan>
+          <tspan fill="#FBBC05">o</tspan>
+          <tspan fill="#4285F4">g</tspan>
+          <tspan fill="#34A853">l</tspan>
+          <tspan fill="#EA4335">e</tspan>
+        </text>
+      </svg>
+    ),
+  },
+  {
+    id: 'netflix',
+    name: 'Netflix',
+    subtitle: 'Global Streaming & Tech',
+    renderLogo: () => (
+      <svg viewBox="0 0 144 36" className="placement-logo-svg" aria-hidden="true">
+        <text
+          x="72"
+          y="25.5"
+          textAnchor="middle"
+          fill="#E50914"
+          fontFamily="Montserrat, Manrope, 'DM Sans', sans-serif"
+          fontSize="22"
+          fontWeight="900"
+          letterSpacing="1.2"
+        >
+          NETFLIX
+        </text>
+      </svg>
+    ),
+  },
+  {
+    id: 'apple',
+    name: 'Apple',
+    subtitle: 'Consumer Hardware & AI',
+    renderLogo: () => (
+      <svg viewBox="0 0 124 36" className="placement-logo-svg" aria-hidden="true">
+        <g transform="translate(10, 6) scale(0.92)" fill="#111827">
+          <path d="M16.56 12.69c-.03-2.66 2.17-3.95 2.27-4.01-1.24-1.81-3.16-2.06-3.84-2.09-1.62-.17-3.19.97-4.01.97-.84 0-2.1-.95-3.46-.92-1.76.03-3.41 1.04-4.31 2.63-1.86 3.22-.47 7.96 1.31 10.56.89 1.27 1.93 2.7 3.29 2.65 1.33-.05 1.83-.85 3.44-.85 1.6 0 2.06.85 3.45.82 1.43-.02 2.33-1.28 3.19-2.56 1.03-1.48 1.44-2.93 1.46-3.01-.03-.02-2.77-1.06-2.79-4.18z" />
+          <path d="M13.94 4.86c.72-.89 1.21-2.11 1.07-3.34-1.04.04-2.32.7-3.06 1.57-.66.76-1.25 2.01-1.09 3.19 1.17.09 2.36-.53 3.08-1.42z" />
+        </g>
+        <text
+          x="40"
+          y="25.5"
+          fill="#111827"
+          fontFamily="Manrope, 'DM Sans', sans-serif"
+          fontSize="23"
+          fontWeight="700"
+          letterSpacing="-0.6"
+        >
+          Apple
+        </text>
+      </svg>
+    ),
+  },
 ]
 
 function PlacementsSection() {

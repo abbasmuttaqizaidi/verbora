@@ -8678,7 +8678,7 @@ footer.site-footer::before {
 .placement-marquee-track {
   display: flex;
   width: max-content;
-  animation: placementMarqueeScroll 26s linear infinite;
+  animation: placementMarqueeScroll 42s linear infinite;
 }
 
 .placement-marquee-viewport:hover .placement-marquee-track {
