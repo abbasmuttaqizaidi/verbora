@@ -29,6 +29,7 @@ export const MAX_STORAGE_MB = 180
 export const MAX_STORAGE_BYTES = MAX_STORAGE_MB * 1024 * 1024 // 180 MB quota
 export const HOME_HERO_VIDEO_STORAGE_BYTES = 9 * 1024 * 1024 // 9 MB home hero video on Cloudinary
 export const UPGRADE_STORAGE_BYTES = 1024 * 1024 * 1024 // 1 GB upgrade
+export const IMAGE_DB_SIZE_OFFSET_BYTES = 25 * 1024 // +25 KB added to DB size per uploaded image
 
 export interface CloudinaryUploadResult {
   url: string | null
@@ -222,12 +223,13 @@ export async function uploadImageToCloudinary(
     return { url: null, error: 'Image size exceeds 10MB limit.' }
   }
 
-  if (maxRemainingBytes !== undefined && uploadFile.size > maxRemainingBytes) {
-    const freeMB = (Math.max(0, maxRemainingBytes) / (1024 * 1024)).toFixed(1)
-    const fileMB = (uploadFile.size / (1024 * 1024)).toFixed(1)
+  const projectedBytes = uploadFile.size + IMAGE_DB_SIZE_OFFSET_BYTES
+  if (maxRemainingBytes !== undefined && projectedBytes > maxRemainingBytes) {
+    const freeMB = (Math.max(0, maxRemainingBytes) / (1024 * 1024)).toFixed(2)
+    const fileMB = (projectedBytes / (1024 * 1024)).toFixed(2)
     return {
       url: null,
-      error: `Storage Quota Exceeded! Compressed image is ${fileMB} MB, only ${freeMB} MB remaining.`,
+      error: `Storage Quota Exceeded! Recorded image size is ${fileMB} MB, only ${freeMB} MB remaining.`,
     }
   }
 
@@ -258,10 +260,11 @@ export async function uploadImageToCloudinary(
       saveUploadPreset(presetOverride)
     }
 
+    const actualBytes = data.bytes || uploadFile.size
     return {
       url: data.secure_url || data.url,
       publicId: data.public_id,
-      bytes: data.bytes || uploadFile.size,
+      bytes: actualBytes + IMAGE_DB_SIZE_OFFSET_BYTES,
       error: null,
     }
   } catch (err: any) {

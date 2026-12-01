@@ -434,7 +434,37 @@ CREATE POLICY "Allow anon and auth manage contest_entries"
   USING (true)
   WITH CHECK (true);
 
--- 7. Schema-level grants for anon and authenticated roles
+-- 7. Create Student Rating Images Table (Hero Student Rating Banner Avatars)
+CREATE TABLE IF NOT EXISTS public.student_rating_images (
+  id TEXT PRIMARY KEY,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  image_url TEXT NOT NULL,
+  image_size_bytes BIGINT DEFAULT 0,
+  label TEXT DEFAULT '',
+  display_order INT DEFAULT 0
+);
+
+CREATE INDEX IF NOT EXISTS idx_student_rating_images_order
+  ON public.student_rating_images(display_order ASC, created_at DESC);
+
+ALTER TABLE public.student_rating_images ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow public read student_rating_images" ON public.student_rating_images;
+CREATE POLICY "Allow public read student_rating_images"
+  ON public.student_rating_images
+  FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "Allow anon and auth manage student_rating_images" ON public.student_rating_images;
+CREATE POLICY "Allow anon and auth manage student_rating_images"
+  ON public.student_rating_images
+  FOR ALL
+  TO anon, authenticated
+  USING (true)
+  WITH CHECK (true);
+
+-- 8. Schema-level grants for anon and authenticated roles
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT ALL ON TABLE public.leads TO anon, authenticated;
 GRANT ALL ON TABLE public.testimonials TO anon, authenticated;
@@ -442,7 +472,8 @@ GRANT ALL ON TABLE public.courses TO anon, authenticated, service_role;
 GRANT ALL ON TABLE public.trainer_profile TO anon, authenticated, service_role;
 GRANT ALL ON TABLE public.contest_config TO anon, authenticated, service_role;
 GRANT ALL ON TABLE public.contest_entries TO anon, authenticated, service_role;
+GRANT ALL ON TABLE public.student_rating_images TO anon, authenticated, service_role;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
 
--- 8. Reload PostgREST schema cache
+-- 9. Reload PostgREST schema cache
 NOTIFY pgrst, 'reload schema';

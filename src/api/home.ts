@@ -1,4 +1,4 @@
-import { ContestConfig, Course, Testimonial, TrainerProfile } from '../types/database'
+import { ContestConfig, Course, StudentRatingImage, Testimonial, TrainerProfile } from '../types/database'
 import { mergeVisibleCourseRows, getVisibleCourses } from './courses'
 import { getActiveTestimonials } from './testimonials'
 import {
@@ -12,6 +12,10 @@ import {
   mapContestRow,
 } from './contest'
 import {
+  getStudentRatingImages,
+  mapStudentRatingRow,
+} from './studentRating'
+import {
   writeCachedContestConfig,
   writeCachedCourses,
   writeCachedTestimonials,
@@ -23,6 +27,7 @@ export interface PublicHomeData {
   testimonials: Testimonial[]
   trainerProfile: TrainerProfile
   contestConfig: ContestConfig
+  studentRatingImages: StudentRatingImage[]
 }
 
 let inflightHomeRequest: Promise<PublicHomeData> | null = null
@@ -71,6 +76,16 @@ export async function getPublicHomeData(bypassCache = false): Promise<PublicHome
             contestConfig = directContest?.data || { ...DEFAULT_CONTEST_CONFIG }
           }
 
+          let studentRatingImages: StudentRatingImage[]
+          if (Array.isArray(json?.studentRatingImages)) {
+            studentRatingImages = json.studentRatingImages
+              .map(mapStudentRatingRow)
+              .filter((item: StudentRatingImage) => Boolean(item.image_url))
+          } else {
+            const directRatingImages = await getStudentRatingImages().catch(() => null)
+            studentRatingImages = directRatingImages?.data || []
+          }
+
           writeCachedCourses(visibleCourses)
           if (rawTestimonials.length > 0) {
             writeCachedTestimonials(rawTestimonials)
@@ -83,6 +98,7 @@ export async function getPublicHomeData(bypassCache = false): Promise<PublicHome
             testimonials: rawTestimonials,
             trainerProfile,
             contestConfig,
+            studentRatingImages,
           }
         }
       }
@@ -90,24 +106,26 @@ export async function getPublicHomeData(bypassCache = false): Promise<PublicHome
       // Fallback to direct Supabase queries below
     }
 
-    const [coursesRes, testiRes, trainerRes, contestRes] = await Promise.all([
+    const [coursesRes, testiRes, trainerRes, contestRes, ratingImagesRes] = await Promise.all([
       getVisibleCourses(),
       getActiveTestimonials(),
       getTrainerProfile(),
       getContestConfig(),
+      getStudentRatingImages(),
     ])
 
     const courses = coursesRes.data || []
     const testimonials = testiRes.data || []
     const trainerProfile = trainerRes.data || { ...DEFAULT_TRAINER_PROFILE }
     const contestConfig = contestRes.data || { ...DEFAULT_CONTEST_CONFIG }
+    const studentRatingImages = ratingImagesRes.data || []
 
     writeCachedCourses(courses)
     if (testimonials.length > 0) writeCachedTestimonials(testimonials)
     writeCachedTrainerProfile(trainerProfile)
     writeCachedContestConfig(contestConfig)
 
-    return { courses, testimonials, trainerProfile, contestConfig }
+    return { courses, testimonials, trainerProfile, contestConfig, studentRatingImages }
   }
 
   const promise = run().finally(() => {

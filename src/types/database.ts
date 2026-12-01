@@ -236,3 +236,23 @@ export type CreateContestEntryInput = {
   city_or_role?: string
   notes?: string
 }
+
+// -------------------------------------------------------------------------
+// Student Rating Images
+// -------------------------------------------------------------------------
+
+export interface StudentRatingImage {
+  id: string
+  created_at: string
+  image_url: string
+  image_size_bytes?: number | null
+  label?: string | null
+  display_order?: number
+}
+
+export type CreateStudentRatingImageInput = {
+  image_url: string
+  image_size_bytes?: number | null
+  label?: string | null
+  display_order?: number
+}

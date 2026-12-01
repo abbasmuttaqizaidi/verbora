@@ -43,6 +43,7 @@ import {
   TrainerStatItem,
   ContestPrizeItem,
   ContestStepItem,
+  StudentRatingImage,
 } from './types/database'
 import { sanitizeRichHtml, stripHtmlToText } from './lib/richText'
 import { useScrollReveal } from './lib/useScrollReveal'
@@ -73,6 +74,7 @@ import {
   saveUploadPreset,
   CLOUDINARY_CLOUD_NAME,
   HOME_HERO_VIDEO_STORAGE_BYTES,
+  IMAGE_DB_SIZE_OFFSET_BYTES,
   MAX_STORAGE_BYTES,
   MAX_STORAGE_MB,
 } from './lib/cloudinary'
@@ -619,6 +621,33 @@ function SiteHeader({ onDemo }: { onDemo: () => void }) {
 
 function Hero() {
   const { data: contestConfig } = useContestConfigQuery()
+  const { data: uploadedRatingImages = [] } = useStudentRatingImagesQuery()
+  const [ratingAvatarOffset, setRatingAvatarOffset] = useState(0)
+
+  useEffect(() => {
+    if (uploadedRatingImages.length <= 4) {
+      setRatingAvatarOffset(0)
+      return
+    }
+    const timer = window.setInterval(() => {
+      setRatingAvatarOffset(prev => (prev + 1) % uploadedRatingImages.length)
+    }, 3000)
+    return () => window.clearInterval(timer)
+  }, [uploadedRatingImages.length])
+
+  const visibleRatingAvatars = useMemo(() => {
+    if (uploadedRatingImages.length === 0) {
+      return api.studentRating.DEFAULT_STUDENT_RATING_AVATARS
+    }
+    if (uploadedRatingImages.length <= 4) {
+      return uploadedRatingImages
+    }
+    return Array.from(
+      { length: 4 },
+      (_, idx) => uploadedRatingImages[(ratingAvatarOffset + idx) % uploadedRatingImages.length]
+    )
+  }, [uploadedRatingImages, ratingAvatarOffset])
+
   const showContestCta = contestConfig?.is_active !== false
   const heroContestBtnText =
     contestConfig?.hero_pill_text?.trim() || api.contest.DEFAULT_CONTEST_CONFIG.hero_pill_text
@@ -757,10 +786,14 @@ function Hero() {
 
           <div className="hero-rating-students">
             <div className="hero-rating-avatars">
-              <img src="/assets/testimonials/priya.jpg" alt="VERBORA learner Priya" />
-              <img src="/assets/testimonials/rohit.jpg" alt="VERBORA learner Rohit" />
-              <img src="/assets/testimonials/sneha.jpg" alt="VERBORA learner Sneha" />
-              <img src="/assets/testimonials/aman.jpg" alt="VERBORA learner Aman" />
+              {visibleRatingAvatars.map((avatar, idx) => (
+                <img
+                  key={avatar.id}
+                  src={avatar.image_url}
+                  alt={avatar.label?.trim() || `VERBORA learner ${idx + 1}`}
+                  className={uploadedRatingImages.length > 4 ? 'is-rotating' : undefined}
+                />
+              ))}
             </div>
             <div className="hero-rating-count">
               <strong>10K+</strong>
@@ -1538,6 +1571,19 @@ export function useTrainerProfileQuery() {
     queryFn: async () => {
       const data = await api.home.getPublicHomeData(true)
       return data.trainerProfile
+    },
+  })
+}
+
+export function useStudentRatingImagesQuery() {
+  return useQuery({
+    queryKey: ['student-rating-images'],
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+    queryFn: async () => {
+      const data = await api.home.getPublicHomeData(true)
+      return data.studentRatingImages
     },
   })
 }
@@ -4263,7 +4309,7 @@ function ContestPage() {
   )
 }
 
-function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testimonials' | 'testimonials-add' | 'courses' | 'trainer' | 'contest' }) {
+function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testimonials' | 'testimonials-add' | 'courses' | 'trainer' | 'contest' | 'student-rating' }) {
   const navigate = useNavigate()
   const pathname = useRouterState({ select: state => state.location.pathname })
   const editIdMatch = pathname.match(/\/testimonials\/edit\/([^/?#]+)/)
@@ -4284,19 +4330,22 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
   const isTestimonialsEditRoute = (pathname.includes('/testimonials/edit/') || (pathname.includes('/testimonials') && !!editId))
   const isTestimonialsFormRoute = isTestimonialsAddRoute || isTestimonialsEditRoute
 
+  const isStudentRatingRoute = pathname.includes('/student-rating') || defaultRoute === 'student-rating'
   const isContestRoute = pathname.includes('/contest') || defaultRoute === 'contest'
   const isTrainerRoute = pathname.includes('/trainer') || defaultRoute === 'trainer'
   const isCoursesRoute = pathname.includes('/courses') || defaultRoute === 'courses'
   const isTestimonialsRoute = isTestimonialsFormRoute || pathname.includes('/testimonials') || defaultRoute === 'testimonials'
-  const activeSection: 'leads' | 'testimonials' | 'courses' | 'trainer' | 'contest' = isContestRoute
-    ? 'contest'
-    : isTrainerRoute
-      ? 'trainer'
-      : isCoursesRoute
-        ? 'courses'
-        : isTestimonialsRoute
-          ? 'testimonials'
-          : 'leads'
+  const activeSection: 'leads' | 'testimonials' | 'courses' | 'trainer' | 'contest' | 'student-rating' = isStudentRatingRoute
+    ? 'student-rating'
+    : isContestRoute
+      ? 'contest'
+      : isTrainerRoute
+        ? 'trainer'
+        : isCoursesRoute
+          ? 'courses'
+          : isTestimonialsRoute
+            ? 'testimonials'
+            : 'leads'
 
   // Determine base admin path (/verbora-edu-admin, /shivam-admin, /admin)
   const baseAdminPath = pathname.startsWith('/shivam-admin')
@@ -4311,6 +4360,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
   const coursesRoutePath = `${baseAdminPath}/courses`
   const trainerRoutePath = `${baseAdminPath}/trainer`
   const contestRoutePath = `${baseAdminPath}/contest`
+  const studentRatingRoutePath = `${baseAdminPath}/student-rating`
 
   // Mobile sidebar state
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -4402,6 +4452,14 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
   const [savingContest, setSavingContest] = useState(false)
   const [contestSearch, setContestSearch] = useState('')
   const [pendingContestToggle, setPendingContestToggle] = useState<'start' | 'stop' | null>(null)
+  const [studentRatingDbError, setStudentRatingDbError] = useState<string | null>(() =>
+    api.studentRating.getStudentRatingDbError()
+  )
+  const [uploadingRatingImages, setUploadingRatingImages] = useState(false)
+  const [ratingUploadProgressText, setRatingUploadProgressText] = useState<string | null>(null)
+  const [ratingUploadError, setRatingUploadError] = useState<string | null>(null)
+  const [deletingRatingImageId, setDeletingRatingImageId] = useState<string | null>(null)
+  const [reorderingRatingImages, setReorderingRatingImages] = useState(false)
   const [leadsDbError, setLeadsDbError] = useState<string | null>(null)
   const [editingCourse, setEditingCourse] = useState<Course | null>(null)
   const [courseForm, setCourseForm] = useState<{
@@ -4628,10 +4686,23 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     },
   })
 
+  const adminStudentRatingQuery = useQuery({
+    queryKey: ['admin-student-rating'],
+    enabled: isAuthenticated,
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
+    queryFn: async () => {
+      const res = await api.studentRating.getStudentRatingImages()
+      setStudentRatingDbError(api.studentRating.getStudentRatingDbError())
+      return res.data || []
+    },
+  })
+
   const testimonials = adminTestimonialsQuery.data || []
   const adminCourses = adminCoursesQuery.data || []
   const adminTrainerProfile = adminTrainerQuery.data || api.trainer.DEFAULT_TRAINER_PROFILE
   const contestEntries = adminContestEntriesQuery.data || []
+  const studentRatingImages = adminStudentRatingQuery.data || []
 
   useEffect(() => {
     if (!adminContestConfigQuery.data) return
@@ -4788,6 +4859,8 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
         queryClient.invalidateQueries({ queryKey: ['admin-contest-config'] }),
         queryClient.invalidateQueries({ queryKey: ['admin-contest-entries'] }),
         queryClient.invalidateQueries({ queryKey: ['contest-config'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin-student-rating'] }),
+        queryClient.invalidateQueries({ queryKey: ['student-rating-images'] }),
       ])
     } catch (err) {
       console.error('Error fetching admin data:', err)
@@ -4803,6 +4876,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
       queryClient.setQueryData(['testimonials'], fresh.testimonials)
       queryClient.setQueryData(['trainer-profile'], fresh.trainerProfile)
       queryClient.setQueryData(['contest-config'], fresh.contestConfig)
+      queryClient.setQueryData(['student-rating-images'], fresh.studentRatingImages)
     })
   }
 
@@ -5396,6 +5470,162 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     }
   }
 
+  const handleUploadStudentRatingFiles = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = Array.from(e.target.files || [])
+    e.target.value = ''
+    if (files.length === 0) return
+
+    const imageFiles = files.filter(file => file.type.startsWith('image/'))
+    if (imageFiles.length === 0) {
+      setRatingUploadError('Please select valid image files (JPG, PNG, WEBP, etc).')
+      return
+    }
+
+    setUploadingRatingImages(true)
+    setRatingUploadError(null)
+    saveUploadPreset(customPreset)
+
+    let runningUsedBytes = totalUsedStorageBytes
+    const baseOrder = studentRatingImages.reduce(
+      (maxOrder, item) => Math.max(maxOrder, item.display_order || 0),
+      0
+    )
+    const createdItems: StudentRatingImage[] = []
+    const errors: string[] = []
+
+    try {
+      for (let i = 0; i < imageFiles.length; i++) {
+        const file = imageFiles[i]
+        setRatingUploadProgressText(`Uploading ${i + 1} of ${imageFiles.length}...`)
+        const remainingBytes = Math.max(0, MAX_STORAGE_BYTES - runningUsedBytes)
+        const uploadRes = await uploadImageToCloudinary(
+          file,
+          customPreset,
+          'verbora/student-rating',
+          remainingBytes
+        )
+
+        if (!uploadRes.url) {
+          errors.push(`${file.name}: ${uploadRes.error || 'Upload failed'}`)
+          continue
+        }
+
+        const cleanLabel = file.name
+          .replace(/\.[^/.]+$/, '')
+          .replace(/[-_]+/g, ' ')
+          .trim()
+        const savedBytes = uploadRes.bytes ?? (file.size + IMAGE_DB_SIZE_OFFSET_BYTES)
+        runningUsedBytes += savedBytes
+
+        const createRes = await api.studentRating.createStudentRatingImage({
+          image_url: uploadRes.url,
+          image_size_bytes: savedBytes,
+          label: cleanLabel || 'VERBORA learner',
+          display_order: baseOrder + createdItems.length + 1,
+        })
+        setStudentRatingDbError(api.studentRating.getStudentRatingDbError())
+
+        if (createRes.success && createRes.data) {
+          createdItems.push(createRes.data)
+          queryClient.setQueryData<StudentRatingImage[]>(['admin-student-rating'], old => [
+            ...(old || []),
+            createRes.data!,
+          ])
+        } else {
+          errors.push(`${file.name}: ${createRes.error || 'Could not save image record'}`)
+        }
+      }
+
+      if (createdItems.length > 0) {
+        queryClient.setQueryData<StudentRatingImage[]>(['student-rating-images'], old => [
+          ...(old || []),
+          ...createdItems,
+        ])
+        syncPublicHomeCache()
+        showToast(
+          createdItems.length === 1
+            ? 'Student rating image uploaded!'
+            : `${createdItems.length} student rating images uploaded!`
+        )
+      }
+
+      if (errors.length > 0) {
+        setRatingUploadError(errors[0])
+      }
+    } catch (err: any) {
+      setRatingUploadError(err?.message || 'Error uploading student rating image(s).')
+    } finally {
+      setUploadingRatingImages(false)
+      setRatingUploadProgressText(null)
+    }
+  }
+
+  const handleDeleteStudentRatingImage = async (item: StudentRatingImage) => {
+    if (!window.confirm('Remove this image from the Student Rating block?')) return
+    setDeletingRatingImageId(item.id)
+    setRatingUploadError(null)
+    try {
+      const [res] = await Promise.all([
+        api.studentRating.deleteStudentRatingImage(item.id),
+        item.image_url.includes('cloudinary.com')
+          ? deleteMediaFromCloudinary(item.image_url, 'image').catch(() => null)
+          : Promise.resolve(null),
+      ])
+      setStudentRatingDbError(api.studentRating.getStudentRatingDbError())
+
+      if (res.success) {
+        queryClient.setQueryData<StudentRatingImage[]>(['admin-student-rating'], old =>
+          (old || []).filter(entry => entry.id !== item.id)
+        )
+        queryClient.setQueryData<StudentRatingImage[]>(['student-rating-images'], old =>
+          (old || []).filter(entry => entry.id !== item.id)
+        )
+        syncPublicHomeCache()
+        showToast('Student rating image removed.')
+      } else {
+        setRatingUploadError(res.error || 'Failed to delete student rating image.')
+      }
+    } catch (err: any) {
+      setRatingUploadError(err?.message || 'Failed to delete student rating image.')
+    } finally {
+      setDeletingRatingImageId(null)
+    }
+  }
+
+  const handleMoveStudentRatingImage = async (index: number, direction: -1 | 1) => {
+    const targetIndex = index + direction
+    if (
+      reorderingRatingImages ||
+      targetIndex < 0 ||
+      targetIndex >= studentRatingImages.length
+    ) {
+      return
+    }
+
+    const previous = studentRatingImages
+    const nextList = [...studentRatingImages]
+    const [moved] = nextList.splice(index, 1)
+    nextList.splice(targetIndex, 0, moved)
+
+    queryClient.setQueryData<StudentRatingImage[]>(['admin-student-rating'], nextList)
+    queryClient.setQueryData<StudentRatingImage[]>(['student-rating-images'], nextList)
+    setReorderingRatingImages(true)
+
+    try {
+      const res = await api.studentRating.reorderStudentRatingImages(nextList)
+      setStudentRatingDbError(api.studentRating.getStudentRatingDbError())
+      if (res.success && res.data) {
+        queryClient.setQueryData<StudentRatingImage[]>(['admin-student-rating'], res.data)
+        syncPublicHomeCache()
+      } else {
+        queryClient.setQueryData<StudentRatingImage[]>(['admin-student-rating'], previous)
+        queryClient.setQueryData<StudentRatingImage[]>(['student-rating-images'], previous)
+      }
+    } finally {
+      setReorderingRatingImages(false)
+    }
+  }
+
   const handleExportContestCsv = () => {
     const headers = ['Date', 'Name', 'Phone', 'Email', 'Category', 'City / Role', 'Notes']
     const rows = contestEntries.map(entry => [
@@ -5744,7 +5974,14 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
 
     try {
       saveUploadPreset(customPreset)
-      const result = await uploadImageToCloudinary(file, customPreset)
+      const netUsedBytes = Math.max(0, totalUsedStorageBytes - (editingTestimonial?.image_size_bytes || 0))
+      const remainingBytes = Math.max(0, MAX_STORAGE_BYTES - netUsedBytes)
+      const result = await uploadImageToCloudinary(
+        file,
+        customPreset,
+        'verbora/testimonials',
+        remainingBytes
+      )
       if (result.url) {
         // If an old image existed on Cloudinary and is replaced, delete it permanently
         if (oldImageToDelete && oldImageToDelete !== result.url && oldImageToDelete.includes('cloudinary.com')) {
@@ -5755,7 +5992,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
         setTestimonialForm(prev => ({
           ...prev,
           image: result.url!,
-          image_size_bytes: result.bytes || 0,
+          image_size_bytes: result.bytes ?? (file.size + IMAGE_DB_SIZE_OFFSET_BYTES),
         }))
         setUploadSuccessUrl(result.url)
         showToast('Image uploaded successfully!')
@@ -5966,13 +6203,21 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
       ? adminTrainerProfile.photo_size_bytes || 0
       : 0
 
+  const studentRatingStorageBytes = studentRatingImages.reduce((acc, item) => {
+    if (item.image_url && item.image_url.includes('cloudinary.com')) {
+      return acc + (item.image_size_bytes || 0)
+    }
+    return acc
+  }, 0)
+
   const totalUsedStorageBytes =
     testimonialStorageBytes +
     courseStorageBytes +
     trainerStorageBytes +
+    studentRatingStorageBytes +
     HOME_HERO_VIDEO_STORAGE_BYTES
 
-  const usedStorageMB = (totalUsedStorageBytes / (1024 * 1024)).toFixed(1)
+  const usedStorageMB = (totalUsedStorageBytes / (1024 * 1024)).toFixed(2)
   const maxStorageMB = MAX_STORAGE_MB
   const storageUsagePercent = Math.min(100, Math.round((totalUsedStorageBytes / MAX_STORAGE_BYTES) * 100))
   const isStorageQuotaExceeded = totalUsedStorageBytes >= MAX_STORAGE_BYTES
@@ -6124,6 +6369,18 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                 {contestForm.is_active ? 'Live' : 'Off'}
               </span>
             </Link>
+
+            <Link
+              to={studentRatingRoutePath}
+              className={`admin-sidebar-link ${activeSection === 'student-rating' ? 'active' : ''}`}
+              onClick={() => setSidebarOpen(false)}
+            >
+              <Star size={18} />
+              <span className="admin-sidebar-link-text">Student Rating</span>
+              <span className="admin-sidebar-pill admin-sidebar-pill-secondary">
+                {studentRatingImages.length}
+              </span>
+            </Link>
           </nav>
 
           <div className="admin-sidebar-footer">
@@ -6181,7 +6438,9 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                           ? 'Trainer Profile'
                           : activeSection === 'contest'
                             ? 'Contest & Entries'
-                            : 'Home Testimonials'}
+                            : activeSection === 'student-rating'
+                              ? 'Student Rating'
+                              : 'Home Testimonials'}
                   </span>
                 )}
               </div>
@@ -8175,6 +8434,229 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                 </div>
               </>
             )}
+
+            {activeSection === 'student-rating' && (
+              <>
+                <div className="admin-section-header">
+                  <div>
+                    <h2 className="admin-section-title">Student Rating</h2>
+                    <p className="admin-section-subtitle">
+                      Upload student images for the Hero &ldquo;Student Rating&rdquo; block. You can upload as many images as you want — only 4 are shown at a time on the website.
+                    </p>
+                  </div>
+                  <label
+                    className="admin-trainer-save-btn"
+                    style={{
+                      display: 'inline-flex',
+                      alignItems: 'center',
+                      gap: 8,
+                      cursor: uploadingRatingImages ? 'not-allowed' : 'pointer',
+                      opacity: uploadingRatingImages ? 0.7 : 1,
+                    }}
+                  >
+                    <Upload size={15} />
+                    <span>
+                      {uploadingRatingImages
+                        ? ratingUploadProgressText || 'Uploading...'
+                        : 'Upload Images'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      disabled={uploadingRatingImages}
+                      onChange={handleUploadStudentRatingFiles}
+                      style={{ display: 'none' }}
+                    />
+                  </label>
+                </div>
+
+                {studentRatingDbError && (
+                  <div className="admin-trainer-db-alert" role="alert">
+                    <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />
+                    <div>
+                      <strong>Supabase Table Notice:</strong> {studentRatingDbError} — Run{' '}
+                      <code>supabase/schema.sql</code> in Supabase SQL Editor to create{' '}
+                      <code>public.student_rating_images</code> for live cross-device persistence.
+                    </div>
+                  </div>
+                )}
+
+                <div className="admin-trainer-card" style={{ marginBottom: 22 }}>
+                  <div className="admin-rating-summary-bar">
+                    <div className="admin-rating-summary-info">
+                      <strong style={{ display: 'block', fontSize: 14, color: '#0f172a' }}>
+                        {studentRatingImages.length === 0
+                          ? 'Using 4 Default Student Photos'
+                          : `${studentRatingImages.length} Student Image${studentRatingImages.length === 1 ? '' : 's'} Uploaded`}
+                      </strong>
+                      <span className="admin-trainer-hint" style={{ marginTop: 2 }}>
+                        {studentRatingImages.length === 0
+                          ? 'Upload your own images below to start showing them in the Student Rating block.'
+                          : studentRatingImages.length <= 4
+                            ? `All ${studentRatingImages.length} uploaded image${studentRatingImages.length === 1 ? '' : 's'} are currently visible in the Student Rating block.`
+                            : 'Only 4 images are shown at a time and automatically cycle through all uploaded photos.'}
+                      </span>
+                    </div>
+
+                    <div className="admin-rating-preview-strip">
+                      <div className="admin-rating-preview-avatars" aria-label="Preview of first 4 avatars">
+                        {(studentRatingImages.length === 0
+                          ? api.studentRating.DEFAULT_STUDENT_RATING_AVATARS
+                          : studentRatingImages.slice(0, 4)
+                        ).map((item, idx) => (
+                          <img
+                            key={item.id}
+                            src={item.image_url}
+                            alt={item.label || `Student ${idx + 1}`}
+                          />
+                        ))}
+                      </div>
+                      <a
+                        href="/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="admin-trainer-preview-link"
+                      >
+                        <ExternalLink size={14} />
+                        <span>View Live Block</span>
+                      </a>
+                    </div>
+                  </div>
+
+                  <label
+                    className={`admin-rating-upload-dropzone ${uploadingRatingImages ? 'is-busy' : ''}`}
+                  >
+                    <div className="admin-rating-upload-icon">
+                      <Upload size={22} />
+                    </div>
+                    <div className="admin-rating-upload-copy">
+                      <strong>
+                        {uploadingRatingImages
+                          ? ratingUploadProgressText || 'Uploading images...'
+                          : 'Click to upload student rating images'}
+                      </strong>
+                      <span>
+                        Supports JPG, PNG, WEBP · Select one or multiple images at once (unlimited total uploads)
+                      </span>
+                    </div>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      multiple
+                      disabled={uploadingRatingImages}
+                      onChange={handleUploadStudentRatingFiles}
+                      style={{ display: 'none' }}
+                    />
+                  </label>
+
+                  {ratingUploadError && (
+                    <div className="admin-error-box" style={{ marginTop: 14, marginBottom: 0 }}>
+                      <AlertCircle size={16} />
+                      <span>{ratingUploadError}</span>
+                    </div>
+                  )}
+                </div>
+
+                <div className="admin-trainer-card">
+                  <div className="admin-trainer-list-head">
+                    <div>
+                      <h3 className="admin-trainer-section-title" style={{ marginBottom: 3 }}>
+                        Uploaded Student Rating Images ({studentRatingImages.length})
+                      </h3>
+                      <span className="admin-trainer-hint" style={{ marginTop: 0 }}>
+                        {studentRatingImages.length > 4
+                          ? 'First 4 appear immediately; extra images cycle automatically every 3 seconds so only 4 show at once.'
+                          : 'Reorder or remove uploaded images anytime.'}
+                      </span>
+                    </div>
+                  </div>
+
+                  {adminStudentRatingQuery.isLoading ? (
+                    <div className="admin-rating-images-grid">
+                      {Array.from({ length: 4 }).map((_, i) => (
+                        <div key={i} className="skeleton-shimmer" style={{ height: 190, borderRadius: 12 }} />
+                      ))}
+                    </div>
+                  ) : studentRatingImages.length === 0 ? (
+                    <p className="admin-trainer-empty-note">
+                      No custom images uploaded yet. Upload 1 or more images above and they will immediately replace the default avatars in the Student Rating block.
+                    </p>
+                  ) : (
+                    <div className="admin-rating-images-grid">
+                      {studentRatingImages.map((item, idx) => {
+                        const isDeleting = deletingRatingImageId === item.id
+                        const sizeMB =
+                          item.image_size_bytes && item.image_size_bytes > 0
+                            ? item.image_size_bytes >= 1024 * 1024
+                              ? `${(item.image_size_bytes / (1024 * 1024)).toFixed(2)} MB`
+                              : `${Math.max(1, Math.round(item.image_size_bytes / 1024))} KB`
+                            : 'Cloudinary'
+                        return (
+                          <div key={item.id} className="admin-rating-image-card">
+                            <div className="admin-rating-image-thumb-wrap">
+                              <img
+                                src={item.image_url}
+                                alt={item.label || `Student ${idx + 1}`}
+                                className="admin-rating-image-thumb"
+                              />
+                              <span className="admin-rating-image-index">#{idx + 1}</span>
+                            </div>
+
+                            <div className="admin-rating-image-meta">
+                              <strong title={item.label || `Student ${idx + 1}`}>
+                                {item.label || `Student ${idx + 1}`}
+                              </strong>
+                              <span>{sizeMB}</span>
+                            </div>
+
+                            <div className="admin-rating-image-actions">
+                              <div className="admin-rating-move-btns">
+                                <button
+                                  type="button"
+                                  className="admin-rating-move-btn"
+                                  onClick={() => handleMoveStudentRatingImage(idx, -1)}
+                                  disabled={idx === 0 || reorderingRatingImages || isDeleting}
+                                  title="Move earlier"
+                                  aria-label="Move image earlier"
+                                >
+                                  <ChevronLeft size={14} />
+                                </button>
+                                <button
+                                  type="button"
+                                  className="admin-rating-move-btn"
+                                  onClick={() => handleMoveStudentRatingImage(idx, 1)}
+                                  disabled={
+                                    idx === studentRatingImages.length - 1 ||
+                                    reorderingRatingImages ||
+                                    isDeleting
+                                  }
+                                  title="Move later"
+                                  aria-label="Move image later"
+                                >
+                                  <ChevronRight size={14} />
+                                </button>
+                              </div>
+
+                              <button
+                                type="button"
+                                className="admin-course-cover-remove-btn"
+                                onClick={() => handleDeleteStudentRatingImage(item)}
+                                disabled={isDeleting}
+                                title="Remove image"
+                              >
+                                <Trash2 size={12} />
+                                <span>{isDeleting ? 'Removing...' : 'Remove'}</span>
+                              </button>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  )}
+                </div>
+              </>
+            )}
       </main>
     </div>
   </div>
@@ -8721,28 +9203,45 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
       )}
 
       {/* Full-Page Loader for Media Upload or Removal */}
-      {(courseCoverBusyMode || courseVideoBusyMode || trainerPhotoBusyMode || testimonialVideoBusyMode) && (
+      {(uploadingRatingImages ||
+        deletingRatingImageId ||
+        uploadingImage ||
+        courseCoverBusyMode ||
+        courseBannerBusyMode ||
+        courseVideoBusyMode ||
+        trainerPhotoBusyMode ||
+        testimonialVideoBusyMode) && (
         <div className="admin-fullscreen-loader-overlay" role="status" aria-live="polite">
           <div className="admin-fullscreen-loader-card">
             <div className="admin-loader-spinner-wrap" aria-hidden="true">
               <div className="admin-loader-ring" />
             </div>
             <strong>
-              {courseVideoBusyMode === 'uploading'
-                ? 'Uploading Course Preview Video...'
-                : courseVideoBusyMode === 'removing'
-                  ? 'Removing Course Preview Video...'
-                  : testimonialVideoBusyMode === 'uploading'
-                    ? 'Uploading Video Story...'
-                    : testimonialVideoBusyMode === 'removing'
-                      ? 'Removing Video Story...'
-                      : courseCoverBusyMode === 'uploading'
-                        ? 'Uploading Course Cover Image...'
-                        : courseCoverBusyMode === 'removing'
-                          ? 'Removing Course Cover Image...'
-                          : trainerPhotoBusyMode === 'uploading'
-                            ? 'Uploading Trainer Profile Photo...'
-                            : 'Removing Trainer Profile Photo...'}
+              {uploadingRatingImages
+                ? ratingUploadProgressText || 'Uploading Student Rating Images...'
+                : deletingRatingImageId
+                  ? 'Removing Student Rating Image...'
+                  : uploadingImage
+                    ? 'Uploading Testimonial Photo...'
+                    : courseVideoBusyMode === 'uploading'
+                      ? 'Uploading Course Preview Video...'
+                      : courseVideoBusyMode === 'removing'
+                        ? 'Removing Course Preview Video...'
+                        : testimonialVideoBusyMode === 'uploading'
+                          ? 'Uploading Video Story...'
+                          : testimonialVideoBusyMode === 'removing'
+                            ? 'Removing Video Story...'
+                            : courseBannerBusyMode === 'uploading'
+                              ? 'Uploading Course Banner Image...'
+                              : courseBannerBusyMode === 'removing'
+                                ? 'Removing Course Banner Image...'
+                                : courseCoverBusyMode === 'uploading'
+                                  ? 'Uploading Course Cover Image...'
+                                  : courseCoverBusyMode === 'removing'
+                                    ? 'Removing Course Cover Image...'
+                                    : trainerPhotoBusyMode === 'uploading'
+                                      ? 'Uploading Trainer Profile Photo...'
+                                      : 'Removing Trainer Profile Photo...'}
             </strong>
             <span>Please wait while Cloudinary and database update.</span>
             <div className="admin-loader-progress-track" aria-hidden="true">
@@ -9304,6 +9803,7 @@ const verboraEduAdminTestimonialsEditRoute = createRoute({
 const verboraEduAdminCoursesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/verbora-edu-admin/courses', component: () => <VerboraEduAdminPage defaultRoute="courses" /> })
 const verboraEduAdminTrainerRoute = createRoute({ getParentRoute: () => rootRoute, path: '/verbora-edu-admin/trainer', component: () => <VerboraEduAdminPage defaultRoute="trainer" /> })
 const verboraEduAdminContestRoute = createRoute({ getParentRoute: () => rootRoute, path: '/verbora-edu-admin/contest', component: () => <VerboraEduAdminPage defaultRoute="contest" /> })
+const verboraEduAdminStudentRatingRoute = createRoute({ getParentRoute: () => rootRoute, path: '/verbora-edu-admin/student-rating', component: () => <VerboraEduAdminPage defaultRoute="student-rating" /> })
 
 // Shivam-admin Aliases
 const shivamAdminRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin', component: () => <VerboraEduAdminPage defaultRoute="leads" /> })
@@ -9318,6 +9818,7 @@ const shivamAdminTestimonialsEditRoute = createRoute({
 const shivamAdminCoursesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin/courses', component: () => <VerboraEduAdminPage defaultRoute="courses" /> })
 const shivamAdminTrainerRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin/trainer', component: () => <VerboraEduAdminPage defaultRoute="trainer" /> })
 const shivamAdminContestRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin/contest', component: () => <VerboraEduAdminPage defaultRoute="contest" /> })
+const shivamAdminStudentRatingRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin/student-rating', component: () => <VerboraEduAdminPage defaultRoute="student-rating" /> })
 
 // General admin Aliases
 const adminRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin', component: () => <VerboraEduAdminPage defaultRoute="leads" /> })
@@ -9332,6 +9833,7 @@ const adminTestimonialsEditRoute = createRoute({
 const adminCoursesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin/courses', component: () => <VerboraEduAdminPage defaultRoute="courses" /> })
 const adminTrainerRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin/trainer', component: () => <VerboraEduAdminPage defaultRoute="trainer" /> })
 const adminContestRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin/contest', component: () => <VerboraEduAdminPage defaultRoute="contest" /> })
+const adminStudentRatingRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin/student-rating', component: () => <VerboraEduAdminPage defaultRoute="student-rating" /> })
 
 const routeTree = rootRoute.addChildren([
   indexRoute,
@@ -9354,6 +9856,7 @@ const routeTree = rootRoute.addChildren([
   verboraEduAdminCoursesRoute,
   verboraEduAdminTrainerRoute,
   verboraEduAdminContestRoute,
+  verboraEduAdminStudentRatingRoute,
   shivamAdminRoute,
   shivamAdminLeadsRoute,
   shivamAdminTestimonialsRoute,
@@ -9362,6 +9865,7 @@ const routeTree = rootRoute.addChildren([
   shivamAdminCoursesRoute,
   shivamAdminTrainerRoute,
   shivamAdminContestRoute,
+  shivamAdminStudentRatingRoute,
   adminRoute,
   adminLeadsRoute,
   adminTestimonialsRoute,
@@ -9370,6 +9874,7 @@ const routeTree = rootRoute.addChildren([
   adminCoursesRoute,
   adminTrainerRoute,
   adminContestRoute,
+  adminStudentRatingRoute,
 ])
 const router = createRouter({ routeTree })
 
@@ -9409,6 +9914,13 @@ if (!isInitialAdminPath) {
     queryFn: async () => {
       const data = await api.home.getPublicHomeData(true)
       return data.contestConfig
+    },
+  })
+  void queryClient.prefetchQuery({
+    queryKey: ['student-rating-images'],
+    queryFn: async () => {
+      const data = await api.home.getPublicHomeData(true)
+      return data.studentRatingImages
     },
   })
 }

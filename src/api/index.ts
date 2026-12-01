@@ -4,6 +4,7 @@ import * as courses from './courses'
 import * as home from './home'
 import * as trainer from './trainer'
 import * as contest from './contest'
+import * as studentRating from './studentRating'
 
 export * from './leads'
 export * from './testimonials'
@@ -11,6 +12,7 @@ export * from './courses'
 export * from './home'
 export * from './trainer'
 export * from './contest'
+export * from './studentRating'
 export * from './client'
 
 export const api = {
@@ -20,6 +22,7 @@ export const api = {
   home,
   trainer,
   contest,
+  studentRating,
 }
 
 export default api

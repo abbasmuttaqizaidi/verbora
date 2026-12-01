@@ -36,13 +36,15 @@ export default defineConfig({
             const contestLegacyCols =
               'id,is_active,badge_text,hero_pill_text,title,subtitle,description,deadline_label,entry_fee_label,prizes,steps,rules,updated_at'
             const contestFullCols = `${contestLegacyCols},topic,gmeet_url,start_date,end_date,show_prizes,show_steps`
+            const studentRatingCols =
+              'id,created_at,image_url,image_size_bytes,label,display_order'
             const headers = {
               apikey: supabaseAnonKey,
               Authorization: `Bearer ${supabaseAnonKey}`,
               Accept: 'application/json',
             }
 
-            let [coursesRes, testimonialsRes, trainerRes, contestRes] = await Promise.all([
+            let [coursesRes, testimonialsRes, trainerRes, contestRes, studentRatingRes] = await Promise.all([
               fetch(`${supabaseUrl}/rest/v1/courses?select=${courseCols}&is_visible=eq.true&order=display_order.asc`, { headers }),
               fetch(
                 `${supabaseUrl}/rest/v1/testimonials?select=${testiCols}&is_active=eq.true&order=display_order.asc,created_at.desc`,
@@ -50,6 +52,10 @@ export default defineConfig({
               ),
               fetch(`${supabaseUrl}/rest/v1/trainer_profile?select=${trainerFullCols}&id=eq.master-trainer&limit=1`, { headers }),
               fetch(`${supabaseUrl}/rest/v1/contest_config?select=${contestFullCols}&id=eq.active-contest&limit=1`, { headers }),
+              fetch(
+                `${supabaseUrl}/rest/v1/student_rating_images?select=${studentRatingCols}&order=display_order.asc,created_at.desc`,
+                { headers }
+              ),
             ])
 
             if (coursesRes.status === 400) {
@@ -87,20 +93,22 @@ export default defineConfig({
               return
             }
 
-            const [courses, testimonials, trainerRows, contestRows] = await Promise.all([
+            const [courses, testimonials, trainerRows, contestRows, studentRatingRows] = await Promise.all([
               coursesRes.json(),
               testimonialsRes.json(),
               trainerRes.ok ? trainerRes.json().catch(() => null) : Promise.resolve(null),
               contestRes.ok ? contestRes.json().catch(() => null) : Promise.resolve(null),
+              studentRatingRes.ok ? studentRatingRes.json().catch(() => null) : Promise.resolve(null),
             ])
 
             const trainerProfile = Array.isArray(trainerRows) ? trainerRows[0] || null : null
             const contestConfig = Array.isArray(contestRows) ? contestRows[0] || null : null
+            const studentRatingImages = Array.isArray(studentRatingRows) ? studentRatingRows : null
 
             res.statusCode = 200
             res.setHeader('Content-Type', 'application/json')
             res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate')
-            res.end(JSON.stringify({ courses, testimonials, trainerProfile, contestConfig }))
+            res.end(JSON.stringify({ courses, testimonials, trainerProfile, contestConfig, studentRatingImages }))
           } catch (err: any) {
             res.statusCode = 500
             res.setHeader('Content-Type', 'application/json')

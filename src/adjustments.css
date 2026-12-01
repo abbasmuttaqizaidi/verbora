@@ -504,6 +504,21 @@
   margin-left: -10px;
 }
 
+@keyframes heroRatingAvatarEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.84);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.hero-rating-avatars img.is-rotating {
+  animation: heroRatingAvatarEnter 0.42s ease;
+}
+
 .hero-rating-count {
   display: flex;
   flex-direction: column;
@@ -13434,5 +13449,204 @@ footer.site-footer::before {
     will-change: auto !important;
   }
 }
+
+/* ==========================================================================
+   Admin Student Rating Section
+   ========================================================================== */
+.admin-rating-summary-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.admin-rating-preview-strip {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.admin-rating-preview-avatars {
+  display: flex;
+  align-items: center;
+}
+
+.admin-rating-preview-avatars img {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+  background: #e2e8f0;
+}
+
+.admin-rating-preview-avatars img + img {
+  margin-left: -10px;
+}
+
+.admin-rating-upload-dropzone {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 18px 20px;
+  border: 1.5px dashed #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+  cursor: pointer;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.admin-rating-upload-dropzone:hover {
+  border-color: #0284c7;
+  background: #f0f9ff;
+}
+
+.admin-rating-upload-dropzone.is-busy {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.admin-rating-upload-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  background: #e0f2fe;
+  color: #0284c7;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.admin-rating-upload-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.admin-rating-upload-copy strong {
+  font-size: 14px;
+  color: #0f172a;
+}
+
+.admin-rating-upload-copy span {
+  font-size: 12.5px;
+  color: #64748b;
+}
+
+.admin-rating-images-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+  margin-top: 14px;
+}
+
+.admin-rating-image-card {
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.admin-rating-image-card:hover {
+  border-color: #cbd5e1;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+}
+
+.admin-rating-image-thumb-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f1f5f9;
+  border: 1px solid #e2e8f0;
+}
+
+.admin-rating-image-thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+
+.admin-rating-image-index {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.78);
+  color: #ffffff;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.admin-rating-image-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.admin-rating-image-meta strong {
+  font-size: 13px;
+  color: #0f172a;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.admin-rating-image-meta span {
+  font-size: 11.5px;
+  color: #64748b;
+}
+
+.admin-rating-image-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.admin-rating-move-btns {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.admin-rating-move-btn {
+  width: 28px;
+  height: 28px;
+  border-radius: 7px;
+  border: 1px solid #e2e8f0;
+  background: #f8fafc;
+  color: #334155;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.admin-rating-move-btn:hover:not(:disabled) {
+  background: #e2e8f0;
+  color: #0f172a;
+}
+
+.admin-rating-move-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 
 

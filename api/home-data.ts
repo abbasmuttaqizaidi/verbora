@@ -24,6 +24,8 @@ const TRAINER_CORE_COLUMNS =
 const CONTEST_LEGACY_COLUMNS =
   'id,is_active,badge_text,hero_pill_text,title,subtitle,description,deadline_label,entry_fee_label,prizes,steps,rules,updated_at'
 const CONTEST_COLUMNS = `${CONTEST_LEGACY_COLUMNS},topic,gmeet_url,start_date,end_date,show_prizes,show_steps`
+const STUDENT_RATING_COLUMNS =
+  'id,created_at,image_url,image_size_bytes,label,display_order'
 
 async function fetchSupabaseTable(pathAndQuery: string) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${pathAndQuery}`, {
@@ -141,6 +143,17 @@ async function fetchContestConfig() {
   }
 }
 
+async function fetchStudentRatingImages() {
+  try {
+    const rows = await fetchSupabaseTable(
+      `student_rating_images?select=${STUDENT_RATING_COLUMNS}&order=display_order.asc,created_at.desc`
+    )
+    return Array.isArray(rows) ? rows : []
+  } catch {
+    return null
+  }
+}
+
 export default async function handler(req: any, res: any) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method Not Allowed' })
@@ -148,20 +161,21 @@ export default async function handler(req: any, res: any) {
 
   try {
     const fresh = req.query?.fresh === '1'
-    const [courses, testimonials, trainerProfile, contestConfig] = await Promise.all([
+    const [courses, testimonials, trainerProfile, contestConfig, studentRatingImages] = await Promise.all([
       fetchVisibleCourses(),
       fetchSupabaseTable(
         `testimonials?select=${TESTIMONIAL_COLUMNS}&is_active=eq.true&order=display_order.asc,created_at.desc`
       ),
       fetchTrainerProfile(),
       fetchContestConfig(),
+      fetchStudentRatingImages(),
     ])
 
     res.setHeader(
       'Cache-Control',
       fresh ? 'no-store' : 'public, s-maxage=60, stale-while-revalidate=300'
     )
-    return res.status(200).json({ courses, testimonials, trainerProfile, contestConfig })
+    return res.status(200).json({ courses, testimonials, trainerProfile, contestConfig, studentRatingImages })
   } catch (error: any) {
     console.error('Error in /api/home-data:', error)
     return res.status(500).json({ error: error?.message || 'Failed to load home data' })
