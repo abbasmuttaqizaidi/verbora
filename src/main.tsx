@@ -45,6 +45,7 @@ import {
   ContestStepItem,
 } from './types/database'
 import { sanitizeRichHtml, stripHtmlToText } from './lib/richText'
+import { useScrollReveal } from './lib/useScrollReveal'
 import { TrainerListEditor } from './components/TrainerListEditor'
 import {
   BannerCropModal,
@@ -686,6 +687,87 @@ function Hero() {
           <div><Star size={25} className="star-icon" fill="currentColor" /><span><strong>Guided</strong><small>Learning</small></span></div>
           <div><CheckCircle2 size={25} className="trophy-icon" /><span><strong>Focused</strong><small>On Your Goals</small></span></div>
         </div>
+        <div className="hero-rating-banner" aria-label="4.8 out of 5 student rating across 10K+ happy students">
+          <div className="hero-rating-glass" aria-hidden="true" />
+          <svg
+            className="hero-rating-svg-frame"
+            viewBox="0 0 1000 200"
+            preserveAspectRatio="none"
+            aria-hidden="true"
+          >
+            <defs>
+              <clipPath id="heroRatingClip" clipPathUnits="objectBoundingBox">
+                <path d="M 0.05 0 L 0.95 0 C 0.978 0, 1 0.098, 1 0.22 L 1 0.65 C 1 0.772, 0.978 0.858, 0.94 0.875 Q 0.5 1.115, 0.06 0.875 C 0.022 0.858, 0 0.772, 0 0.65 L 0 0.22 C 0 0.098, 0.022 0, 0.05 0 Z" />
+              </clipPath>
+              <linearGradient id="heroRatingRimGrad" x1="0" y1="0" x2="1000" y2="0" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stopColor="rgba(56, 189, 248, 0)" />
+                <stop offset="18%" stopColor="rgba(56, 189, 248, 0.55)" />
+                <stop offset="50%" stopColor="rgba(186, 230, 253, 0.76)" />
+                <stop offset="82%" stopColor="rgba(56, 189, 248, 0.55)" />
+                <stop offset="100%" stopColor="rgba(56, 189, 248, 0)" />
+              </linearGradient>
+            </defs>
+            <path
+              d="M 50 1 L 950 1 C 978 1, 999 20, 999 44 L 999 130 C 999 154, 978 171, 940 175 Q 500 223, 60 175 C 22 171, 1 154, 1 130 L 1 44 C 1 20, 22 1, 50 1 Z"
+              fill="none"
+              stroke="rgba(147, 197, 253, 0.30)"
+              strokeWidth="1.2"
+              vectorEffect="non-scaling-stroke"
+            />
+            <path
+              className="hero-rating-rim"
+              d="M 42 171 C 48 173, 54 174.5, 60 175 Q 500 223, 940 175 C 946 174.5, 952 173, 958 171"
+              fill="none"
+              stroke="url(#heroRatingRimGrad)"
+              strokeWidth="2"
+              strokeLinecap="round"
+              vectorEffect="non-scaling-stroke"
+            />
+          </svg>
+          <div className="hero-rating-intro">
+            <svg
+              className="hero-rating-group-icon"
+              viewBox="0 0 48 32"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle cx="24" cy="9" r="5.5" fill="#2b95ff" />
+              <path d="M13.5 26.5c0-5.4 4.7-9.5 10.5-9.5s10.5 4.1 10.5 9.5c0 .9-.7 1.5-1.6 1.5H15.1c-.9 0-1.6-.6-1.6-1.5Z" fill="#38bdf8" />
+              <circle cx="11.5" cy="12" r="4" fill="#1d7fe8" />
+              <path d="M3.5 26c0-4.1 3.4-7.2 7.8-7.2 1.2 0 2.3.2 3.3.6-1.9 1.7-3 4.1-3 6.8 0 .7.2 1.3.5 1.8H5.1c-.9 0-1.6-.9-1.6-2Z" fill="#1d7fe8" />
+              <circle cx="36.5" cy="12" r="4" fill="#1d7fe8" />
+              <path d="M44.5 26c0-4.1-3.4-7.2-7.8-7.2-1.2 0-2.3.2-3.3.6 1.9 1.7 3 4.1 3 6.8 0 .7-.2 1.3-.5 1.8h7c.9 0 1.6-.9 1.6-2Z" fill="#1d7fe8" />
+            </svg>
+            <strong className="hero-rating-title">Student Rating</strong>
+            <span className="hero-rating-sub">Trusted by thousands of learners</span>
+          </div>
+
+          <span className="hero-rating-divider" aria-hidden="true" />
+
+          <div className="hero-rating-score">
+            <div className="hero-rating-number">
+              4.8<span>/5</span>
+            </div>
+            <div className="hero-rating-stars" aria-hidden="true">
+              {Array.from({ length: 5 }).map((_, idx) => (
+                <Star key={idx} size={17} fill="#fbbf24" color="#fbbf24" strokeWidth={1.5} />
+              ))}
+            </div>
+          </div>
+
+          <div className="hero-rating-students">
+            <div className="hero-rating-avatars">
+              <img src="/assets/testimonials/priya.jpg" alt="VERBORA learner Priya" />
+              <img src="/assets/testimonials/rohit.jpg" alt="VERBORA learner Rohit" />
+              <img src="/assets/testimonials/sneha.jpg" alt="VERBORA learner Sneha" />
+              <img src="/assets/testimonials/aman.jpg" alt="VERBORA learner Aman" />
+            </div>
+            <div className="hero-rating-count">
+              <strong>10K+</strong>
+              <span>Happy<br />Students</span>
+            </div>
+          </div>
+        </div>
       </div>
       <div className="hero-right-ribbon" aria-hidden="true"><span>Learn Today…<br />Lead Tomorrow…</span></div>
     </section>
@@ -698,27 +780,33 @@ function CourseGridCard({ course }: { course: ReturnType<typeof useMergedCourses
 
   const cardBody = (
     <>
-      {coverSrc && (
-        <img
-          src={coverSrc}
-          alt={course.title}
-          className={`course-card-img ${course.is_upcoming ? 'is-blurred' : ''}`}
-          onError={e => {
-            if (!e.currentTarget.dataset.fallbackTried && e.currentTarget.getAttribute('src') !== localCoverFallback) {
-              e.currentTarget.dataset.fallbackTried = '1'
-              e.currentTarget.src = localCoverFallback
-            } else {
-              e.currentTarget.style.display = 'none'
-            }
-          }}
-        />
-      )}
-      {course.is_upcoming && (
-        <span className="course-card-upcoming-badge">Coming Soon</span>
-      )}
-      <div className="course-card-overlay">
+      <div className="course-card-media">
+        {coverSrc && (
+          <img
+            src={coverSrc}
+            alt={course.title}
+            className={`course-card-img ${course.is_upcoming ? 'is-blurred' : ''}`}
+            onError={e => {
+              if (!e.currentTarget.dataset.fallbackTried && e.currentTarget.getAttribute('src') !== localCoverFallback) {
+                e.currentTarget.dataset.fallbackTried = '1'
+                e.currentTarget.src = localCoverFallback
+              } else {
+                e.currentTarget.style.display = 'none'
+              }
+            }}
+          />
+        )}
+        {course.is_upcoming && (
+          <span className="course-card-upcoming-badge">Coming Soon</span>
+        )}
+      </div>
+      <div className="course-card-body">
         <strong className="course-card-heading">{course.title}</strong>
         <span className="course-card-subheading">{course.short}</span>
+        <div className="course-card-footer">
+          <span>{course.is_upcoming ? 'Launching Soon' : 'Explore Program'}</span>
+          {!course.is_upcoming && <MoveRight size={14} className="course-card-arrow" />}
+        </div>
       </div>
     </>
   )
@@ -765,10 +853,12 @@ function CoursesSection() {
       >
         {isLoading
           ? Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="course-card course-card-skeleton skeleton-shimmer-dark">
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%' }}>
-                  <div style={{ height: 16, width: '70%', borderRadius: 4, background: 'rgba(255,255,255,0.22)' }} />
-                  <div style={{ height: 12, width: '48%', borderRadius: 4, background: 'rgba(255,255,255,0.15)' }} />
+              <div key={i} className="course-card course-card-skeleton">
+                <div className="course-card-media skeleton-shimmer" />
+                <div className="course-card-body" style={{ gap: 8 }}>
+                  <div className="skeleton-shimmer" style={{ height: 15, width: '76%', borderRadius: 6 }} />
+                  <div className="skeleton-shimmer" style={{ height: 12, width: '54%', borderRadius: 6 }} />
+                  <div className="skeleton-shimmer" style={{ height: 12, width: '44%', borderRadius: 6, marginTop: 'auto' }} />
                 </div>
               </div>
             ))
@@ -9145,6 +9235,8 @@ function RootLayout() {
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname])
+
+  useScrollReveal(pathname, !isAdmin)
 
   useEffect(() => {
     let pageTitle = 'VERBORA | Speak · Express · Grow'

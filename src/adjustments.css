@@ -51,6 +51,8 @@
 
 /* Hero typography with Black Overlay */
 .hero h1 {
+  font-size: clamp(44px, 4.3vw, 62px);
+  line-height: 1.06;
   color: #ffffff !important;
   text-shadow: 0 2px 12px rgba(0, 0, 0, 0.6) !important;
   margin-bottom: 14px !important;
@@ -317,8 +319,7 @@
 .hero {
   min-height: 100vh !important;
   min-height: 100dvh !important;
-  height: 100vh !important;
-  height: 100dvh !important;
+  height: auto !important;
   display: flex !important;
   align-items: center !important;
   position: relative !important;
@@ -327,13 +328,204 @@
 }
 
 .hero-copy {
+  max-width: 880px;
   padding-top: max(85px, 11vh);
-  padding-bottom: 30px;
+  padding-bottom: 34px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   position: relative;
   z-index: 3;
+}
+
+/* Hero Student Rating Glass Banner (Rounded corners + Outward-curved bottom) */
+.hero-rating-banner {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 24px;
+  width: fit-content;
+  max-width: 100%;
+  margin-top: 22px;
+  padding: 16px 32px 24px;
+  border-radius: 28px;
+}
+
+.hero-rating-glass {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: 28px;
+  -webkit-clip-path: url(#heroRatingClip);
+  clip-path: url(#heroRatingClip);
+  background: linear-gradient(
+    135deg,
+    rgba(8, 22, 48, 0.74) 0%,
+    rgba(11, 32, 68, 0.62) 55%,
+    rgba(7, 20, 44, 0.76) 100%
+  );
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  pointer-events: none;
+}
+
+.hero-rating-svg-frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 1;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.hero-rating-rim {
+  filter: drop-shadow(0 1px 4px rgba(56, 189, 248, 0.35));
+}
+
+.hero-rating-banner::before {
+  content: '';
+  position: absolute;
+  left: 18%;
+  right: 18%;
+  bottom: -6px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse at center,
+    rgba(56, 189, 248, 0.22) 0%,
+    rgba(14, 165, 233, 0.08) 58%,
+    transparent 82%
+  );
+  filter: blur(6px);
+  pointer-events: none;
+}
+
+.hero-rating-intro,
+.hero-rating-divider,
+.hero-rating-score,
+.hero-rating-students {
+  position: relative;
+  z-index: 2;
+}
+
+.hero-rating-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 3px;
+}
+
+.hero-rating-group-icon {
+  width: 38px;
+  height: 25px;
+  margin-bottom: 1px;
+  filter: drop-shadow(0 2px 6px rgba(56, 189, 248, 0.35));
+}
+
+.hero-rating-title {
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 19px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.hero-rating-sub {
+  font-size: 11.5px;
+  font-weight: 500;
+  color: rgba(241, 245, 249, 0.9);
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.hero-rating-divider {
+  width: 1px;
+  height: 54px;
+  background: rgba(255, 255, 255, 0.28);
+  flex-shrink: 0;
+}
+
+.hero-rating-score {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.hero-rating-number {
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 28px;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+
+.hero-rating-number span {
+  font-size: 18px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+  margin-left: 1px;
+}
+
+.hero-rating-stars {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  filter: drop-shadow(0 1px 4px rgba(251, 191, 36, 0.35));
+}
+
+.hero-rating-students {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.hero-rating-avatars {
+  display: flex;
+  align-items: center;
+}
+
+.hero-rating-avatars img {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  object-position: center 20%;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+  background: #0f294a;
+}
+
+.hero-rating-avatars img + img {
+  margin-left: -10px;
+}
+
+.hero-rating-count {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  text-align: left;
+  gap: 2px;
+}
+
+.hero-rating-count strong {
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 800;
+  color: #38bdf8;
+  line-height: 1.05;
+  letter-spacing: -0.02em;
+}
+
+.hero-rating-count span {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #ffffff;
+  line-height: 1.18;
 }
 
 html {
@@ -587,53 +779,62 @@ footer.site-footer .brand.brand-compact .brand-copy small {
 
 .course-card {
   position: relative;
-  aspect-ratio: 1 / 1;
-  max-height: 290px;
   width: 100%;
   border-radius: 20px;
   overflow: hidden;
-  background: #041634;
-  box-shadow: 0 8px 24px rgba(3, 33, 69, 0.12);
-  border: 1px solid rgba(220, 240, 255, 0.35);
-  display: block;
+  background: #ffffff;
+  box-shadow: 0 6px 22px rgba(6, 38, 86, 0.06), 0 1px 3px rgba(6, 38, 86, 0.04);
+  border: 1px solid #dbeafe;
+  display: flex;
+  flex-direction: column;
   text-decoration: none;
-  transition: box-shadow 0.35s ease, border-color 0.35s ease;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease, border-color 0.28s ease;
 }
 
 .course-card:hover {
-  transform: none;
-  box-shadow: 0 14px 32px rgba(2, 45, 95, 0.18);
-  border-color: #38bdf8;
+  transform: translateY(-5px);
+  box-shadow: 0 18px 36px rgba(2, 132, 199, 0.14), 0 4px 12px rgba(6, 38, 86, 0.06);
+  border-color: #7dd3fc;
+}
+
+.course-card-media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+  flex-shrink: 0;
 }
 
 .course-card-img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 20%;
   display: block;
   transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
   will-change: transform;
 }
 
 .course-card:hover .course-card-img {
-  transform: scale(1.08);
+  transform: scale(1.06);
 }
 
-/* Pre-launch / Upcoming course card: same layout with blurred cover and top Coming Soon pill */
+/* Pre-launch / Upcoming course card: soft sky-frosted card with top Coming Soon pill */
 .course-card.is-upcoming {
-  background: radial-gradient(circle at 22% 18%, #103268 0%, #071b3e 55%, #030e24 100%);
-  border: 1px solid rgba(56, 189, 248, 0.35);
+  background: #ffffff;
+  border: 1px solid #bae6fd;
   cursor: default;
 }
 
 .course-card.is-upcoming:hover {
   transform: none;
-  border-color: rgba(56, 189, 248, 0.55);
-  box-shadow: 0 10px 26px rgba(3, 33, 69, 0.22);
+  border-color: #7dd3fc;
+  box-shadow: 0 10px 26px rgba(2, 132, 199, 0.12);
 }
 
 .course-card-img.is-blurred {
-  filter: blur(8px) brightness(0.76);
+  filter: blur(7px) saturate(0.95);
   transform: scale(1.08);
 }
 
@@ -643,129 +844,77 @@ footer.site-footer .brand.brand-compact .brand-copy small {
 
 .course-card-upcoming-badge {
   position: absolute;
-  top: 14px;
-  left: 14px;
+  top: 11px;
+  right: 11px;
   z-index: 3;
   display: inline-flex;
   align-items: center;
-  padding: 5px 12px;
+  padding: 4px 10px;
   border-radius: 999px;
-  font-size: 10.5px;
+  font-size: 9.5px;
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: #ffffff;
-  background: rgba(6, 38, 86, 0.78);
+  color: #0369a1;
+  background: rgba(255, 255, 255, 0.94);
   backdrop-filter: blur(8px);
   -webkit-backdrop-filter: blur(8px);
-  border: 1px solid rgba(125, 211, 252, 0.55);
-  box-shadow: 0 4px 12px rgba(2, 14, 34, 0.32);
+  border: 1px solid #bae6fd;
+  box-shadow: 0 4px 12px rgba(6, 38, 86, 0.12);
 }
 
-/* Bottom upward dark gradient & blur overlay - feathered, seamless falloff */
-.course-card-overlay {
-  position: absolute;
-  inset: 0;
+/* Clean bright white card body */
+.course-card-body {
+  padding: 13px 14px 14px;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  align-items: flex-start;
-  padding: 16px 14px;
-  z-index: 2;
-}
-
-.course-card-overlay::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(
-    to top,
-    rgba(2, 14, 34, 0.92) 0%,
-    rgba(2, 16, 38, 0.72) 22%,
-    rgba(3, 24, 56, 0.32) 40%,
-    rgba(3, 24, 56, 0.12) 54%,
-    rgba(3, 24, 56, 0.03) 64%,
-    transparent 74%
-  );
-  backdrop-filter: blur(2px);
-  -webkit-backdrop-filter: blur(2px);
-  -webkit-mask-image: linear-gradient(
-    to top,
-    #000 0%,
-    #000 20%,
-    rgba(0, 0, 0, 0.6) 38%,
-    rgba(0, 0, 0, 0.2) 52%,
-    rgba(0, 0, 0, 0.05) 64%,
-    transparent 74%
-  );
-  mask-image: linear-gradient(
-    to top,
-    #000 0%,
-    #000 20%,
-    rgba(0, 0, 0, 0.6) 38%,
-    rgba(0, 0, 0, 0.2) 52%,
-    rgba(0, 0, 0, 0.05) 64%,
-    transparent 74%
-  );
-}
-
-.course-card:hover .course-card-overlay::before {
-  background: linear-gradient(
-    to top,
-    rgba(2, 14, 34, 0.95) 0%,
-    rgba(2, 16, 38, 0.78) 24%,
-    rgba(3, 24, 56, 0.38) 42%,
-    rgba(3, 24, 56, 0.15) 56%,
-    rgba(3, 24, 56, 0.04) 66%,
-    transparent 76%
-  );
-}
-
-/* Left bottom circular icon with white/light blue bg */
-.course-card-icon-wrap {
-  width: 38px;
-  height: 38px;
-  border-radius: 50%;
+  flex: 1;
+  gap: 5px;
   background: #ffffff;
-  color: #0284c7;
-  display: grid;
-  place-items: center;
-  margin-bottom: 9px;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
-  border: 2px solid #e0f2fe;
-  flex-shrink: 0;
-  transition: transform 0.3s ease, background 0.3s ease, color 0.3s ease, border-color 0.3s ease;
-}
-
-.course-card:hover .course-card-icon-wrap {
-  background: #0284c7;
-  color: #ffffff;
-  border-color: #ffffff;
-  transform: scale(1.08);
 }
 
 /* Heading and sub-heading */
 .course-card-heading {
   display: block;
-  font-size: 15px;
+  font-size: 14.5px;
   font-weight: 800;
-  color: #ffffff;
-  line-height: 1.22;
-  margin-bottom: 4px;
+  color: #062656;
+  line-height: 1.25;
   letter-spacing: -0.02em;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.5);
 }
 
 .course-card-subheading {
   display: block;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #d0f0fd;
-  line-height: 1.3;
-  opacity: 0.95;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.4);
+  font-size: 12px;
+  font-weight: 500;
+  color: #64748b;
+  line-height: 1.38;
+}
+
+.course-card-footer {
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid #f1f5f9;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #0284c7;
+}
+
+.course-card.is-upcoming .course-card-footer {
+  color: #64748b;
+}
+
+.course-card-arrow {
+  transition: transform 0.25s ease;
+  flex-shrink: 0;
+}
+
+.course-card:hover .course-card-arrow {
+  transform: translateX(4px);
 }
 
 /* Gracefully expand layout when floating demo form is closed */
@@ -2663,8 +2812,8 @@ footer.site-footer::before {
   }
 
   .hero h1 {
-    font-size: clamp(26px, 6.8vw, 36px) !important;
-    line-height: 1.18 !important;
+    font-size: clamp(31px, 8vw, 44px) !important;
+    line-height: 1.14 !important;
     margin: 0 0 12px !important;
     white-space: normal !important;
     letter-spacing: -0.03em !important;
@@ -2758,6 +2907,66 @@ footer.site-footer::before {
     line-height: 1.2 !important;
   }
 
+  .hero-rating-banner {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    justify-content: center !important;
+    gap: 12px 16px !important;
+    margin: 16px auto 0 !important;
+    padding: 14px 18px 22px !important;
+    max-width: 460px !important;
+    width: 100% !important;
+    border-radius: 22px !important;
+    box-sizing: border-box !important;
+  }
+
+  .hero-rating-group-icon {
+    width: 32px !important;
+    height: 21px !important;
+  }
+
+  .hero-rating-title {
+    font-size: 16px !important;
+  }
+
+  .hero-rating-sub {
+    font-size: 10.5px !important;
+  }
+
+  .hero-rating-divider {
+    height: 42px !important;
+  }
+
+  .hero-rating-number {
+    font-size: 24px !important;
+  }
+
+  .hero-rating-number span {
+    font-size: 15px !important;
+  }
+
+  .hero-rating-stars svg {
+    width: 14px !important;
+    height: 14px !important;
+  }
+
+  .hero-rating-avatars img {
+    width: 36px !important;
+    height: 36px !important;
+  }
+
+  .hero-rating-avatars img + img {
+    margin-left: -8px !important;
+  }
+
+  .hero-rating-count strong {
+    font-size: 17px !important;
+  }
+
+  .hero-rating-count span {
+    font-size: 11px !important;
+  }
+
   .hero-visual {
     position: relative !important;
     width: calc(100% - 32px) !important;
@@ -2821,29 +3030,20 @@ footer.site-footer::before {
 
   .course-card {
     border-radius: 16px !important;
-    aspect-ratio: 1 / 1 !important;
-    max-height: none !important;
   }
 
   /* Odd last card spans 2 columns gracefully; even count stays 2xN */
   .courses-section .course-grid .course-card:last-child:nth-child(odd) {
     grid-column: span 2 !important;
-    aspect-ratio: 2.2 / 1 !important;
   }
 
-  .course-card-overlay {
-    padding: 12px 10px !important;
+  .courses-section .course-grid .course-card:last-child:nth-child(odd) .course-card-media {
+    aspect-ratio: 16 / 9 !important;
   }
 
-  .course-card-icon-wrap {
-    width: 30px !important;
-    height: 30px !important;
-    margin-bottom: 4px !important;
-  }
-
-  .course-card-icon-wrap svg {
-    width: 16px !important;
-    height: 16px !important;
+  .course-card-body {
+    padding: 11px 11px 12px !important;
+    gap: 4px !important;
   }
 
   .course-card-heading {
@@ -2852,9 +3052,13 @@ footer.site-footer::before {
   }
 
   .course-card-subheading {
-    font-size: 10.5px !important;
-    line-height: 1.2 !important;
-    color: #bae6fd !important;
+    font-size: 11px !important;
+    line-height: 1.3 !important;
+  }
+
+  .course-card-footer {
+    padding-top: 7px !important;
+    font-size: 11px !important;
   }
 
   /* Why Choose VERBORA Section */
@@ -3095,10 +3299,11 @@ footer.site-footer::before {
   }
 
   .course-card-upcoming-badge {
-    top: 10px;
-    left: 10px;
-    padding: 3.5px 9px;
-    font-size: 9px;
+    top: 8px;
+    right: 8px;
+    left: auto;
+    padding: 3px 8px;
+    font-size: 8.5px;
   }
 
   .hero-highlights {
@@ -3117,16 +3322,25 @@ footer.site-footer::before {
     font-size: 8.5px !important;
   }
 
+  .hero-rating-banner {
+    gap: 10px 14px !important;
+    padding: 12px 12px 14px !important;
+  }
+
+  .hero-rating-divider {
+    display: none !important;
+  }
+
   .hero-visual {
     height: 180px !important;
   }
 
   .course-card-heading {
-    font-size: 12px !important;
+    font-size: 13px !important;
   }
 
   .course-card-subheading {
-    font-size: 9.5px !important;
+    font-size: 10.5px !important;
   }
 
   .story-card {
@@ -3276,7 +3490,11 @@ footer.site-footer::before {
 }
 
 .about-section-header h2 span {
-  color: #0284c7;
+  background: linear-gradient(105deg, #0369a1 0%, #0284c7 48%, #0ea5e9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
 .about-section-header p {
@@ -4846,7 +5064,11 @@ footer.site-footer::before {
 }
 
 .stories-section-header h2 span {
-  color: #0284c7;
+  background: linear-gradient(105deg, #0369a1 0%, #0284c7 48%, #0ea5e9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
 .stories-section-header p {
@@ -8635,14 +8857,34 @@ footer.site-footer::before {
   box-shadow: 0 3px 10px rgba(6, 38, 86, 0.2);
 }
 
-/* 1. Heading (Strictly NO pills above heading) */
+/* 1. Heading (Brand gradient text + subtle underline accent bar) */
 .home-row-title {
+  position: relative !important;
+  display: block !important;
+  width: fit-content !important;
+  max-width: 100% !important;
   font-size: clamp(23px, 3.2vw, 34px) !important;
   font-weight: 800 !important;
-  color: #062656 !important;
+  background: linear-gradient(105deg, #062656 0%, #0b4a9f 48%, #0284c7 84%, #0ea5e9 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  color: transparent !important;
+  -webkit-text-fill-color: transparent !important;
   letter-spacing: -0.025em !important;
   line-height: 1.2 !important;
-  margin: 0 0 6px !important;
+  padding-bottom: 10px !important;
+  margin: 0 0 10px !important;
+}
+
+.home-row-title::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 58px;
+  height: 3.5px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #0284c7 0%, #38bdf8 70%, rgba(56, 189, 248, 0.14) 100%);
 }
 
 /* 2. Compact Subheading */
@@ -8932,7 +9174,11 @@ footer.site-footer::before {
 }
 
 .why-headline span {
-  color: #078bce;
+  background: linear-gradient(105deg, #0369a1 0%, #0284c7 48%, #0ea5e9 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
 .why-lead-copy {
@@ -9549,14 +9795,12 @@ footer.site-footer::before {
 
 .course-card-skeleton {
   position: relative;
-  aspect-ratio: 1 / 1;
   border-radius: 20px;
   overflow: hidden;
-  border: 1px solid rgba(226, 232, 240, 0.3);
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding: 16px;
 }
 
 .course-detail-banner-skeleton {
@@ -11423,10 +11667,15 @@ footer.site-footer::before {
 }
 
 .home-trainer-name {
+  display: inline-block;
   margin: 8px 0 4px;
   font-size: clamp(26px, 3vw, 34px);
   font-weight: 800;
-  color: #062656;
+  background: linear-gradient(105deg, #062656 0%, #0b4a9f 52%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
   letter-spacing: -0.03em;
   line-height: 1.15;
 }
@@ -13153,4 +13402,37 @@ footer.site-footer::before {
     border-radius: 44px 14px 14px 14px;
   }
 }
+
+/* ==========================================================================
+   Scroll-Reveal Entrance (cards & sections rise smoothly from below on scroll)
+   ========================================================================== */
+[data-sr="pending"] {
+  opacity: 0;
+  transform: translate3d(0, 72px, 0) scale(0.97);
+  will-change: opacity, transform;
+}
+
+[data-sr] [data-sr="pending"] {
+  transform: translate3d(0, 40px, 0) scale(0.985);
+}
+
+[data-sr="visible"] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0) scale(1);
+  transition:
+    opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--sr-delay, 0ms),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--sr-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-sr="pending"],
+  [data-sr="visible"] {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+    will-change: auto !important;
+  }
+}
+
 
