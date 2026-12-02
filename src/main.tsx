@@ -48,6 +48,7 @@ import {
 import { sanitizeRichHtml, stripHtmlToText } from './lib/richText'
 import { useScrollReveal } from './lib/useScrollReveal'
 import { TrainerListEditor } from './components/TrainerListEditor'
+import { HeroGuaranteeCard } from './components/HeroGuaranteeCard'
 import {
   BannerCropModal,
   COURSE_BANNER_HEIGHT,
@@ -671,7 +672,8 @@ function Hero() {
         <div className="hero-video-gradient" />
       </div>
       <div className="hero-light-orb" aria-hidden="true" />
-      <div className="hero-copy">
+      <div className="hero-content">
+        <div className="hero-copy">
         <h1>
           Speak Confidently.<br />Communicate{' '}
           <span className="hero-highlight-word">
@@ -801,6 +803,8 @@ function Hero() {
             </div>
           </div>
         </div>
+        </div>
+        <HeroGuaranteeCard />
       </div>
       <div className="hero-right-ribbon" aria-hidden="true"><span>Learn Today…<br />Lead Tomorrow…</span></div>
     </section>

@@ -2924,62 +2924,94 @@ footer.site-footer::before {
 
   .hero-rating-banner {
     display: flex !important;
-    flex-wrap: wrap !important;
-    justify-content: center !important;
-    gap: 12px 16px !important;
-    margin: 16px auto 0 !important;
-    padding: 14px 18px 22px !important;
+    flex-wrap: nowrap !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin: 12px auto 0 !important;
+    padding: 9px 12px 14px !important;
     max-width: 460px !important;
     width: 100% !important;
-    border-radius: 22px !important;
+    border-radius: 18px !important;
     box-sizing: border-box !important;
   }
 
+  .hero-rating-intro {
+    gap: 1px !important;
+    flex-shrink: 1 !important;
+    min-width: 0 !important;
+  }
+
   .hero-rating-group-icon {
-    width: 32px !important;
-    height: 21px !important;
+    width: 22px !important;
+    height: 15px !important;
+    margin-bottom: 0 !important;
   }
 
   .hero-rating-title {
-    font-size: 16px !important;
+    font-size: 12px !important;
+    white-space: nowrap !important;
   }
 
   .hero-rating-sub {
-    font-size: 10.5px !important;
+    font-size: 8.5px !important;
+    white-space: normal !important;
+    max-width: 98px !important;
+    line-height: 1.15 !important;
   }
 
   .hero-rating-divider {
-    height: 42px !important;
+    height: 30px !important;
+  }
+
+  .hero-rating-score {
+    gap: 3px !important;
+    flex-shrink: 0 !important;
   }
 
   .hero-rating-number {
-    font-size: 24px !important;
+    font-size: 18px !important;
   }
 
   .hero-rating-number span {
-    font-size: 15px !important;
+    font-size: 11.5px !important;
+  }
+
+  .hero-rating-stars {
+    gap: 1.5px !important;
   }
 
   .hero-rating-stars svg {
-    width: 14px !important;
-    height: 14px !important;
+    width: 10px !important;
+    height: 10px !important;
+  }
+
+  .hero-rating-students {
+    gap: 6px !important;
+    flex-shrink: 0 !important;
   }
 
   .hero-rating-avatars img {
-    width: 36px !important;
-    height: 36px !important;
+    width: 24px !important;
+    height: 24px !important;
+    border-width: 1.5px !important;
   }
 
   .hero-rating-avatars img + img {
-    margin-left: -8px !important;
+    margin-left: -7px !important;
+  }
+
+  .hero-rating-count {
+    gap: 1px !important;
   }
 
   .hero-rating-count strong {
-    font-size: 17px !important;
+    font-size: 13.5px !important;
   }
 
   .hero-rating-count span {
-    font-size: 11px !important;
+    font-size: 8.5px !important;
+    line-height: 1.1 !important;
   }
 
   .hero-visual {
@@ -3338,12 +3370,38 @@ footer.site-footer::before {
   }
 
   .hero-rating-banner {
-    gap: 10px 14px !important;
-    padding: 12px 12px 14px !important;
+    gap: 6px !important;
+    padding: 8px 10px 12px !important;
   }
 
-  .hero-rating-divider {
-    display: none !important;
+  .hero-rating-title {
+    font-size: 11.5px !important;
+  }
+
+  .hero-rating-sub {
+    font-size: 8px !important;
+    max-width: 90px !important;
+  }
+
+  .hero-rating-number {
+    font-size: 16.5px !important;
+  }
+
+  .hero-rating-number span {
+    font-size: 11px !important;
+  }
+
+  .hero-rating-avatars img {
+    width: 22px !important;
+    height: 22px !important;
+  }
+
+  .hero-rating-count strong {
+    font-size: 12.5px !important;
+  }
+
+  .hero-rating-count span {
+    font-size: 8px !important;
   }
 
   .hero-visual {
@@ -3366,6 +3424,17 @@ footer.site-footer::before {
   .story-footer-row {
     width: 100% !important;
     justify-content: space-between !important;
+  }
+}
+
+@media (max-width: 350px) {
+  .hero-rating-banner {
+    gap: 5px !important;
+    padding: 8px 8px 11px !important;
+  }
+
+  .hero-rating-divider {
+    display: none !important;
   }
 }
 
@@ -6194,7 +6263,7 @@ footer.site-footer::before {
 
 .whatsapp-floating-wrap {
   position: fixed;
-  bottom: 26px;
+  bottom: 14px;
   right: 26px;
   z-index: 95;
 }
@@ -6270,7 +6339,7 @@ footer.site-footer::before {
 
 @media (max-width: 640px) {
   .whatsapp-floating-wrap {
-    bottom: 20px;
+    bottom: 12px;
     right: 18px;
   }
 
@@ -13647,6 +13716,551 @@ footer.site-footer::before {
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+/* ==========================================================================
+   HERO TWO-COLUMN LAYOUT & CONFIDENCE GUARANTEE CARD
+   ========================================================================== */
+.hero-content {
+  position: relative;
+  z-index: 3;
+  width: 100%;
+  max-width: 1510px;
+  margin: 0 auto;
+  padding: max(96px, 11.5vh) 4% 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: clamp(24px, 3vw, 56px);
+  box-sizing: border-box;
+}
+
+.hero-content > .hero-copy {
+  margin-left: 0 !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 780px !important;
+}
+
+.hero-guarantee-wrap {
+  flex: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding-top: 32px;
+}
+
+.hero-guarantee-card {
+  position: relative;
+  width: 296px;
+  border-radius: 30px;
+  padding: 2.5px;
+  background: linear-gradient(
+    155deg,
+    #fce793 0%,
+    #e1ae2d 42%,
+    #f8db72 72%,
+    #c99015 100%
+  );
+  box-shadow:
+    0 22px 48px rgba(2, 16, 44, 0.48),
+    0 4px 16px rgba(226, 174, 45, 0.24);
+  box-sizing: border-box;
+}
+
+.hero-guarantee-shield {
+  position: absolute;
+  top: -45px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 92px;
+  height: 100px;
+  z-index: 5;
+  pointer-events: none;
+  filter: drop-shadow(0 6px 12px rgba(2, 22, 62, 0.28));
+}
+
+.hero-guarantee-shield-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.hero-guarantee-ring {
+  border-radius: 27.5px;
+  padding: 1.5px;
+  background: #fefcf3;
+  box-sizing: border-box;
+}
+
+.hero-guarantee-inner {
+  position: relative;
+  border-radius: 26px;
+  border: 1px solid rgba(218, 165, 32, 0.62);
+  background: linear-gradient(180deg, #ffffff 0%, #fdfeff 86%, #f9fbff 100%);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.hero-guarantee-top-bars {
+  position: absolute;
+  top: 25px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.hero-guarantee-top-bar {
+  width: 58px;
+  height: 2px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #e5b73b, #ecc85c);
+}
+
+.hero-guarantee-body {
+  position: relative;
+  z-index: 2;
+  padding: 62px 18px 54px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hero-guarantee-col-left,
+.hero-guarantee-col-right {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-guarantee-heading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.hero-guarantee-kicker {
+  font-family: 'Montserrat', 'Manrope', 'DM Sans', sans-serif;
+  font-size: 23px;
+  font-weight: 800;
+  color: #0b1c3e;
+  line-height: 1.12;
+  letter-spacing: -0.025em;
+}
+
+.hero-guarantee-title {
+  font-family: 'Montserrat', 'Manrope', 'DM Sans', sans-serif;
+  font-size: 32px;
+  font-weight: 800;
+  font-style: italic;
+  color: #0e5ec7;
+  line-height: 1.04;
+  letter-spacing: -0.03em;
+}
+
+.hero-guarantee-gold-rule {
+  width: 86%;
+  height: 4px;
+  display: block;
+  margin: 10px auto 12px;
+}
+
+.hero-guarantee-condition {
+  margin: 0;
+  font-family: 'DM Sans', 'Manrope', sans-serif;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0b1f44;
+  line-height: 1.32;
+  letter-spacing: -0.01em;
+}
+
+.hero-guarantee-days {
+  font-family: 'Montserrat', 'Manrope', 'DM Sans', sans-serif;
+  font-size: 30px;
+  font-weight: 800;
+  font-style: italic;
+  color: #0e5ec7;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
+  margin: 5px 0 11px;
+}
+
+.hero-guarantee-refund-box {
+  width: 100%;
+  border-radius: 20px;
+  padding: 11px 12px 13px;
+  background:
+    radial-gradient(ellipse at 50% 22%, rgba(255, 248, 188, 0.65) 0%, transparent 72%),
+    linear-gradient(180deg, #ffe157 0%, #ffd034 50%, #f6b21a 100%);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.55),
+    0 4px 14px rgba(217, 148, 14, 0.22);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hero-guarantee-refund-amount {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 5px;
+  line-height: 0.92;
+}
+
+.hero-guarantee-get {
+  font-family: 'Montserrat', 'DM Sans', sans-serif;
+  font-size: 25px;
+  font-weight: 800;
+  color: #0f172a;
+  letter-spacing: -0.02em;
+}
+
+.hero-guarantee-percent {
+  font-family: 'Montserrat', 'DM Sans', sans-serif;
+  font-size: 50px;
+  font-weight: 900;
+  color: #0f172a;
+  line-height: 0.9;
+  letter-spacing: -0.035em;
+}
+
+.hero-guarantee-refund-label {
+  font-family: 'Montserrat', 'DM Sans', sans-serif;
+  font-size: 18.5px;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  margin-top: 3px;
+}
+
+.hero-guarantee-thin-rule {
+  width: 82%;
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    rgba(51, 65, 85, 0.15) 0%,
+    rgba(51, 65, 85, 0.72) 20%,
+    rgba(30, 41, 59, 0.8) 50%,
+    rgba(51, 65, 85, 0.72) 80%,
+    rgba(51, 65, 85, 0.15) 100%
+  );
+  margin: 13px auto 11px;
+}
+
+.hero-guarantee-tagline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-family: 'Montserrat', 'DM Sans', sans-serif;
+  font-size: 17px;
+  font-weight: 700;
+  font-style: italic;
+  color: #0b1c3e;
+  line-height: 1.24;
+  letter-spacing: -0.015em;
+}
+
+.hero-guarantee-swoosh {
+  width: 158px;
+  height: 19px;
+  display: block;
+  margin: 4px auto 0;
+}
+
+.hero-guarantee-bottom-wave {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 46px;
+  display: block;
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Mid-desktop tuning so hero text + rating banner + guarantee card sit comfortably side-by-side */
+@media (min-width: 981px) and (max-width: 1240px) {
+  .hero-content {
+    padding-inline: 3%;
+    gap: 20px;
+  }
+
+  .hero h1 {
+    font-size: clamp(36px, 3.5vw, 48px) !important;
+  }
+
+  .hero-rating-banner {
+    gap: 16px;
+    padding: 14px 22px 22px;
+  }
+
+  .hero-guarantee-card {
+    width: 266px;
+  }
+
+  .hero-guarantee-shield {
+    width: 82px;
+    height: 90px;
+    top: -40px;
+  }
+
+  .hero-guarantee-top-bar {
+    width: 48px;
+  }
+
+  .hero-guarantee-body {
+    padding: 56px 15px 48px;
+  }
+
+  .hero-guarantee-kicker {
+    font-size: 20.5px;
+  }
+
+  .hero-guarantee-title {
+    font-size: 28.5px;
+  }
+
+  .hero-guarantee-condition {
+    font-size: 12.2px;
+  }
+
+  .hero-guarantee-days {
+    font-size: 27px;
+  }
+
+  .hero-guarantee-get {
+    font-size: 22px;
+  }
+
+  .hero-guarantee-percent {
+    font-size: 45px;
+  }
+
+  .hero-guarantee-refund-label {
+    font-size: 16.5px;
+  }
+
+  .hero-guarantee-tagline {
+    font-size: 15.5px;
+  }
+
+  .hero-guarantee-swoosh {
+    width: 142px;
+  }
+
+  .hero-guarantee-bottom-wave {
+    height: 40px;
+  }
+}
+
+/* Tablet & smaller screens: stack cleanly centered */
+@media (max-width: 980px) {
+  .hero-content {
+    flex-direction: column;
+    align-items: center;
+    padding: 96px 20px 44px;
+    gap: 54px;
+  }
+
+  .hero-content > .hero-copy {
+    align-items: center;
+    text-align: center;
+    max-width: 680px !important;
+  }
+
+  .hero-content > .hero-copy .hero-description {
+    margin-inline: auto;
+  }
+
+  .hero-content > .hero-copy .hero-buttons,
+  .hero-content > .hero-copy .hero-highlights {
+    justify-content: center;
+  }
+
+  .hero-content > .hero-copy .hero-rating-banner {
+    margin-inline: auto;
+  }
+
+  .hero-guarantee-wrap {
+    padding-top: 12px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero-content {
+    padding: 0 16px 8px;
+    gap: 32px;
+  }
+
+  .hero-content > .hero-copy {
+    padding: 0 !important;
+  }
+
+  .hero-guarantee-wrap {
+    width: 100%;
+    padding-top: 8px;
+  }
+
+  .hero-guarantee-card {
+    width: 100%;
+    max-width: 460px;
+    border-radius: 20px;
+    padding: 2px;
+  }
+
+  .hero-guarantee-ring {
+    border-radius: 18px;
+    padding: 1.5px;
+  }
+
+  .hero-guarantee-inner {
+    border-radius: 16.5px;
+  }
+
+  .hero-guarantee-shield {
+    width: 50px;
+    height: 54px;
+    top: -25px;
+  }
+
+  .hero-guarantee-top-bars {
+    top: 14px;
+    left: 16px;
+    right: 16px;
+  }
+
+  .hero-guarantee-top-bar {
+    width: calc(50% - 36px);
+    height: 1.5px;
+  }
+
+  .hero-guarantee-body {
+    display: grid;
+    grid-template-columns: 1.06fr 0.94fr;
+    align-items: center;
+    gap: 12px;
+    padding: 28px 14px 24px;
+  }
+
+  .hero-guarantee-kicker {
+    font-size: 14px;
+  }
+
+  .hero-guarantee-title {
+    font-size: 20.5px;
+  }
+
+  .hero-guarantee-gold-rule {
+    width: 90%;
+    height: 3px;
+    margin: 5px auto 6px;
+  }
+
+  .hero-guarantee-condition {
+    font-size: 10.5px;
+    line-height: 1.28;
+  }
+
+  .hero-guarantee-days {
+    font-size: 19px;
+    margin: 3px 0 0;
+  }
+
+  .hero-guarantee-refund-box {
+    border-radius: 14px;
+    padding: 7px 8px 8px;
+  }
+
+  .hero-guarantee-get {
+    font-size: 14.5px;
+  }
+
+  .hero-guarantee-percent {
+    font-size: 30px;
+  }
+
+  .hero-guarantee-refund-label {
+    font-size: 11px;
+    margin-top: 2px;
+  }
+
+  .hero-guarantee-thin-rule {
+    width: 84%;
+    margin: 6px auto 5px;
+  }
+
+  .hero-guarantee-tagline {
+    font-size: 11px;
+    line-height: 1.2;
+  }
+
+  .hero-guarantee-swoosh {
+    width: 102px;
+    height: 12px;
+    margin: 2px auto 0;
+  }
+
+  .hero-guarantee-bottom-wave {
+    height: 22px;
+  }
+}
+
+@media (max-width: 380px) {
+  .hero-guarantee-body {
+    gap: 8px;
+    padding: 26px 10px 22px;
+  }
+
+  .hero-guarantee-kicker {
+    font-size: 12.5px;
+  }
+
+  .hero-guarantee-title {
+    font-size: 18px;
+  }
+
+  .hero-guarantee-condition {
+    font-size: 9.5px;
+  }
+
+  .hero-guarantee-days {
+    font-size: 17px;
+  }
+
+  .hero-guarantee-get {
+    font-size: 13px;
+  }
+
+  .hero-guarantee-percent {
+    font-size: 26px;
+  }
+
+  .hero-guarantee-refund-label {
+    font-size: 10px;
+  }
+
+  .hero-guarantee-tagline {
+    font-size: 10px;
+  }
+
+  .hero-guarantee-swoosh {
+    width: 88px;
+    height: 11px;
+  }
+}
+
 
 
 
