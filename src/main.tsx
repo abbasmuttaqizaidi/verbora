@@ -287,7 +287,7 @@ function DemoForm({
         course: selectedCourse,
         source: isCommGymMode ? 'comm-gym' : (inModal ? 'popup-modal' : 'floating-card'),
         notes: isCommGymMode
-          ? 'Joined via Communication Gym section CTA (₹1,299/Month).'
+          ? 'Joined via Communication Gym section CTA (₹1,399/Month).'
           : undefined,
         status: 'new',
       })
@@ -325,7 +325,7 @@ function DemoForm({
         {isCommGymMode ? (
           <>
             <h2>Join the <span>Communication Gym</span></h2>
-            <p>₹1,299/Month · 3 live group sessions per week · Limited to 10 members per batch.</p>
+            <p>₹1,399/Month · 3 live group sessions per week · Limited to 12 members per batch.</p>
           </>
         ) : (
           <>
@@ -385,7 +385,7 @@ function DemoForm({
                   }}
                 >
                   <Dumbbell size={17} />
-                  <span>Communication Gym (₹1,299/mo)</span>
+                  <span>Communication Gym (₹1,399/mo)</span>
                 </div>
               </div>
             ) : (
@@ -718,7 +718,7 @@ function Hero() {
           <div><Star size={25} className="star-icon" fill="currentColor" /><span><strong>Guided</strong><small>Learning</small></span></div>
           <div><CheckCircle2 size={25} className="trophy-icon" /><span><strong>Focused</strong><small>On Your Goals</small></span></div>
         </div>
-        <div className="hero-rating-banner" aria-label="4.8 out of 5 student rating across 10K+ happy students">
+        <div className="hero-rating-banner" aria-label="4.8 out of 5 student rating across 500+ happy students">
           <div className="hero-rating-glass" aria-hidden="true" />
           <svg
             className="hero-rating-svg-frame"
@@ -798,7 +798,7 @@ function Hero() {
               ))}
             </div>
             <div className="hero-rating-count">
-              <strong>10K+</strong>
+              <strong>500+</strong>
               <span>Happy<br />Students</span>
             </div>
           </div>
@@ -1621,8 +1621,8 @@ export function useContestConfigQuery(liveRefresh = false) {
 }
 
 const GYM_HIGHLIGHTS = [
-  { Icon: UsersRound, line1: 'Only', line2: '10 Members' },
-  { Icon: Calendar, line1: '3 Days', line2: 'a Week' },
+  { Icon: UsersRound, line1: 'Only', line2: '12 Members' },
+  { Icon: Calendar, line1: '5 Days', line2: 'a Week' },
   { Icon: Star, line1: 'Interactive', line2: 'Sessions' },
   { Icon: Rocket, line1: 'Confidence', line2: 'for Life' },
 ]
@@ -1709,7 +1709,7 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
                 <span className="comm-gym-open-dot" aria-hidden="true" />
                 <span>Admissions Open</span>
               </span>
-              <span className="comm-gym-price-pill">₹1,299 / Month</span>
+              <span className="comm-gym-price-pill">₹1,399 / Month</span>
             </div>
 
             <div className="comm-gym-heading-block">
@@ -1758,7 +1758,7 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
               <span className="comm-gym-cta-divider" aria-hidden="true" />
               <span className="comm-gym-batch-note">
                 <UsersRound size={15} />
-                <span>Limited to 10 members per batch</span>
+                <span>Limited to 12 members per batch</span>
               </span>
             </div>
           </div>
@@ -1796,11 +1796,11 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
             <div className="comm-gym-membership-card">
               <span className="comm-gym-membership-kicker">FOUNDING MEMBERSHIP</span>
               <div className="comm-gym-membership-price">
-                <strong>₹1,299</strong>
+                <strong>₹1,399</strong>
                 <span>/ month</span>
               </div>
               <p className="comm-gym-membership-meta">
-                3 Sessions per Week &nbsp;&bull;&nbsp; 10 Members per Batch
+                5 Days per week &nbsp;&bull;&nbsp; 6-12 Members per Batch
               </p>
               <div className="comm-gym-membership-pill">
                 A Practical Speaking Community for Life.
@@ -2686,7 +2686,7 @@ function TrainerPage() {
               {pillars.map(p => (
                 <div className="trainer-pillar-card" key={p.title}>
                   <div className="trainer-pillar-header">
-                    <span className="trainer-pillar-icon"><p.icon size={24} /></span>
+                    {/* <span className="trainer-pillar-icon"><p.icon size={24} /></span> */}
                     <span className="trainer-pillar-tag">{p.tag}</span>
                   </div>
                   <h3>{p.title}</h3>
@@ -2706,9 +2706,6 @@ function TrainerPage() {
             <div className="trainer-specialties-grid">
               {specializations.map(item => (
                 <div className="trainer-specialty-card" key={item.title}>
-                  <div className="trainer-spec-icon-wrap">
-                    <item.icon size={22} />
-                  </div>
                   <h3>{item.title}</h3>
                   <p>{item.desc}</p>
                 </div>
