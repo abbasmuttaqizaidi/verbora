@@ -8,9 +8,12 @@ interface VoiceSculptureProps {
   scrollProgressRef: React.MutableRefObject<number>
   pointerRef: React.MutableRefObject<{ x: number; y: number }>
   reducedMotion: boolean
+  isMobile: boolean
+  useLightQuality: boolean
 }
 
-const SEGMENT_COUNT = EXPERIENCE_TOKENS.sculpture.segmentCount
+const DESKTOP_SEGMENT_COUNT = EXPERIENCE_TOKENS.sculpture.segmentCount
+const MOBILE_SEGMENT_COUNT = 16
 
 /**
  * Signature 3D Voice Sculpture:
@@ -22,12 +25,15 @@ export function VoiceSculpture({
   scrollProgressRef,
   pointerRef,
   reducedMotion,
+  isMobile,
+  useLightQuality,
 }: VoiceSculptureProps) {
   const rootGroupRef = useRef<THREE.Group | null>(null)
   const spineRef = useRef<THREE.Mesh | null>(null)
   const meshRefs = useRef<(THREE.Mesh | null)[]>([])
   const smoothedProgressRef = useRef(scrollProgressRef.current)
   const { size } = useThree()
+  const activeCount = isMobile || useLightQuality ? MOBILE_SEGMENT_COUNT : DESKTOP_SEGMENT_COUNT
 
   // Shared 3D geometry & physically-based materials
   const resources = useMemo(() => {
@@ -111,13 +117,13 @@ export function VoiceSculpture({
     smoothedProgressRef.current +=
       (scrollProgressRef.current - smoothedProgressRef.current) * lerpFactor
 
-    const isMobile = size.width < 900
-    const kf = evaluateSculptureState(smoothedProgressRef.current, isMobile)
+    const isNarrowViewport = isMobile || size.width < 900
+    const kf = evaluateSculptureState(smoothedProgressRef.current, isNarrowViewport)
     const elapsed = state.clock.getElapsedTime()
 
-    // Subtle pointer tilt without disturbing scroll position
-    const ptrX = reducedMotion ? 0 : pointerRef.current.x
-    const ptrY = reducedMotion ? 0 : pointerRef.current.y
+    // Subtle pointer tilt without disturbing scroll position (disabled on touch/mobile)
+    const ptrX = reducedMotion || isNarrowViewport ? 0 : pointerRef.current.x
+    const ptrY = reducedMotion || isNarrowViewport ? 0 : pointerRef.current.y
 
     root.position.set(kf.position[0], kf.position[1], kf.position[2])
     root.rotation.set(
@@ -140,20 +146,21 @@ export function VoiceSculpture({
     )
     state.camera.lookAt(kf.cameraTarget[0], kf.cameraTarget[1], kf.cameraTarget[2])
 
-    // Update each of the 28 sculptural ceramic rods individually
-    for (let i = 0; i < SEGMENT_COUNT; i++) {
+    // Update each active sculptural ceramic rod individually
+    const widthBoost = activeCount === MOBILE_SEGMENT_COUNT ? 1.18 : 1
+    for (let i = 0; i < activeCount; i++) {
       const mesh = meshRefs.current[i]
       if (!mesh) continue
-      const seg = evaluateSegmentTransform(i, SEGMENT_COUNT, kf, elapsed, reducedMotion)
+      const seg = evaluateSegmentTransform(i, activeCount, kf, elapsed, reducedMotion)
       mesh.position.set(seg.position[0], seg.position[1], seg.position[2])
       mesh.rotation.set(seg.rotation[0], seg.rotation[1], seg.rotation[2])
-      mesh.scale.set(seg.scale[0], seg.scale[1], seg.scale[2])
+      mesh.scale.set(seg.scale[0] * widthBoost, seg.scale[1], seg.scale[2] * widthBoost)
     }
   })
 
   const segmentIndices = useMemo(
-    () => Array.from({ length: SEGMENT_COUNT }, (_, i) => i),
-    []
+    () => Array.from({ length: activeCount }, (_, i) => i),
+    [activeCount]
   )
 
   return (
@@ -168,8 +175,12 @@ export function VoiceSculpture({
       />
 
       {segmentIndices.map(idx => {
-        const isCobaltAccent = idx === 12 || idx === 13 || idx === 14 || idx === 15
-        const isBronzeAccent = idx === 7 || idx === 20
+        const isCobaltAccent =
+          activeCount === MOBILE_SEGMENT_COUNT
+            ? idx === 7 || idx === 8
+            : idx === 12 || idx === 13 || idx === 14 || idx === 15
+        const isBronzeAccent =
+          activeCount === MOBILE_SEGMENT_COUNT ? idx === 4 || idx === 11 : idx === 7 || idx === 20
         const material = isCobaltAccent
           ? resources.cobaltAccentMat
           : isBronzeAccent
@@ -186,8 +197,8 @@ export function VoiceSculpture({
             }}
             geometry={resources.capsuleGeo}
             material={material}
-            castShadow
-            receiveShadow
+            castShadow={!useLightQuality}
+            receiveShadow={!useLightQuality}
           />
         )
       })}

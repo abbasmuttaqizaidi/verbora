@@ -63,10 +63,11 @@ export function ScrollController({
 
         ScrollTrigger.create({
           trigger: section,
-          start: 'top 46%',
-          end: 'bottom 46%',
-          onEnter: () => onActiveChapterChange(id),
-          onEnterBack: () => onActiveChapterChange(id),
+          start: 'top 54%',
+          end: 'bottom 54%',
+          onToggle: (self) => {
+            if (self.isActive) onActiveChapterChange(id)
+          },
         })
       })
 

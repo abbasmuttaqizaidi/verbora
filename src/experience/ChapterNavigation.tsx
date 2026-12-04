@@ -161,6 +161,14 @@ export function ChapterNavigation({
         </div>
       </header>
 
+      {/* Persistent live chapter landmark pill so active section is always clear mid-scroll */}
+      <div className="exp-live-chapter-pill" role="status" aria-live="polite">
+        <span className="exp-live-chapter-dot" aria-hidden="true" />
+        <span className="exp-live-chapter-num">{activeChapterMeta.number}/03</span>
+        <strong className="exp-live-chapter-name">{activeChapterMeta.label}</strong>
+        <span className="exp-live-chapter-sub">{activeChapterMeta.subtitle}</span>
+      </div>
+
       {searchOpen && (
         <div
           className="exp-search-backdrop"

@@ -240,20 +240,20 @@ export function evaluateSculptureState(
   ]
   const scale = lerp(from.scale, to.scale, easedT)
 
-  // Responsive spatial adaptation on narrow viewports so sculpture never clips or crowds text
+  // Responsive spatial adaptation on narrow viewports so sculpture sits cleanly in mobile upper stage
   const mobilePos: [number, number, number] = isMobile
-    ? [pos[0] * 0.28, pos[1] + 0.56, pos[2] - 0.72]
+    ? [pos[0] * 0.24, pos[1] + 0.72, pos[2] - 0.55]
     : pos
   const mobileCam: [number, number, number] = isMobile
-    ? [cam[0] * 0.35, cam[1] + 0.16, cam[2] + 1.55]
+    ? [cam[0] * 0.3, cam[1] + 0.14, cam[2] + 1.45]
     : cam
 
   return {
     position: mobilePos,
     rotation: rot,
-    scale: isMobile ? scale * 0.78 : scale,
+    scale: isMobile ? scale * 0.8 : scale,
     cameraPos: mobileCam,
-    cameraTarget: isMobile ? [0, 0.12, -0.2] : target,
+    cameraTarget: isMobile ? [0, 0.18, -0.2] : target,
     spread: lerp(from.spread, to.spread, easedT),
     arcDepth: lerp(from.arcDepth, to.arcDepth, easedT),
     waveAmp: lerp(from.waveAmp, to.waveAmp, easedT),

@@ -9,6 +9,8 @@ interface PersistentSceneProps {
   scrollProgressRef: React.MutableRefObject<number>
   pointerRef: React.MutableRefObject<{ x: number; y: number }>
   reducedMotion: boolean
+  isMobile: boolean
+  isLowPower: boolean
 }
 
 class SceneErrorBoundary extends Component<
@@ -50,8 +52,11 @@ export function PersistentScene({
   scrollProgressRef,
   pointerRef,
   reducedMotion,
+  isMobile,
+  isLowPower,
 }: PersistentSceneProps) {
   const [webglSupported, setWebglSupported] = useState<boolean>(true)
+  const useLightQuality = isMobile || isLowPower
 
   useEffect(() => {
     setWebglSupported(detectWebGLSupport())
@@ -65,13 +70,13 @@ export function PersistentScene({
     <SceneErrorBoundary fallback={<ExperienceFallback reason="no-webgl" />}>
       <div className="exp-canvas-layer" aria-hidden="true">
         <Canvas
-          shadows
-          dpr={[1, 1.75]}
+          shadows={!useLightQuality}
+          dpr={useLightQuality ? [1, 1.25] : [1, 1.75]}
           camera={{ position: [0.04, 0.12, 6.2], fov: 40, near: 0.1, far: 40 }}
           gl={{
-            antialias: true,
+            antialias: !isLowPower,
             alpha: false,
-            powerPreference: 'high-performance',
+            powerPreference: useLightQuality ? 'default' : 'high-performance',
           }}
         >
           <color attach="background" args={[EXPERIENCE_TOKENS.colors.bgCanvas]} />
@@ -84,14 +89,14 @@ export function PersistentScene({
             position={[5.5, 6.8, 5.5]}
             intensity={1.34}
             color="#fffaf0"
-            castShadow
+            castShadow={!useLightQuality}
             shadow-mapSize={[1024, 1024]}
             shadow-bias={-0.0004}
           />
           <directionalLight position={[-5, 2.5, -2.5]} intensity={0.46} color="#dce7f7" />
 
           {/* Procedural Studio Reflections (zero external HDR network fetches) */}
-          <Environment resolution={256}>
+          <Environment resolution={useLightQuality ? 128 : 256}>
             <group rotation={[-Math.PI / 4, 0, 0]}>
               <Lightformer
                 form="rect"
@@ -124,16 +129,20 @@ export function PersistentScene({
             scrollProgressRef={scrollProgressRef}
             pointerRef={pointerRef}
             reducedMotion={reducedMotion}
+            isMobile={isMobile}
+            useLightQuality={useLightQuality}
           />
 
-          <ContactShadows
-            position={[0, -1.82, -0.25]}
-            opacity={0.15}
-            scale={12}
-            blur={2.6}
-            far={4.5}
-            color="#352f26"
-          />
+          {!useLightQuality && (
+            <ContactShadows
+              position={[0, -1.82, -0.25]}
+              opacity={0.15}
+              scale={12}
+              blur={2.6}
+              far={4.5}
+              color="#352f26"
+            />
+          )}
         </Canvas>
       </div>
     </SceneErrorBoundary>

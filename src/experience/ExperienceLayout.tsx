@@ -43,6 +43,35 @@ function usePrefersReducedMotion(): boolean {
   return reduced
 }
 
+function useMobileAndCapability(): { isMobile: boolean; isLowPower: boolean } {
+  const [isMobile, setIsMobile] = useState(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return false
+    return window.matchMedia('(max-width: 900px)').matches
+  })
+
+  const [isLowPower] = useState(() => {
+    if (typeof navigator === 'undefined') return false
+    const nav = navigator as Navigator & {
+      deviceMemory?: number
+      connection?: { saveData?: boolean }
+    }
+    const lowCores = typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 4
+    const lowMemory = typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 4
+    const saveData = Boolean(nav.connection?.saveData)
+    return lowCores || lowMemory || saveData
+  })
+
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return
+    const mq = window.matchMedia('(max-width: 900px)')
+    const onChange = () => setIsMobile(mq.matches)
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+
+  return { isMobile, isLowPower }
+}
+
 export default function ExperienceLayout({
   studentRatingImages,
   contestConfig,
@@ -59,6 +88,7 @@ export default function ExperienceLayout({
   const [activeChapter, setActiveChapter] = useState<ExperienceChapterId>('home')
   const [demoModalOpen, setDemoModalOpen] = useState(false)
   const reducedMotion = usePrefersReducedMotion()
+  const { isMobile, isLowPower } = useMobileAndCapability()
 
   const handleOpenDemo = useCallback(() => {
     setDemoModalOpen(true)
@@ -98,6 +128,8 @@ export default function ExperienceLayout({
         scrollProgressRef={scrollProgressRef}
         pointerRef={pointerRef}
         reducedMotion={reducedMotion}
+        isMobile={isMobile}
+        isLowPower={isLowPower}
       />
 
       {/* Scroll-linked GSAP choreography & chapter state */}

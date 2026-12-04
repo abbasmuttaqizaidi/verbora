@@ -170,11 +170,14 @@ export function ChapterContent({
           aria-label="Chapter 01: Home"
           className="exp-chapter exp-home-chapter"
         >
+          {/* Dedicated open top stage for the 3D Voice Sculpture on mobile viewports */}
+          <div className="exp-mobile-sculpture-window" aria-hidden="true" />
+
           <div className="exp-home-grid">
             <div className="exp-interactive exp-home-editorial">
               <div className="exp-kicker" data-exp-mask>
                 <span className="exp-kicker-dot" aria-hidden="true" />
-                <span>01 · Spoken English &amp; Communication Academy</span>
+                <span>01 · Home — Spoken English &amp; Communication Academy</span>
               </div>
 
               <h1 className="exp-display-title" data-exp-mask>
@@ -314,6 +317,10 @@ export function ChapterContent({
             {/* Open left sculptural stage + subtle sticky Hesitation -> Clarity gauge */}
             <div className="exp-about-sculpture-lane">
               <div className="exp-sculpture-sticky-cue">
+                <div className="exp-sticky-chapter-tag">
+                  <span>02 · About Us</span>
+                  <small>Hesitation → Clarity</small>
+                </div>
                 <div className="exp-sculpture-cue-labels">
                   <span>Hesitation</span>
                   <span>Clarity</span>
@@ -330,9 +337,17 @@ export function ChapterContent({
 
             {/* Right editorial narrative column */}
             <div className="exp-interactive exp-about-editorial-col">
+              <div className="exp-chapter-masthead" data-exp-reveal>
+                <span className="exp-masthead-num">02</span>
+                <div className="exp-masthead-meta">
+                  <span className="exp-masthead-label">About Us</span>
+                  <small className="exp-masthead-sub">Brand Philosophy, Pillars &amp; Fluency Framework</small>
+                </div>
+              </div>
+
               <div className="exp-kicker" data-exp-mask>
                 <span className="exp-kicker-dot" aria-hidden="true" />
-                <span>02 · About Us — Why Trust VERBORA</span>
+                <span>Why Trust VERBORA</span>
               </div>
 
               <h2 className="exp-chapter-heading" data-exp-mask>
@@ -460,11 +475,19 @@ export function ChapterContent({
           aria-label="Chapter 03: Trainer"
           className="exp-chapter exp-trainer-chapter"
         >
+          <div className="exp-chapter-masthead exp-interactive" data-exp-reveal>
+            <span className="exp-masthead-num">03</span>
+            <div className="exp-masthead-meta">
+              <span className="exp-masthead-label">Trainer</span>
+              <small className="exp-masthead-sub">Master Coach Profile, Story &amp; Speech Mastery</small>
+            </div>
+          </div>
+
           <div className="exp-trainer-hero-grid">
             <div className="exp-interactive exp-trainer-copy">
               <div className="exp-kicker" data-exp-mask>
                 <span className="exp-kicker-dot" aria-hidden="true" />
-                <span>03 · {trainerProfile.hero_kicker || 'Meet Your Master Coach'}</span>
+                <span>{trainerProfile.hero_kicker || 'Meet Your Master Coach'}</span>
               </div>
 
               <h2 className="exp-chapter-heading" data-exp-mask>

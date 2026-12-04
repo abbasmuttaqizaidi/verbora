@@ -25,7 +25,7 @@ import {
   Quote, HeartHandshake, Target, Award, BadgeCheck, ShieldCheck,
   MapPin, Send, Lock, KeyRound, RefreshCw, Trash2, Download, LogOut,
   Eye, EyeOff, Database, Inbox, Calendar, AlertCircle, FileText,
-  Plus, Edit3, Image, Upload, Video, ExternalLink, ArrowLeft, HardDrive, BookOpen, UserCheck, Trophy, GripVertical, Dumbbell, /* Layers, */
+  Plus, Edit3, Image, Upload, Video, ExternalLink, ArrowLeft, HardDrive, BookOpen, UserCheck, Trophy, GripVertical, Dumbbell, Layers, ArrowUpRight, Play, MessageSquareMore,
 } from 'lucide-react'
 import './styles.css'
 import './adjustments.css'
@@ -50,7 +50,7 @@ import { useScrollReveal } from './lib/useScrollReveal'
 import { TrainerListEditor } from './components/TrainerListEditor'
 // Temporarily disabled from admin panel — see cloudfare_storage.md
 // import { PortalCoursesSection } from './components/PortalCoursesSection'
-import { HeroGuaranteeCard } from './components/HeroGuaranteeCard'
+import { HeroSculptureGuarantee } from './components/HeroSculptureGuarantee'
 import {
   BannerCropModal,
   COURSE_BANNER_HEIGHT,
@@ -205,7 +205,19 @@ export function recordPopupDismissed(): void {
 
 type DemoValues = { name: string; email: string; phone: string; course: CourseId | '' }
 
-function Brand({ light = false, compact = false, dark = false }: { light?: boolean; compact?: boolean; dark?: boolean }) {
+function Brand({
+  light = false,
+  compact = false,
+  dark = false,
+  subtitle,
+  registered = false,
+}: {
+  light?: boolean
+  compact?: boolean
+  dark?: boolean
+  subtitle?: string
+  registered?: boolean
+}) {
   return (
     <Link to="/" className={`brand ${light ? 'brand-light' : ''} ${compact ? 'brand-compact' : ''} ${dark ? 'brand-dark' : ''}`} aria-label="VERBORA home">
       <img
@@ -218,15 +230,18 @@ function Brand({ light = false, compact = false, dark = false }: { light?: boole
         loading="eager"
       />
       <span className="brand-copy">
-        <img
-          src={dark ? '/assets/verbora-wordmark-nav-dark.png' : '/assets/verbora-wordmark-nav.png'}
-          alt="VERBORA"
-          className="brand-wordmark"
-          width={compact ? 140 : 168}
-          height={compact ? 25 : 30}
-          loading="eager"
-        />
-        <small>SPEAK · EXPRESS · GROW</small>
+        <span className="brand-wordmark-row">
+          <img
+            src={dark ? '/assets/verbora-wordmark-nav-dark.png' : '/assets/verbora-wordmark-nav.png'}
+            alt="VERBORA"
+            className="brand-wordmark"
+            width={compact ? 140 : 168}
+            height={compact ? 25 : 30}
+            loading="eager"
+          />
+          {registered && <sup className="brand-reg-mark" aria-hidden="true">®</sup>}
+        </span>
+        <small>{subtitle || 'SPEAK · EXPRESS · GROW'}</small>
       </span>
     </Link>
   )
@@ -525,7 +540,12 @@ function SiteHeader({ onDemo }: { onDemo: () => void }) {
   return (
     <header className={`site-header ${isHome ? 'site-header-home' : 'site-header-subpage'}`}>
       <div className="header-inner">
-        <Brand compact dark={!isHome} />
+        <Brand
+          compact
+          dark
+          subtitle="Education"
+          registered
+        />
         <nav className={`navigation ${menuOpen ? 'navigation-open' : ''}`} aria-label="Main navigation">
           <Link to="/" className={`nav-item ${isHome ? 'nav-active nav-home' : ''}`} onClick={() => setMenuOpen(false)}>
             <span>Home</span>
@@ -596,7 +616,10 @@ function SiteHeader({ onDemo }: { onDemo: () => void }) {
         </nav>
         <div className="header-actions">
           <button className={`search-button ${searchOpen ? 'search-active' : ''}`} aria-label="Search courses" onClick={toggleSearch}><Search size={20} /></button>
-          <button className="primary-button header-join" onClick={onDemo}>Book Free Demo <MoveRight size={15} /></button>
+          <button className="primary-button header-join" onClick={onDemo}>
+            <span>Book Free Demo</span>
+            <ArrowUpRight size={15} />
+          </button>
           <button className={`mobile-menu ${menuOpen ? 'menu-active' : ''}`} aria-label={menuOpen ? 'Close navigation' : 'Open navigation'} aria-expanded={menuOpen} onClick={toggleMenu}>{menuOpen ? <X /> : <Menu />}</button>
         </div>
       </div>
@@ -623,10 +646,45 @@ function SiteHeader({ onDemo }: { onDemo: () => void }) {
   )
 }
 
+const HERO_CONFIG = {
+  eyebrow: 'THE COMMUNICATION SKILLS ACADEMY',
+  headlineLines: ['Speak Confidently.', 'Communicate'] as const,
+  highlightWord: 'Professionally.',
+  description:
+    'VERBORA helps you build essential communication skills with practical learning, expert guidance, and the confidence to express yourself.',
+  ratingScore: '4.8',
+  ratingScale: '/ 5',
+  ratingTitle: 'Student Rating',
+  ratingSub: 'Trusted by thousands of learners',
+  studentCount: '500+',
+  studentLabel: 'Happy Students',
+  pillars: [
+    { icon: MessageSquareMore, title: 'Practical', sub: 'Skill Building' },
+    { icon: Layers, title: 'Guided', sub: 'Learning' },
+    { icon: Target, title: 'Focused', sub: 'On Your Goals' },
+  ],
+} as const
+
 function Hero() {
   const { data: contestConfig } = useContestConfigQuery()
   const { data: uploadedRatingImages = [] } = useStudentRatingImagesQuery()
+  const { data: loadedTrainerProfile } = useTrainerProfileQuery()
+  const { courses: liveCourses } = useMergedCourses()
   const [ratingAvatarOffset, setRatingAvatarOffset] = useState(0)
+  const [highlightCycle, setHighlightCycle] = useState(0)
+
+  useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return
+    }
+    const timer = window.setInterval(() => {
+      setHighlightCycle(prev => prev + 1)
+    }, 10000)
+    return () => window.clearInterval(timer)
+  }, [])
 
   useEffect(() => {
     if (uploadedRatingImages.length <= 4) {
@@ -655,161 +713,167 @@ function Hero() {
   const showContestCta = contestConfig?.is_active !== false
   const heroContestBtnText =
     contestConfig?.hero_pill_text?.trim() || api.contest.DEFAULT_CONTEST_CONFIG.hero_pill_text
+  const activeProgramsCount = liveCourses.filter(c => !c.is_upcoming).length || liveCourses.length
+  const trainerAlumniLabel =
+    loadedTrainerProfile?.learners_label || api.trainer.DEFAULT_TRAINER_PROFILE.learners_label
 
   return (
-    <section className="hero" id="home">
-      <div className="hero-video-wrapper" aria-hidden="true">
-        <video
-          className="hero-video-element"
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
+    <section className="hero hero-editorial-warm" id="home">
+      <div className="hero-editorial-shell">
+        <div className="hero-content">
+          <div className="hero-copy">
+            <p className="hero-eyebrow">{HERO_CONFIG.eyebrow}</p>
+            <h1>
+              {HERO_CONFIG.headlineLines[0]}
+              <br />
+              {HERO_CONFIG.headlineLines[1]}
+              <br />
+              <span key={highlightCycle} className="hero-highlight-word">
+                <span className="hero-sr-only">{HERO_CONFIG.highlightWord}</span>
+                <span className="hero-highlight-letters" aria-hidden="true">
+                  {HERO_CONFIG.highlightWord.split('').map((char, index) => (
+                    <span
+                      key={`${char}-${index}`}
+                      className="hero-letter"
+                      style={{ '--char-index': index } as React.CSSProperties}
+                    >
+                      {char}
+                    </span>
+                  ))}
+                </span>
+                <svg
+                  className="hero-word-underline"
+                  viewBox="0 0 280 20"
+                  fill="none"
+                  preserveAspectRatio="none"
+                  aria-hidden="true"
+                >
+                  <defs>
+                    <linearGradient id="heroWordUnderlineGrad" x1="0" y1="0" x2="280" y2="0" gradientUnits="userSpaceOnUse">
+                      <stop offset="0%" stopColor="#38bdf8" />
+                      <stop offset="55%" stopColor="#0ea5e9" />
+                      <stop offset="100%" stopColor="#0284c7" />
+                    </linearGradient>
+                  </defs>
+                  <path
+                    d="M4 13.5C82 4.5 186 3.5 274 11.5"
+                    stroke="url(#heroWordUnderlineGrad)"
+                    strokeWidth="5.2"
+                    strokeLinecap="round"
+                  />
+                </svg>
+              </span>
+            </h1>
+            <p className="hero-description">{HERO_CONFIG.description}</p>
+            <div className="hero-buttons">
+              {showContestCta ? (
+                <Link to="/contest" className="primary-button hero-primary hero-contest-cta">
+                  <Trophy size={16} />
+                  <span className="hero-btn-label-desktop">{heroContestBtnText}</span>
+                  <span className="hero-btn-label-mobile">Speech Contest</span>
+                  <ArrowUpRight size={15} />
+                </Link>
+              ) : (
+                <a href="/#courses" className="primary-button hero-primary">
+                  <span>Explore Courses</span>
+                  <ArrowUpRight size={15} />
+                </a>
+              )}
+              <a href="/#about" className="secondary-button hero-how-btn-desktop">
+                <Play size={14} fill="currentColor" strokeWidth={1.8} />
+                <span>How It Works</span>
+              </a>
+              {showContestCta && (
+                <a href="/#courses" className="secondary-button hero-courses-btn-mobile">
+                  <BookOpen size={14} strokeWidth={2} />
+                  <span>Courses</span>
+                  <ArrowUpRight size={14} />
+                </a>
+              )}
+            </div>
+
+            {/* Compact Data-Driven Mobile Telemetry Chips (populated from live courses & trainer queries) */}
+            <div className="hero-mobile-live-chips">
+              <a href="/#courses" className="hero-mobile-chip">
+                <BookOpen size={13} aria-hidden="true" />
+                <span>{activeProgramsCount} Live Programs</span>
+              </a>
+              <Link to="/trainer" className="hero-mobile-chip">
+                <UsersRound size={13} aria-hidden="true" />
+                <span>{trainerAlumniLabel}</span>
+              </Link>
+            </div>
+          </div>
+
+          <HeroSculptureGuarantee />
+        </div>
+
+        {/* Bottom Unified Highlights + Student Rating Bar */}
+        <div
+          className="hero-bottom-trust-bar"
+          aria-label={`Key pillars and ${HERO_CONFIG.ratingScore} out of 5 student rating across ${HERO_CONFIG.studentCount} happy students`}
         >
-          <source
-            src="https://res.cloudinary.com/mtjv4nu9/video/upload/v1796054685/WhatsApp_Video_2026-11-30_at_9.33.24_PM.mp4"
-            type="video/mp4"
-          />
-        </video>
-        <div className="hero-video-gradient" />
+          <div className="hero-trust-pillars">
+            {HERO_CONFIG.pillars.map((pillar, index) => {
+              const Icon = pillar.icon
+              return (
+                <div key={pillar.title} className="hero-trust-pillar-slot">
+                  {index > 0 && <span className="hero-trust-sep" aria-hidden="true" />}
+                  <div className="hero-trust-item">
+                    <span className="hero-trust-icon" aria-hidden="true">
+                      <Icon size={21} strokeWidth={1.7} />
+                    </span>
+                    <span className="hero-trust-copy">
+                      <strong>{pillar.title}</strong>
+                      <small>{pillar.sub}</small>
+                    </span>
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+
+          <span className="hero-trust-sep hero-trust-sep-mid" aria-hidden="true" />
+
+          <div className="hero-trust-rating-group">
+            <div className="hero-trust-rating-label">
+              <strong>{HERO_CONFIG.ratingTitle}</strong>
+              <small>{HERO_CONFIG.ratingSub}</small>
+            </div>
+
+            <div className="hero-trust-score">
+              <div className="hero-trust-score-num">
+                {HERO_CONFIG.ratingScore}
+                <span> {HERO_CONFIG.ratingScale}</span>
+              </div>
+              <div className="hero-trust-stars" aria-hidden="true">
+                {Array.from({ length: 5 }).map((_, idx) => (
+                  <Star key={idx} size={14} fill="#df9b26" color="#df9b26" strokeWidth={1.4} />
+                ))}
+              </div>
+            </div>
+
+            <span className="hero-trust-sep" aria-hidden="true" />
+
+            <div className="hero-trust-students">
+              <div className="hero-rating-avatars">
+                {visibleRatingAvatars.map((avatar, idx) => (
+                  <img
+                    key={avatar.id}
+                    src={avatar.image_url}
+                    alt={avatar.label?.trim() || `VERBORA learner ${idx + 1}`}
+                    className={uploadedRatingImages.length > 4 ? 'is-rotating' : undefined}
+                  />
+                ))}
+              </div>
+              <div className="hero-trust-count">
+                <strong>{HERO_CONFIG.studentCount}</strong>
+                <span>{HERO_CONFIG.studentLabel}</span>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
-      <div className="hero-light-orb" aria-hidden="true" />
-      <div className="hero-content">
-        <div className="hero-copy">
-        <h1>
-          Speak Confidently.<br />Communicate{' '}
-          <span className="hero-highlight-word">
-            <span className="hero-highlight-text">Professionally.</span>
-            <svg
-              className="hero-word-underline"
-              viewBox="0 0 240 16"
-              fill="none"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-            >
-              <defs>
-                <linearGradient id="heroWordUnderlineGrad" x1="0" y1="0" x2="240" y2="0" gradientUnits="userSpaceOnUse">
-                  <stop offset="0%" stopColor="#38bdf8" />
-                  <stop offset="55%" stopColor="#bae6fd" />
-                  <stop offset="100%" stopColor="#0ea5e9" />
-                </linearGradient>
-              </defs>
-              <path
-                d="M3 11.5C68 3.5 162 2.5 237 9.5"
-                stroke="url(#heroWordUnderlineGrad)"
-                strokeWidth="3.5"
-                strokeLinecap="round"
-              />
-            </svg>
-          </span>
-        </h1>
-        <p className="hero-description">VERBORA helps you build essential communication skills with practical learning, expert guidance, and the confidence to express yourself.</p>
-        <div className="hero-buttons">
-          {showContestCta ? (
-            <Link to="/contest" className="primary-button hero-primary hero-contest-cta">
-              <Trophy size={17} />
-              <span>{heroContestBtnText}</span>
-            </Link>
-          ) : (
-            <a href="/#courses" className="primary-button hero-primary">Explore Courses</a>
-          )}
-          <a href="/#about" className="secondary-button"><CirclePlay size={19} fill="#0966bf" color="white" />How It Works</a>
-        </div>
-        <div className="hero-highlights">
-          <div><UsersRound size={25} /><span><strong>Practical</strong><small>Skill Building</small></span></div>
-          <div><Star size={25} className="star-icon" fill="currentColor" /><span><strong>Guided</strong><small>Learning</small></span></div>
-          <div><CheckCircle2 size={25} className="trophy-icon" /><span><strong>Focused</strong><small>On Your Goals</small></span></div>
-        </div>
-        <div className="hero-rating-banner" aria-label="4.8 out of 5 student rating across 500+ happy students">
-          <div className="hero-rating-glass" aria-hidden="true" />
-          <svg
-            className="hero-rating-svg-frame"
-            viewBox="0 0 1000 200"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            <defs>
-              <clipPath id="heroRatingClip" clipPathUnits="objectBoundingBox">
-                <path d="M 0.05 0 L 0.95 0 C 0.978 0, 1 0.098, 1 0.22 L 1 0.65 C 1 0.772, 0.978 0.858, 0.94 0.875 Q 0.5 1.115, 0.06 0.875 C 0.022 0.858, 0 0.772, 0 0.65 L 0 0.22 C 0 0.098, 0.022 0, 0.05 0 Z" />
-              </clipPath>
-              <linearGradient id="heroRatingRimGrad" x1="0" y1="0" x2="1000" y2="0" gradientUnits="userSpaceOnUse">
-                <stop offset="0%" stopColor="rgba(56, 189, 248, 0)" />
-                <stop offset="18%" stopColor="rgba(56, 189, 248, 0.55)" />
-                <stop offset="50%" stopColor="rgba(186, 230, 253, 0.76)" />
-                <stop offset="82%" stopColor="rgba(56, 189, 248, 0.55)" />
-                <stop offset="100%" stopColor="rgba(56, 189, 248, 0)" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M 50 1 L 950 1 C 978 1, 999 20, 999 44 L 999 130 C 999 154, 978 171, 940 175 Q 500 223, 60 175 C 22 171, 1 154, 1 130 L 1 44 C 1 20, 22 1, 50 1 Z"
-              fill="none"
-              stroke="rgba(147, 197, 253, 0.30)"
-              strokeWidth="1.2"
-              vectorEffect="non-scaling-stroke"
-            />
-            <path
-              className="hero-rating-rim"
-              d="M 42 171 C 48 173, 54 174.5, 60 175 Q 500 223, 940 175 C 946 174.5, 952 173, 958 171"
-              fill="none"
-              stroke="url(#heroRatingRimGrad)"
-              strokeWidth="2"
-              strokeLinecap="round"
-              vectorEffect="non-scaling-stroke"
-            />
-          </svg>
-          <div className="hero-rating-intro">
-            <svg
-              className="hero-rating-group-icon"
-              viewBox="0 0 48 32"
-              fill="none"
-              aria-hidden="true"
-            >
-              <circle cx="24" cy="9" r="5.5" fill="#2b95ff" />
-              <path d="M13.5 26.5c0-5.4 4.7-9.5 10.5-9.5s10.5 4.1 10.5 9.5c0 .9-.7 1.5-1.6 1.5H15.1c-.9 0-1.6-.6-1.6-1.5Z" fill="#38bdf8" />
-              <circle cx="11.5" cy="12" r="4" fill="#1d7fe8" />
-              <path d="M3.5 26c0-4.1 3.4-7.2 7.8-7.2 1.2 0 2.3.2 3.3.6-1.9 1.7-3 4.1-3 6.8 0 .7.2 1.3.5 1.8H5.1c-.9 0-1.6-.9-1.6-2Z" fill="#1d7fe8" />
-              <circle cx="36.5" cy="12" r="4" fill="#1d7fe8" />
-              <path d="M44.5 26c0-4.1-3.4-7.2-7.8-7.2-1.2 0-2.3.2-3.3.6 1.9 1.7 3 4.1 3 6.8 0 .7-.2 1.3-.5 1.8h7c.9 0 1.6-.9 1.6-2Z" fill="#1d7fe8" />
-            </svg>
-            <strong className="hero-rating-title">Student Rating</strong>
-            <span className="hero-rating-sub">Trusted by thousands of learners</span>
-          </div>
-
-          <span className="hero-rating-divider" aria-hidden="true" />
-
-          <div className="hero-rating-score">
-            <div className="hero-rating-number">
-              4.8<span>/5</span>
-            </div>
-            <div className="hero-rating-stars" aria-hidden="true">
-              {Array.from({ length: 5 }).map((_, idx) => (
-                <Star key={idx} size={17} fill="#fbbf24" color="#fbbf24" strokeWidth={1.5} />
-              ))}
-            </div>
-          </div>
-
-          <div className="hero-rating-students">
-            <div className="hero-rating-avatars">
-              {visibleRatingAvatars.map((avatar, idx) => (
-                <img
-                  key={avatar.id}
-                  src={avatar.image_url}
-                  alt={avatar.label?.trim() || `VERBORA learner ${idx + 1}`}
-                  className={uploadedRatingImages.length > 4 ? 'is-rotating' : undefined}
-                />
-              ))}
-            </div>
-            <div className="hero-rating-count">
-              <strong>500+</strong>
-              <span>Happy<br />Students</span>
-            </div>
-          </div>
-        </div>
-        </div>
-        <HeroGuaranteeCard />
-      </div>
-      <div className="hero-right-ribbon" aria-hidden="true"><span>Learn Today…<br />Lead Tomorrow…</span></div>
     </section>
   )
 }
