@@ -1,6 +1,7 @@
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import crypto from 'node:crypto'
+import { handlePortalCoursesRequest } from './api/_portalCoursesHandler'
 
 export default defineConfig({
   plugins: [
@@ -8,6 +9,66 @@ export default defineConfig({
     {
       name: 'local-api-middlewares',
       configureServer(server) {
+        const localEnv = loadEnv(server.config.mode || 'development', process.cwd(), '')
+
+        server.middlewares.use('/api/portal-courses', async (req, res) => {
+          const method = (req.method || 'GET').toUpperCase()
+          const finish = (status: number, payload: any) => {
+            res.statusCode = status
+            res.setHeader('Content-Type', 'application/json')
+            res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate')
+            res.end(JSON.stringify(payload))
+          }
+
+          const runWithBody = async (parsedBody: any) => {
+            const result = await handlePortalCoursesRequest({
+              method,
+              body: parsedBody,
+              headers: req.headers,
+              supabaseUrl:
+                localEnv.SUPABASE_URL ||
+                localEnv.VITE_SUPABASE_URL ||
+                process.env.SUPABASE_URL ||
+                process.env.VITE_SUPABASE_URL ||
+                'https://akutnisipdhjrrwnupeb.supabase.co',
+              serviceRoleKey:
+                localEnv.SUPABASE_SERVICE_ROLE_KEY ||
+                process.env.SUPABASE_SERVICE_ROLE_KEY ||
+                '',
+              adminPasskey:
+                localEnv.ADMIN_PASSKEY ||
+                process.env.ADMIN_PASSKEY ||
+                'verbora-relay-2026',
+              r2Config: {
+                accountId: localEnv.R2_ACCOUNT_ID || process.env.R2_ACCOUNT_ID || '',
+                accessKeyId: localEnv.R2_ACCESS_KEY_ID || process.env.R2_ACCESS_KEY_ID || '',
+                secretAccessKey: localEnv.R2_SECRET_ACCESS_KEY || process.env.R2_SECRET_ACCESS_KEY || '',
+                bucketName: localEnv.R2_BUCKET_NAME || process.env.R2_BUCKET_NAME || '',
+                publicUrl: localEnv.R2_PUBLIC_URL || process.env.R2_PUBLIC_URL || '',
+              },
+            })
+            finish(result.status, result.payload)
+          }
+
+          if (method === 'GET') {
+            await runWithBody(undefined)
+            return
+          }
+
+          let rawBody = ''
+          req.on('data', chunk => {
+            rawBody += chunk
+          })
+          req.on('end', async () => {
+            try {
+              const parsed = rawBody ? JSON.parse(rawBody) : {}
+              await runWithBody(parsed)
+            } catch (err: any) {
+              finish(400, { error: err?.message || 'Invalid JSON body' })
+            }
+          })
+        })
+
         server.middlewares.use('/api/home-data', async (req, res) => {
           if (req.method !== 'GET') {
             res.statusCode = 405

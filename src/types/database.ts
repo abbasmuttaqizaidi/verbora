@@ -256,3 +256,32 @@ export type CreateStudentRatingImageInput = {
   label?: string | null
   display_order?: number
 }
+
+// -------------------------------------------------------------------------
+// Portal Courses & Video Mapping (stored in public.portal_videos)
+// -------------------------------------------------------------------------
+
+export interface PortalCourse {
+  id: string
+  name: string
+  parts: number[]
+  created_at: string
+  updated_at: string
+}
+
+export interface PortalVideo {
+  id: string
+  name: string
+  link: string
+  course_id: string | null
+  part_no: number | null
+  created_at: string
+  updated_at: string
+}
+
+export interface PortalCoursesData {
+  courses: PortalCourse[]
+  videos: PortalVideo[]
+  r2Configured?: boolean
+  r2MissingKeys?: string[]
+}

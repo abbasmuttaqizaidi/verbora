@@ -25,7 +25,7 @@ import {
   Quote, HeartHandshake, Target, Award, BadgeCheck, ShieldCheck,
   MapPin, Send, Lock, KeyRound, RefreshCw, Trash2, Download, LogOut,
   Eye, EyeOff, Database, Inbox, Calendar, AlertCircle, FileText,
-  Plus, Edit3, Image, Upload, Video, ExternalLink, ArrowLeft, HardDrive, BookOpen, UserCheck, Trophy, GripVertical, Dumbbell,
+  Plus, Edit3, Image, Upload, Video, ExternalLink, ArrowLeft, HardDrive, BookOpen, UserCheck, Trophy, GripVertical, Dumbbell, /* Layers, */
 } from 'lucide-react'
 import './styles.css'
 import './adjustments.css'
@@ -48,6 +48,8 @@ import {
 import { sanitizeRichHtml, stripHtmlToText } from './lib/richText'
 import { useScrollReveal } from './lib/useScrollReveal'
 import { TrainerListEditor } from './components/TrainerListEditor'
+// Temporarily disabled from admin panel — see cloudfare_storage.md
+// import { PortalCoursesSection } from './components/PortalCoursesSection'
 import { HeroGuaranteeCard } from './components/HeroGuaranteeCard'
 import {
   BannerCropModal,
@@ -67,6 +69,7 @@ import {
 const LazyRichTextEditor = lazy(() =>
   import('./components/RichTextEditor').then(m => ({ default: m.RichTextEditor }))
 )
+const LazyExperienceLayout = lazy(() => import('./experience/ExperienceLayout'))
 import {
   uploadImageToCloudinary,
   uploadVideoToCloudinary,
@@ -2114,6 +2117,7 @@ function DemoModal({
 function LandingPage() {
   const [modalOpen, setModalOpen] = useState(false)
   const [modalMode, setModalMode] = useState<'demo' | 'comm-gym'>('demo')
+
   const showDemo = () => {
     setModalMode('demo')
     setModalOpen(true)
@@ -4310,7 +4314,7 @@ function ContestPage() {
   )
 }
 
-function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testimonials' | 'testimonials-add' | 'courses' | 'trainer' | 'contest' | 'student-rating' }) {
+function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testimonials' | 'testimonials-add' | 'courses' | 'portal-courses' | 'trainer' | 'contest' | 'student-rating' }) {
   const navigate = useNavigate()
   const pathname = useRouterState({ select: state => state.location.pathname })
   const editIdMatch = pathname.match(/\/testimonials\/edit\/([^/?#]+)/)
@@ -4334,19 +4338,22 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
   const isStudentRatingRoute = pathname.includes('/student-rating') || defaultRoute === 'student-rating'
   const isContestRoute = pathname.includes('/contest') || defaultRoute === 'contest'
   const isTrainerRoute = pathname.includes('/trainer') || defaultRoute === 'trainer'
-  const isCoursesRoute = pathname.includes('/courses') || defaultRoute === 'courses'
+  const isPortalCoursesRoute = pathname.includes('/portal-courses') || defaultRoute === 'portal-courses'
+  const isCoursesRoute = !isPortalCoursesRoute && (pathname.includes('/courses') || defaultRoute === 'courses')
   const isTestimonialsRoute = isTestimonialsFormRoute || pathname.includes('/testimonials') || defaultRoute === 'testimonials'
-  const activeSection: 'leads' | 'testimonials' | 'courses' | 'trainer' | 'contest' | 'student-rating' = isStudentRatingRoute
+  const activeSection: 'leads' | 'testimonials' | 'courses' | 'portal-courses' | 'trainer' | 'contest' | 'student-rating' = isStudentRatingRoute
     ? 'student-rating'
     : isContestRoute
       ? 'contest'
       : isTrainerRoute
         ? 'trainer'
-        : isCoursesRoute
-          ? 'courses'
-          : isTestimonialsRoute
-            ? 'testimonials'
-            : 'leads'
+        : isPortalCoursesRoute
+          ? 'portal-courses'
+          : isCoursesRoute
+            ? 'courses'
+            : isTestimonialsRoute
+              ? 'testimonials'
+              : 'leads'
 
   // Determine base admin path (/verbora-edu-admin, /shivam-admin, /admin)
   const baseAdminPath = pathname.startsWith('/shivam-admin')
@@ -4359,6 +4366,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
   const testimonialsRoutePath = `${baseAdminPath}/testimonials`
   const addTestimonialRoutePath = `${baseAdminPath}/testimonials/add`
   const coursesRoutePath = `${baseAdminPath}/courses`
+  // const portalCoursesRoutePath = `${baseAdminPath}/portal-courses`
   const trainerRoutePath = `${baseAdminPath}/trainer`
   const contestRoutePath = `${baseAdminPath}/contest`
   const studentRatingRoutePath = `${baseAdminPath}/student-rating`
@@ -4370,6 +4378,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
   const [coursesDbError, setCoursesDbError] = useState<string | null>(() =>
     api.courses.getCoursesDbError()
   )
+  // const [portalCoursesDbError, setPortalCoursesDbError] = useState<string | null>(null)
   const [trainerDbError, setTrainerDbError] = useState<string | null>(() =>
     api.trainer.getTrainerDbError()
   )
@@ -4699,6 +4708,31 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     },
   })
 
+  /* Temporarily disabled from admin panel — see cloudfare_storage.md
+  const adminPortalCoursesQuery = useQuery({
+    queryKey: ['admin-portal-courses'],
+    enabled: isAuthenticated,
+    staleTime: 2 * 60_000,
+    gcTime: 30 * 60_000,
+    queryFn: async () => {
+      const res = await api.portalCourses.getPortalCoursesData()
+      if (!res.success) {
+        setPortalCoursesDbError(res.error || 'Failed to load portal courses')
+        return { courses: [], videos: [] }
+      }
+      setPortalCoursesDbError(null)
+      return res.data || { courses: [], videos: [] }
+    },
+  })
+
+  const portalCoursesData = adminPortalCoursesQuery.data || {
+    courses: [],
+    videos: [],
+    r2Configured: false,
+    r2MissingKeys: [],
+  }
+  */
+
   const testimonials = adminTestimonialsQuery.data || []
   const adminCourses = adminCoursesQuery.data || []
   const adminTrainerProfile = adminTrainerQuery.data || api.trainer.DEFAULT_TRAINER_PROFILE
@@ -4862,6 +4896,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
         queryClient.invalidateQueries({ queryKey: ['contest-config'] }),
         queryClient.invalidateQueries({ queryKey: ['admin-student-rating'] }),
         queryClient.invalidateQueries({ queryKey: ['student-rating-images'] }),
+        // queryClient.invalidateQueries({ queryKey: ['admin-portal-courses'] }),
       ])
     } catch (err) {
       console.error('Error fetching admin data:', err)
@@ -6350,6 +6385,20 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
               </span>
             </Link>
 
+            {/* Temporarily commented out — see cloudfare_storage.md
+            <Link
+              to={portalCoursesRoutePath}
+              className={`admin-sidebar-link ${activeSection === 'portal-courses' ? 'active' : ''}`}
+              onClick={() => setSidebarOpen(false)}
+            >
+              <Layers size={18} />
+              <span className="admin-sidebar-link-text">Portal Courses</span>
+              <span className="admin-sidebar-pill admin-sidebar-pill-secondary">
+                {portalCoursesData.courses.length}
+              </span>
+            </Link>
+            */}
+
             <Link
               to={trainerRoutePath}
               className={`admin-sidebar-link ${activeSection === 'trainer' ? 'active' : ''}`}
@@ -6435,7 +6484,9 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                       ? 'Leads & Inquiries'
                       : activeSection === 'courses'
                         ? 'Courses Management'
-                        : activeSection === 'trainer'
+                        : activeSection === 'portal-courses'
+                          ? 'Portal Courses & Videos'
+                          : activeSection === 'trainer'
                           ? 'Trainer Profile'
                           : activeSection === 'contest'
                             ? 'Contest & Entries'
@@ -8658,6 +8709,23 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                 </div>
               </>
             )}
+
+            {/* Temporarily commented out — see cloudfare_storage.md
+            {activeSection === 'portal-courses' && (
+              <PortalCoursesSection
+                courses={portalCoursesData.courses}
+                videos={portalCoursesData.videos}
+                r2Configured={Boolean(portalCoursesData.r2Configured)}
+                r2MissingKeys={portalCoursesData.r2MissingKeys || []}
+                isLoading={adminPortalCoursesQuery.isLoading || adminPortalCoursesQuery.isFetching}
+                dbError={portalCoursesDbError}
+                onRefresh={async () => {
+                  await adminPortalCoursesQuery.refetch()
+                }}
+                onShowToast={showToast}
+              />
+            )}
+            */}
       </main>
     </div>
   </div>
@@ -9731,12 +9799,13 @@ function RootLayout() {
   const pathname = useRouterState({ select: state => state.location.pathname })
   const { courses: mergedCourses } = useMergedCourses()
   const isAdmin = pathname.startsWith('/verbora-edu-admin') || pathname.startsWith('/shivam-admin') || pathname.startsWith('/admin')
+  const isExperience = pathname === '/experience'
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'instant' })
   }, [pathname])
 
-  useScrollReveal(pathname, !isAdmin)
+  useScrollReveal(pathname, !isAdmin && !isExperience)
 
   useEffect(() => {
     let pageTitle = 'VERBORA | Speak · Express · Grow'
@@ -9744,6 +9813,8 @@ function RootLayout() {
 
     if (isAdmin) {
       pageTitle = 'Admin Portal | VERBORA'
+    } else if (isExperience) {
+      pageTitle = 'VERBORA — Immersive Voice Experience (Preview)'
     } else if (pathname.startsWith('/courses/')) {
       const slug = pathname.replace('/courses/', '').split('/')[0]
       const matched = mergedCourses.find(c => c.id === slug)
@@ -9777,9 +9848,49 @@ function RootLayout() {
   )
 }
 
+function ExperienceRoutePage() {
+  const { data: loadedRatingImages } = useStudentRatingImagesQuery()
+  const { data: loadedContestConfig } = useContestConfigQuery()
+  const { data: loadedTrainerProfile } = useTrainerProfileQuery()
+  const { courses } = useMergedCourses()
+
+  const studentRatingImages = loadedRatingImages || []
+  const contestConfig = loadedContestConfig || api.contest.DEFAULT_CONTEST_CONFIG
+  const trainerProfile = loadedTrainerProfile || api.trainer.DEFAULT_TRAINER_PROFILE
+
+  return (
+    <Suspense
+      fallback={
+        <div
+          style={{
+            minHeight: '100vh',
+            backgroundColor: '#f7f4ee',
+            color: '#141c2b',
+            display: 'grid',
+            placeItems: 'center',
+            fontFamily: 'DM Sans, sans-serif',
+            fontSize: '0.95rem',
+          }}
+        >
+          Loading VERBORA Experience...
+        </div>
+      }
+    >
+      <LazyExperienceLayout
+        studentRatingImages={studentRatingImages}
+        contestConfig={contestConfig}
+        trainerProfile={trainerProfile}
+        courses={courses}
+        DemoModal={DemoModal}
+      />
+    </Suspense>
+  )
+}
+
 const rootRoute = createRootRoute({ component: RootLayout, notFoundComponent: NotFoundPage })
 const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: LandingPage })
 const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/home', component: LandingPage })
+const experienceRoute = createRoute({ getParentRoute: () => rootRoute, path: '/experience', component: ExperienceRoutePage })
 const coursesIndexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/courses', component: CoursesPage })
 const courseRoute = createRoute({ getParentRoute: () => rootRoute, path: '/courses/$courseSlug', component: CourseDetail })
 const aboutRoute = createRoute({ getParentRoute: () => rootRoute, path: '/about', component: AboutPage })
@@ -9802,6 +9913,7 @@ const verboraEduAdminTestimonialsEditRoute = createRoute({
   component: () => <VerboraEduAdminPage defaultRoute="testimonials" />,
 })
 const verboraEduAdminCoursesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/verbora-edu-admin/courses', component: () => <VerboraEduAdminPage defaultRoute="courses" /> })
+// const verboraEduAdminPortalCoursesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/verbora-edu-admin/portal-courses', component: () => <VerboraEduAdminPage defaultRoute="portal-courses" /> })
 const verboraEduAdminTrainerRoute = createRoute({ getParentRoute: () => rootRoute, path: '/verbora-edu-admin/trainer', component: () => <VerboraEduAdminPage defaultRoute="trainer" /> })
 const verboraEduAdminContestRoute = createRoute({ getParentRoute: () => rootRoute, path: '/verbora-edu-admin/contest', component: () => <VerboraEduAdminPage defaultRoute="contest" /> })
 const verboraEduAdminStudentRatingRoute = createRoute({ getParentRoute: () => rootRoute, path: '/verbora-edu-admin/student-rating', component: () => <VerboraEduAdminPage defaultRoute="student-rating" /> })
@@ -9817,6 +9929,7 @@ const shivamAdminTestimonialsEditRoute = createRoute({
   component: () => <VerboraEduAdminPage defaultRoute="testimonials" />,
 })
 const shivamAdminCoursesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin/courses', component: () => <VerboraEduAdminPage defaultRoute="courses" /> })
+// const shivamAdminPortalCoursesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin/portal-courses', component: () => <VerboraEduAdminPage defaultRoute="portal-courses" /> })
 const shivamAdminTrainerRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin/trainer', component: () => <VerboraEduAdminPage defaultRoute="trainer" /> })
 const shivamAdminContestRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin/contest', component: () => <VerboraEduAdminPage defaultRoute="contest" /> })
 const shivamAdminStudentRatingRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin/student-rating', component: () => <VerboraEduAdminPage defaultRoute="student-rating" /> })
@@ -9832,6 +9945,7 @@ const adminTestimonialsEditRoute = createRoute({
   component: () => <VerboraEduAdminPage defaultRoute="testimonials" />,
 })
 const adminCoursesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin/courses', component: () => <VerboraEduAdminPage defaultRoute="courses" /> })
+// const adminPortalCoursesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin/portal-courses', component: () => <VerboraEduAdminPage defaultRoute="portal-courses" /> })
 const adminTrainerRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin/trainer', component: () => <VerboraEduAdminPage defaultRoute="trainer" /> })
 const adminContestRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin/contest', component: () => <VerboraEduAdminPage defaultRoute="contest" /> })
 const adminStudentRatingRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin/student-rating', component: () => <VerboraEduAdminPage defaultRoute="student-rating" /> })
@@ -9839,6 +9953,7 @@ const adminStudentRatingRoute = createRoute({ getParentRoute: () => rootRoute, p
 const routeTree = rootRoute.addChildren([
   indexRoute,
   homeRoute,
+  experienceRoute,
   coursesIndexRoute,
   courseRoute,
   aboutRoute,
@@ -9855,6 +9970,7 @@ const routeTree = rootRoute.addChildren([
   verboraEduAdminTestimonialsAddRoute,
   verboraEduAdminTestimonialsEditRoute,
   verboraEduAdminCoursesRoute,
+  // verboraEduAdminPortalCoursesRoute,
   verboraEduAdminTrainerRoute,
   verboraEduAdminContestRoute,
   verboraEduAdminStudentRatingRoute,
@@ -9864,6 +9980,7 @@ const routeTree = rootRoute.addChildren([
   shivamAdminTestimonialsAddRoute,
   shivamAdminTestimonialsEditRoute,
   shivamAdminCoursesRoute,
+  // shivamAdminPortalCoursesRoute,
   shivamAdminTrainerRoute,
   shivamAdminContestRoute,
   shivamAdminStudentRatingRoute,
@@ -9873,6 +9990,7 @@ const routeTree = rootRoute.addChildren([
   adminTestimonialsAddRoute,
   adminTestimonialsEditRoute,
   adminCoursesRoute,
+  // adminPortalCoursesRoute,
   adminTrainerRoute,
   adminContestRoute,
   adminStudentRatingRoute,
