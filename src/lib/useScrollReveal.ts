@@ -71,9 +71,9 @@ const REVEAL_SELECTOR = [
   '.contest-closed-card',
 ].join(', ')
 
-const TRANSITION_DURATION_MS = 900
-const STAGGER_STEP_MS = 95
-const MAX_STAGGER_MS = 540
+const TRANSITION_DURATION_MS = 420
+const STAGGER_STEP_MS = 40
+const MAX_STAGGER_MS = 180
 
 /**
  * Attaches an IntersectionObserver + MutationObserver to reveal cards and

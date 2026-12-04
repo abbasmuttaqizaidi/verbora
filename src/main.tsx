@@ -1008,7 +1008,115 @@ function TrainerPortraitBox({
   )
 }
 
+function TrainerDetailsModal({
+  open,
+  onClose,
+  onDemo,
+  trainerProfile,
+}: {
+  open: boolean
+  onClose: () => void
+  onDemo: () => void
+  trainerProfile: ReturnType<typeof useTrainerProfileQuery>['data'] extends infer T
+    ? NonNullable<T>
+    : never
+}) {
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
+  if (!open) return null
+
+  return (
+    <div
+      className="comm-gym-modal-backdrop"
+      onMouseDown={e => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <div
+        className="comm-gym-modal why-details-modal trainer-details-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label={`${trainerProfile.name} — Bio & Story`}
+      >
+        <div className="comm-gym-modal-header why-modal-header">
+          <div className="trainer-modal-head-speaker">
+            <TrainerPortraitBox
+              name={trainerProfile.name}
+              photoUrl={trainerProfile.photo_url}
+              imgClassName="trainer-modal-avatar"
+            />
+            <div>
+              <span className="why-modal-kicker">{trainerProfile.hero_kicker || 'MEET YOUR MASTER COACH'}</span>
+              <h3 className="why-modal-title">{trainerProfile.name}</h3>
+              <small className="trainer-modal-role">{trainerProfile.role_title}</small>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="modal-close why-modal-close"
+            onClick={onClose}
+            aria-label="Close coach bio and story"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="comm-gym-modal-body">
+          <div className="trainer-modal-chips">
+            <span><BadgeCheck size={14} /> {trainerProfile.credential_label}</span>
+            <span><Clock size={14} /> {trainerProfile.experience_label}</span>
+            <span><UsersRound size={14} /> {trainerProfile.learners_label}</span>
+            <span><Star size={14} /> {trainerProfile.rating_label}</span>
+          </div>
+
+          <div
+            className="trainer-modal-bio"
+            dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(trainerProfile.bio) }}
+          />
+
+          {(trainerProfile.story_heading || trainerProfile.story_body) && (
+            <div className="trainer-modal-story">
+              <span className="why-modal-kicker">THE STORY BEHIND VERBORA</span>
+              {trainerProfile.story_heading && <h4>{trainerProfile.story_heading}</h4>}
+              <div
+                className="trainer-modal-story-body"
+                dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(trainerProfile.story_body) }}
+              />
+            </div>
+          )}
+
+          <div className="trainer-modal-actions">
+            <button
+              type="button"
+              className="trainer-modal-btn-primary"
+              onClick={() => {
+                onClose()
+                onDemo()
+              }}
+            >
+              <span>Book 1-on-1 Consultation</span>
+              <MoveRight size={15} />
+            </button>
+            <Link to="/trainer" className="trainer-modal-btn-secondary" onClick={onClose}>
+              <span>View Full Profile</span>
+              <MoveRight size={14} />
+            </Link>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function HomeTrainerSection({ onDemo }: { onDemo: () => void }) {
+  const [detailsOpen, setDetailsOpen] = useState(false)
   const { data: loadedTrainerProfile, isLoading } = useTrainerProfileQuery()
   const showSkeleton = isLoading && !loadedTrainerProfile
   const trainerProfile = loadedTrainerProfile || api.trainer.DEFAULT_TRAINER_PROFILE
@@ -1068,158 +1176,337 @@ function HomeTrainerSection({ onDemo }: { onDemo: () => void }) {
   }
 
   return (
-    <section className="home-row-section home-trainer-section" id="trainer-profile">
-      <div className="home-row-header">
-        <h2 className="home-row-title">{trainerProfile.hero_kicker || 'Meet Your Master Coach'}</h2>
-        <p className="home-row-sub">
-          Guided personally by {trainerProfile.name} — learn proven fluency frameworks, stage confidence, and practical mentorship.
-        </p>
-      </div>
+    <>
+      <section className="home-row-section home-trainer-section" id="trainer-profile">
+        <div className="home-row-header">
+          <h2 className="home-row-title">{trainerProfile.hero_kicker || 'Meet Your Master Coach'}</h2>
+          <p className="home-row-sub">
+            Guided personally by {trainerProfile.name} — learn proven fluency frameworks, stage confidence, and practical mentorship.
+          </p>
+        </div>
 
-      <div className="home-trainer-showcase">
-        <div className="home-trainer-top-grid">
-          <div className="home-trainer-photo-col">
-            <div className="trainer-photo-card home-trainer-photo-card">
-              <div className="trainer-photo-backdrop" />
+        <div className="home-trainer-showcase">
+          {/* Compact identity row shown on mobile only */}
+          <div className="trainer-mobile-identity">
+            <div className="trainer-mobile-thumb">
               <TrainerPortraitBox
                 name={trainerProfile.name}
                 photoUrl={trainerProfile.photo_url}
-                imgClassName="trainer-photo-img"
+                imgClassName="trainer-mobile-thumb-img"
               />
-              <div className="trainer-photo-overlay-badge">
-                <Star size={17} className="star-fill" />
-                <div>
-                  <strong>{trainerProfile.experience_label}</strong>
-                  <small>{trainerProfile.credential_label}</small>
+            </div>
+            <div className="trainer-mobile-identity-copy">
+              <span className="trainer-mobile-rating-pill">
+                <Star size={12} fill="currentColor" />
+                <span>{trainerProfile.rating_label || '4.9/5'}</span>
+                <span>·</span>
+                <span>{trainerProfile.experience_label}</span>
+              </span>
+              <h3 className="home-trainer-name">{trainerProfile.name}</h3>
+              <p className="trainer-title-sub">{trainerProfile.role_title}</p>
+            </div>
+          </div>
+
+          <div className="home-trainer-top-grid">
+            <div className="home-trainer-photo-col">
+              <div className="trainer-photo-card home-trainer-photo-card">
+                <div className="trainer-photo-backdrop" />
+                <TrainerPortraitBox
+                  name={trainerProfile.name}
+                  photoUrl={trainerProfile.photo_url}
+                  imgClassName="trainer-photo-img"
+                />
+                <div className="trainer-photo-overlay-badge">
+                  <Star size={17} className="star-fill" />
+                  <div>
+                    <strong>{trainerProfile.experience_label}</strong>
+                    <small>{trainerProfile.credential_label}</small>
+                  </div>
+                </div>
+                <div className="trainer-photo-floating-chip">
+                  <CheckCircle2 size={16} />
+                  <span>{trainerProfile.learners_label}</span>
                 </div>
               </div>
-              <div className="trainer-photo-floating-chip">
-                <CheckCircle2 size={16} />
-                <span>{trainerProfile.learners_label}</span>
+            </div>
+
+            <div className="home-trainer-info-col">
+              <span className="section-kicker">{trainerProfile.hero_kicker || 'Meet Your Master Coach'}</span>
+              <h3 className="home-trainer-name">{trainerProfile.name}</h3>
+              <p className="trainer-title-sub">{trainerProfile.role_title}</p>
+
+              {trainerProfile.quote && (
+                <blockquote className="trainer-hero-quote">
+                  <Quote size={18} className="trainer-quote-icon" />
+                  <span>“{trainerProfile.quote}”</span>
+                </blockquote>
+              )}
+
+              <div
+                className="trainer-hero-lead trainer-hero-lead-rich"
+                dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(trainerProfile.bio) }}
+              />
+
+              <div className="trainer-quick-chips">
+                <span><BadgeCheck size={15} /> {trainerProfile.credential_label}</span>
+                <span><Clock size={15} /> {trainerProfile.experience_label}</span>
+                <span><UsersRound size={15} /> {trainerProfile.learners_label}</span>
+                <span><Star size={15} /> {trainerProfile.rating_label}</span>
+              </div>
+
+              <div className="trainer-hero-actions">
+                <button type="button" className="primary-button" onClick={onDemo}>
+                  <span>Book 1-on-1 Consultation</span>
+                  <MoveRight size={16} />
+                </button>
+                <Link to="/trainer" className="secondary-button">
+                  <span>View Full Trainer Profile</span>
+                  <MoveRight size={15} />
+                </Link>
               </div>
             </div>
           </div>
 
-          <div className="home-trainer-info-col">
-            <span className="section-kicker">{trainerProfile.hero_kicker || 'Meet Your Master Coach'}</span>
-            <h3 className="home-trainer-name">{trainerProfile.name}</h3>
-            <p className="trainer-title-sub">{trainerProfile.role_title}</p>
-
-            {trainerProfile.quote && (
-              <blockquote className="trainer-hero-quote">
-                <Quote size={18} className="trainer-quote-icon" />
-                <span>“{trainerProfile.quote}”</span>
-              </blockquote>
-            )}
-
-            <div
-              className="trainer-hero-lead trainer-hero-lead-rich"
-              dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(trainerProfile.bio) }}
-            />
-
-            <div className="trainer-quick-chips">
-              <span><BadgeCheck size={15} /> {trainerProfile.credential_label}</span>
-              <span><Clock size={15} /> {trainerProfile.experience_label}</span>
-              <span><UsersRound size={15} /> {trainerProfile.learners_label}</span>
-              <span><Star size={15} /> {trainerProfile.rating_label}</span>
+          {trainerStats.length > 0 && (
+            <div className="home-trainer-stats-row">
+              {trainerStats.map((s, idx) => (
+                <div className="home-trainer-stat-box" key={`${s.label}-${idx}`}>
+                  <strong>{s.number}</strong>
+                  <span>{s.label}</span>
+                  <small>{s.sub}</small>
+                </div>
+              ))}
             </div>
+          )}
 
-            <div className="trainer-hero-actions">
-              <button type="button" className="primary-button" onClick={onDemo}>
-                <span>Book 1-on-1 Consultation</span>
-                <MoveRight size={16} />
-              </button>
-              <Link to="/trainer" className="secondary-button">
-                <span>View Full Trainer Profile</span>
-                <MoveRight size={15} />
-              </Link>
-            </div>
+          {/* Mobile-only compact bio & story modal trigger + CTA row */}
+          <button
+            type="button"
+            className="trainer-mobile-details-btn"
+            onClick={() => setDetailsOpen(true)}
+          >
+            <span>Read Coach Bio &amp; Story Behind VERBORA</span>
+            <MoveRight size={14} />
+          </button>
+
+          <div className="trainer-mobile-actions">
+            <button type="button" className="primary-button" onClick={onDemo}>
+              <span>Book Consultation</span>
+              <MoveRight size={14} />
+            </button>
+            <Link to="/trainer" className="secondary-button">
+              <span>Full Profile</span>
+              <MoveRight size={14} />
+            </Link>
           </div>
+
+          {(trainerProfile.story_heading || trainerProfile.story_body) && (
+            <div className="home-trainer-story-block">
+              <span className="section-kicker">The Story Behind VERBORA</span>
+              <h4>{trainerProfile.story_heading}</h4>
+              <div
+                className="trainer-story-text"
+                dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(trainerProfile.story_body) }}
+              />
+            </div>
+          )}
         </div>
+      </section>
 
-        {trainerStats.length > 0 && (
-          <div className="home-trainer-stats-row">
-            {trainerStats.map((s, idx) => (
-              <div className="home-trainer-stat-box" key={`${s.label}-${idx}`}>
-                <strong>{s.number}</strong>
-                <span>{s.label}</span>
-                <small>{s.sub}</small>
-              </div>
-            ))}
-          </div>
-        )}
-
-        {(trainerProfile.story_heading || trainerProfile.story_body) && (
-          <div className="home-trainer-story-block">
-            <span className="section-kicker">The Story Behind VERBORA</span>
-            <h4>{trainerProfile.story_heading}</h4>
-            <div
-              className="trainer-story-text"
-              dangerouslySetInnerHTML={{ __html: sanitizeRichHtml(trainerProfile.story_body) }}
-            />
-          </div>
-        )}
-      </div>
-    </section>
+      <TrainerDetailsModal
+        open={detailsOpen}
+        onClose={() => setDetailsOpen(false)}
+        onDemo={onDemo}
+        trainerProfile={trainerProfile}
+      />
+    </>
   )
 }
 
 const WHY_TRUST_POINTS = [
   {
     num: '01',
+    title: 'Whole-Person Growth',
+    shortDesc: 'Think independently, listen actively, and speak with real confidence.',
     text: 'Our approach goes beyond teaching people how to speak. We focus on developing the individual as a whole — their ability to think independently, express ideas, listen actively, handle real-world situations and communicate with confidence.',
   },
   {
     num: '02',
+    title: 'Personalised Practice',
+    shortDesc: 'Tailored guidance and spontaneous speaking instead of rote lessons.',
     text: "Every learner is different. That's why we believe in personalised guidance, practical experiences, spontaneous speaking exercises and meaningful interactions rather than repetitive lessons.",
   },
   {
     num: '03',
+    title: 'Fearless Leadership',
+    shortDesc: 'Express yourself without fear, lead with conviction, and make your voice count.',
     text: 'Our vision is bigger than creating fluent speakers. We aspire to build a generation of articulate, confident and independent individuals who can express themselves without fear, lead with conviction and make their voices count.',
   },
 ]
 
-function WhySection({ onDemo }: { onDemo?: () => void } = {}) {
+function WhyDetailsModal({
+  open,
+  onClose,
+  onDemo,
+}: {
+  open: boolean
+  onClose: () => void
+  onDemo?: () => void
+}) {
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
+  if (!open) return null
+
   return (
-    <section className="home-row-section why-verbora-section" id="about">
-      <div className="why-editorial-grid">
-        <div className="why-editorial-lead">
-          <span className="why-kicker">WHY TRUST VERBORA?</span>
-          <h2 className="why-headline">
-            Because every voice deserves to be <span>heard, respected and developed.</span>
-          </h2>
-          <p className="why-lead-copy">
+    <div
+      className="comm-gym-modal-backdrop"
+      onMouseDown={e => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <div
+        className="comm-gym-modal why-details-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Why Trust VERBORA Philosophy"
+      >
+        <div className="comm-gym-modal-header why-modal-header">
+          <div>
+            <span className="why-modal-kicker">WHY TRUST VERBORA?</span>
+            <h3 className="why-modal-title">
+              Every voice deserves to be heard, respected &amp; developed.
+            </h3>
+          </div>
+          <button
+            type="button"
+            className="modal-close why-modal-close"
+            onClick={onClose}
+            aria-label="Close philosophy details"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="comm-gym-modal-body">
+          <p className="why-modal-lead">
             At Verbora, we believe communication is not a skill that can be mastered through textbooks, memorised sentences or one-size-fits-all training. It develops in an environment where people feel respected, encouraged to speak, comfortable making mistakes and confident enough to challenge themselves.
           </p>
 
-          <div className="why-ratio-card why-closing-card">
-            <p className="why-closing-copy">
-              At Verbora, we don&apos;t just train people to communicate. We create an environment where they discover the power of their own voice.
-            </p>
-          </div>
-
-          {onDemo && (
-            <div className="why-actions-row">
-              <button type="button" className="why-primary-btn" onClick={onDemo}>
-                <span>Book Free 1-on-1 Assessment</span>
-                <MoveRight size={16} strokeWidth={2.2} />
-              </button>
-            </div>
-          )}
-        </div>
-
-        <div className="why-compare-card why-belief-card">
-          <div className="why-belief-list">
+          <div className="why-modal-points">
             {WHY_TRUST_POINTS.map(point => (
-              <div className="why-belief-row" key={point.num}>
+              <div className="why-modal-point-row" key={point.num}>
                 <span className="why-belief-badge">{point.num}</span>
-                <p className="why-belief-text">{point.text}</p>
+                <div>
+                  <strong className="why-modal-point-title">{point.title}</strong>
+                  <p className="why-modal-point-text">{point.text}</p>
+                </div>
               </div>
             ))}
           </div>
+
+          <div className="why-modal-closing">
+            At Verbora, we don&apos;t just train people to communicate. We create an environment where they discover the power of their own voice.
+          </div>
+
+          {onDemo && (
+            <button
+              type="button"
+              className="why-primary-btn why-modal-cta"
+              onClick={() => {
+                onClose()
+                onDemo()
+              }}
+            >
+              <span>Book Free 1-on-1 Assessment</span>
+              <MoveRight size={16} strokeWidth={2.2} />
+            </button>
+          )}
         </div>
       </div>
-    </section>
+    </div>
+  )
+}
+
+function WhySection({ onDemo }: { onDemo?: () => void } = {}) {
+  const [detailsOpen, setDetailsOpen] = useState(false)
+
+  return (
+    <>
+      <section className="home-row-section why-verbora-section" id="about">
+        <div className="why-editorial-grid">
+          <div className="why-editorial-lead">
+            <span className="why-kicker">WHY TRUST VERBORA?</span>
+            <h2 className="why-headline">
+              Because every voice deserves to be <span>heard, respected and developed.</span>
+            </h2>
+            <p className="why-lead-copy">
+              At Verbora, we believe communication is not a skill that can be mastered through textbooks, memorised sentences or one-size-fits-all training. It develops in an environment where people feel respected, encouraged to speak, comfortable making mistakes and confident enough to challenge themselves.
+            </p>
+
+            {/* Compact 3-pillar summary visible only on mobile */}
+            <div className="why-mobile-pillars">
+              {WHY_TRUST_POINTS.map(point => (
+                <div className="why-mobile-pillar-row" key={point.num}>
+                  <span className="why-belief-badge">{point.num}</span>
+                  <div className="why-mobile-pillar-copy">
+                    <strong>{point.title}</strong>
+                    <span>{point.shortDesc}</span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              className="why-mobile-details-btn"
+              onClick={() => setDetailsOpen(true)}
+            >
+              <span>Read Full Philosophy &amp; Vision</span>
+              <MoveRight size={14} />
+            </button>
+
+            <div className="why-ratio-card why-closing-card">
+              <p className="why-closing-copy">
+                At Verbora, we don&apos;t just train people to communicate. We create an environment where they discover the power of their own voice.
+              </p>
+            </div>
+
+            {onDemo && (
+              <div className="why-actions-row">
+                <button type="button" className="why-primary-btn" onClick={onDemo}>
+                  <span>Book Free 1-on-1 Assessment</span>
+                  <MoveRight size={16} strokeWidth={2.2} />
+                </button>
+              </div>
+            )}
+          </div>
+
+          <div className="why-compare-card why-belief-card">
+            <div className="why-belief-list">
+              {WHY_TRUST_POINTS.map(point => (
+                <div className="why-belief-row" key={point.num}>
+                  <span className="why-belief-badge">{point.num}</span>
+                  <p className="why-belief-text">{point.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <WhyDetailsModal
+        open={detailsOpen}
+        onClose={() => setDetailsOpen(false)}
+        onDemo={onDemo}
+      />
+    </>
   )
 }
 
@@ -1763,120 +2050,267 @@ const GYM_STEPS = [
   },
 ]
 
-function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
+function CommGymDetailsModal({
+  open,
+  onClose,
+  onJoinGym,
+}: {
+  open: boolean
+  onClose: () => void
+  onJoinGym: () => void
+}) {
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open, onClose])
+
+  if (!open) return null
+
   return (
-    <section className="home-row-section comm-gym-section" id="communication-gym" aria-label="VERBORA Communication Gym">
-      <div className="comm-gym-card">
-        <div className="comm-gym-glow" aria-hidden="true" />
-        <div className="comm-gym-grid">
-          {/* Left Column: Badges, Hero Copy, 4 Feature Cards, Activities, CTA */}
-          <div className="comm-gym-left">
-            <div className="comm-gym-top-pills">
-              <span className="comm-gym-open-pill">
-                <span className="comm-gym-open-dot" aria-hidden="true" />
-                <span>Admissions Open</span>
-              </span>
-              <span className="comm-gym-price-pill">₹1,399 / Month</span>
+    <div
+      className="comm-gym-modal-backdrop"
+      onMouseDown={e => {
+        if (e.target === e.currentTarget) onClose()
+      }}
+    >
+      <div
+        className="comm-gym-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="VERBORA Communication Gym Details"
+      >
+        <div className="comm-gym-modal-header">
+          <div>
+            <span className="comm-gym-modal-kicker">VERBORA · FOUNDING MEMBERSHIP</span>
+            <h3 className="comm-gym-modal-title">Communication Gym</h3>
+          </div>
+          <button
+            type="button"
+            className="modal-close comm-gym-modal-close"
+            onClick={onClose}
+            aria-label="Close Communication Gym details"
+          >
+            <X size={18} />
+          </button>
+        </div>
+
+        <div className="comm-gym-modal-body">
+          <p className="comm-gym-modal-desc">
+            A practical communication community where you build fluency, confidence and public-speaking skills through real conversations, interactive activities and consistent practice.
+          </p>
+
+          <div className="comm-gym-modal-block">
+            <div className="comm-gym-modal-block-head">WHAT HAPPENS IN THE GYM?</div>
+            <div className="comm-gym-modal-chips">
+              {GYM_ACTIVITIES.map(({ label, Icon }) => (
+                <div key={label} className="comm-gym-modal-chip">
+                  <Icon size={15} />
+                  <span>{label}</span>
+                </div>
+              ))}
             </div>
+          </div>
 
-            <div className="comm-gym-heading-block">
-              <span className="comm-gym-brand-kicker">VERBORA</span>
-              <h2 className="comm-gym-title">Communication Gym</h2>
-              <p className="comm-gym-tagline">Speak. Debate. Role-play. Grow.</p>
-            </div>
-
-            <p className="comm-gym-desc">
-              A practical communication community where you build fluency, confidence and public-speaking skills through real conversations, interactive activities and consistent practice.
-            </p>
-
-            <div className="comm-gym-highlights">
-              {GYM_HIGHLIGHTS.map(({ Icon, line1, line2 }) => (
-                <div key={line2} className="comm-gym-highlight-card">
-                  <span className="comm-gym-highlight-icon">
-                    <Icon size={21} />
-                  </span>
-                  <div className="comm-gym-highlight-text">
-                    <span>{line1}</span>
-                    <strong>{line2}</strong>
+          <div className="comm-gym-modal-block">
+            <div className="comm-gym-modal-block-head">HOW IT WORKS</div>
+            <div className="comm-gym-modal-steps">
+              {GYM_STEPS.map(item => (
+                <div key={item.step} className="comm-gym-modal-step">
+                  <span className="comm-gym-modal-step-num">{item.step}</span>
+                  <div>
+                    <strong>{item.title}</strong>
+                    <p>{item.desc}</p>
                   </div>
                 </div>
               ))}
             </div>
+          </div>
 
-            <div className="comm-gym-activities-box">
-              <div className="comm-gym-activities-head">WHAT HAPPENS IN THE GYM?</div>
-              <div className="comm-gym-activities-grid">
-                {GYM_ACTIVITIES.map(({ label, Icon }) => (
-                  <div key={label} className="comm-gym-activity-item">
-                    <span className="comm-gym-activity-icon">
-                      <Icon size={20} />
+          <div className="comm-gym-modal-price-row">
+            <div>
+              <strong>₹1,399 <span>/ month</span></strong>
+              <small>5 Days per week · 6-12 Members per Batch</small>
+            </div>
+            <button
+              type="button"
+              className="comm-gym-modal-cta"
+              onClick={() => {
+                onClose()
+                onJoinGym()
+              }}
+            >
+              <span>Join Now</span>
+              <MoveRight size={15} />
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
+  const [detailsOpen, setDetailsOpen] = useState(false)
+
+  return (
+    <>
+      <section className="home-row-section comm-gym-section" id="communication-gym" aria-label="VERBORA Communication Gym">
+        <div className="comm-gym-card">
+          <div className="comm-gym-glow" aria-hidden="true" />
+          <div className="comm-gym-grid">
+            {/* Left Column: Badges, Hero Copy, 4 Feature Cards, Activities, CTA */}
+            <div className="comm-gym-left">
+              <div className="comm-gym-mobile-hero-top">
+                <div className="comm-gym-mobile-hero-copy">
+                  <div className="comm-gym-top-pills">
+                    <span className="comm-gym-open-pill">
+                      <span className="comm-gym-open-dot" aria-hidden="true" />
+                      <span>Admissions Open</span>
                     </span>
-                    <span>{label}</span>
+                    <span className="comm-gym-price-pill">₹1,399 / Month</span>
                   </div>
-                ))}
+
+                  <div className="comm-gym-heading-block">
+                    <span className="comm-gym-brand-kicker">VERBORA</span>
+                    <h2 className="comm-gym-title">Communication Gym</h2>
+                    <p className="comm-gym-tagline">Speak. Debate. Role-play. Grow.</p>
+                  </div>
+                </div>
+
+                {/* Compact square thumbnail visible on mobile beside heading */}
+                <div className="comm-gym-mobile-thumb" aria-hidden="true">
+                  <img
+                    src="https://res.cloudinary.com/mtjv4nu9/image/upload/v1796043940/WhatsApp_Image_2026-11-30_at_1.49.45_PM.jpg"
+                    alt=""
+                    loading="lazy"
+                  />
+                </div>
               </div>
-            </div>
 
-            <div className="comm-gym-cta-row">
-              <button type="button" className="comm-gym-cta-btn" onClick={onJoinGym}>
-                <span>Join the Communication Gym</span>
-                <MoveRight size={16} />
-              </button>
-              <span className="comm-gym-cta-divider" aria-hidden="true" />
-              <span className="comm-gym-batch-note">
-                <UsersRound size={15} />
-                <span>Limited to 12 members per batch</span>
-              </span>
-            </div>
-          </div>
+              <p className="comm-gym-desc">
+                A practical communication community where you build fluency, confidence and public-speaking skills through real conversations, interactive activities and consistent practice.
+              </p>
 
-          {/* Center Column: Session Photograph */}
-          <div className="comm-gym-photo-wrap">
-            <img
-              src="https://res.cloudinary.com/mtjv4nu9/image/upload/v1796043940/WhatsApp_Image_2026-11-30_at_1.49.45_PM.jpg"
-              alt="VERBORA Communication Gym live group speaking practice session"
-              className="comm-gym-photo"
-              loading="lazy"
-            />
-          </div>
-
-          {/* Right Column: How It Works + Founding Membership Price Card */}
-          <div className="comm-gym-right">
-            <div className="comm-gym-how-card">
-              <div className="comm-gym-how-head">
-                <GymBulbIcon />
-                <span>HOW IT WORKS</span>
-              </div>
-              <div className="comm-gym-how-list">
-                {GYM_STEPS.map(item => (
-                  <div key={item.step} className="comm-gym-how-step">
-                    <span className="comm-gym-step-num">{item.step}</span>
-                    <div className="comm-gym-step-copy">
-                      <strong>{item.title}</strong>
-                      <p>{item.desc}</p>
+              <div className="comm-gym-highlights">
+                {GYM_HIGHLIGHTS.map(({ Icon, line1, line2 }) => (
+                  <div key={line2} className="comm-gym-highlight-card">
+                    <span className="comm-gym-highlight-icon">
+                      <Icon size={21} />
+                    </span>
+                    <div className="comm-gym-highlight-text">
+                      <span>{line1}</span>
+                      <strong>{line2}</strong>
                     </div>
                   </div>
                 ))}
               </div>
+
+              <div className="comm-gym-activities-box">
+                <div className="comm-gym-activities-head">WHAT HAPPENS IN THE GYM?</div>
+                <div className="comm-gym-activities-grid">
+                  {GYM_ACTIVITIES.map(({ label, Icon }) => (
+                    <div key={label} className="comm-gym-activity-item">
+                      <span className="comm-gym-activity-icon">
+                        <Icon size={20} />
+                      </span>
+                      <span>{label}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Mobile-only compact modal trigger + price & join bar */}
+              <button
+                type="button"
+                className="comm-gym-mobile-details-btn"
+                onClick={() => setDetailsOpen(true)}
+              >
+                <span>See Activities, How It Works &amp; Details</span>
+                <MoveRight size={14} />
+              </button>
+
+              <div className="comm-gym-mobile-bottom">
+                <div className="comm-gym-mobile-price">
+                  <strong>₹1,399<span>/mo</span></strong>
+                  <small>Founding Batch · Limited Seats</small>
+                </div>
+                <button type="button" className="comm-gym-mobile-join-btn" onClick={onJoinGym}>
+                  <span>Join Gym</span>
+                  <MoveRight size={14} />
+                </button>
+              </div>
+
+              <div className="comm-gym-cta-row">
+                <button type="button" className="comm-gym-cta-btn" onClick={onJoinGym}>
+                  <span>Join the Communication Gym</span>
+                  <MoveRight size={16} />
+                </button>
+                <span className="comm-gym-cta-divider" aria-hidden="true" />
+                <span className="comm-gym-batch-note">
+                  <UsersRound size={15} />
+                  <span>Limited to 12 members per batch</span>
+                </span>
+              </div>
             </div>
 
-            <div className="comm-gym-membership-card">
-              <span className="comm-gym-membership-kicker">FOUNDING MEMBERSHIP</span>
-              <div className="comm-gym-membership-price">
-                <strong>₹1,399</strong>
-                <span>/ month</span>
+            {/* Center Column: Session Photograph */}
+            <div className="comm-gym-photo-wrap">
+              <img
+                src="https://res.cloudinary.com/mtjv4nu9/image/upload/v1796043940/WhatsApp_Image_2026-11-30_at_1.49.45_PM.jpg"
+                alt="VERBORA Communication Gym live group speaking practice session"
+                className="comm-gym-photo"
+                loading="lazy"
+              />
+            </div>
+
+            {/* Right Column: How It Works + Founding Membership Price Card */}
+            <div className="comm-gym-right">
+              <div className="comm-gym-how-card">
+                <div className="comm-gym-how-head">
+                  <GymBulbIcon />
+                  <span>HOW IT WORKS</span>
+                </div>
+                <div className="comm-gym-how-list">
+                  {GYM_STEPS.map(item => (
+                    <div key={item.step} className="comm-gym-how-step">
+                      <span className="comm-gym-step-num">{item.step}</span>
+                      <div className="comm-gym-step-copy">
+                        <strong>{item.title}</strong>
+                        <p>{item.desc}</p>
+                      </div>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <p className="comm-gym-membership-meta">
-                5 Days per week &nbsp;&bull;&nbsp; 6-12 Members per Batch
-              </p>
-              <div className="comm-gym-membership-pill">
-                A Practical Speaking Community for Life.
+
+              <div className="comm-gym-membership-card">
+                <span className="comm-gym-membership-kicker">FOUNDING MEMBERSHIP</span>
+                <div className="comm-gym-membership-price">
+                  <strong>₹1,399</strong>
+                  <span>/ month</span>
+                </div>
+                <p className="comm-gym-membership-meta">
+                  5 Days per week &nbsp;&bull;&nbsp; 6-12 Members per Batch
+                </p>
+                <div className="comm-gym-membership-pill">
+                  A Practical Speaking Community for Life.
+                </div>
               </div>
             </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <CommGymDetailsModal
+        open={detailsOpen}
+        onClose={() => setDetailsOpen(false)}
+        onJoinGym={onJoinGym}
+      />
+    </>
   )
 }
 
