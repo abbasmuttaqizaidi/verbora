@@ -146,6 +146,12 @@ const pages = [
     title: 'Fluency & Speaking Contest | VERBORA',
     description: 'Participate in the VERBORA Spoken English & Confidence Challenge to win scholarships, prizes, and expert speech feedback.',
   },
+  {
+    path: 'experience',
+    title: 'VERBORA — Immersive Voice Experience (Prototype)',
+    description: 'Isolated scroll-driven 3D voice sculpture prototype for VERBORA Education.',
+    noindex: true,
+  },
   { path: 'verbora-edu-admin', title: 'Admin Portal | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
   { path: 'verbora-edu-admin/leads', title: 'Admin Leads | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
   { path: 'verbora-edu-admin/testimonials', title: 'Admin Testimonials | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
