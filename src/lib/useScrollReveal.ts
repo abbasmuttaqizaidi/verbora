@@ -16,15 +16,25 @@ const REVEAL_SELECTOR = [
   '.comm-gym-photo-wrap',
   '.comm-gym-how-card',
   '.comm-gym-membership-card',
+  '.comm-gym-mobile-details-btn',
+  '.comm-gym-mobile-bottom',
   // Why VERBORA
+  '.why-editorial-grid',
   '.why-editorial-lead',
   '.why-compare-card',
   '.why-belief-row',
+  '.why-mobile-pillars',
+  '.why-mobile-details-btn',
   // Home Trainer Section
+  '.home-trainer-showcase',
   '.home-trainer-photo-card',
   '.home-trainer-info-col',
+  '.home-trainer-stats-row',
   '.home-trainer-stat-box',
   '.home-trainer-story-block',
+  '.trainer-mobile-identity',
+  '.trainer-mobile-details-btn',
+  '.trainer-mobile-actions',
   // Testimonials horizontal track & cards
   '.home-cards-scroll-track',
   '.home-testimonial-item-card',
@@ -71,9 +81,9 @@ const REVEAL_SELECTOR = [
   '.contest-closed-card',
 ].join(', ')
 
-const TRANSITION_DURATION_MS = 420
-const STAGGER_STEP_MS = 40
-const MAX_STAGGER_MS = 180
+const TRANSITION_DURATION_MS = 900
+const STAGGER_STEP_MS = 90
+const MAX_STAGGER_MS = 480
 
 /**
  * Attaches an IntersectionObserver + MutationObserver to reveal cards and
@@ -138,6 +148,13 @@ export function useScrollReveal(pathname: string, enabled: boolean): void {
           revealElement(card, Math.min(idx * STAGGER_STEP_MS, MAX_STAGGER_MS))
         })
       }
+
+      if (el.classList.contains('home-trainer-stats-row')) {
+        const boxes = el.querySelectorAll<HTMLElement>('.home-trainer-stat-box[data-sr="pending"]')
+        boxes.forEach((box, idx) => {
+          revealElement(box, Math.min(idx * STAGGER_STEP_MS, MAX_STAGGER_MS))
+        })
+      }
     }
 
     const revealBatch = (elements: HTMLElement[]) => {
@@ -154,9 +171,15 @@ export function useScrollReveal(pathname: string, enabled: boolean): void {
       })
     }
 
-    const isHorizontalTestimonialCard = (el: HTMLElement) =>
-      el.classList.contains('home-testimonial-item-card') &&
-      Boolean(el.closest('.home-cards-scroll-track'))
+    const getHorizontalParentTrack = (el: HTMLElement): HTMLElement | null => {
+      if (el.classList.contains('home-testimonial-item-card')) {
+        return el.closest<HTMLElement>('.home-cards-scroll-track')
+      }
+      if (el.classList.contains('home-trainer-stat-box')) {
+        return el.closest<HTMLElement>('.home-trainer-stats-row')
+      }
+      return null
+    }
 
     observer = new IntersectionObserver(
       entries => {
@@ -170,7 +193,7 @@ export function useScrollReveal(pathname: string, enabled: boolean): void {
       },
       {
         threshold: 0.01,
-        rootMargin: '0px 0px 60px 0px',
+        rootMargin: '0px 0px -28px 0px',
       },
     )
 
@@ -193,9 +216,9 @@ export function useScrollReveal(pathname: string, enabled: boolean): void {
       for (const el of targets) {
         if (el.hasAttribute('data-sr')) continue
 
-        if (isHorizontalTestimonialCard(el)) {
-          const track = el.closest<HTMLElement>('.home-cards-scroll-track')
-          const trackState = track?.getAttribute('data-sr')
+        const horizontalParent = getHorizontalParentTrack(el)
+        if (horizontalParent) {
+          const trackState = horizontalParent.getAttribute('data-sr')
           el.setAttribute('data-sr', 'pending')
           if (trackState === 'visible' || trackState === 'done') {
             immediateReveal.push(el)
@@ -206,7 +229,7 @@ export function useScrollReveal(pathname: string, enabled: boolean): void {
         const rect = el.getBoundingClientRect()
         if (rect.bottom <= 0) {
           el.setAttribute('data-sr', 'done')
-        } else if (rect.top < window.innerHeight - 16) {
+        } else if (rect.top < window.innerHeight - 28) {
           el.setAttribute('data-sr', 'pending')
           immediateReveal.push(el)
         } else {
@@ -216,8 +239,12 @@ export function useScrollReveal(pathname: string, enabled: boolean): void {
       }
 
       if (immediateReveal.length > 0) {
+        // Two animation frames guarantee [data-sr="pending"] is painted before transitioning to visible
         window.requestAnimationFrame(() => {
-          if (!disposed) revealBatch(immediateReveal)
+          if (disposed) return
+          window.requestAnimationFrame(() => {
+            if (!disposed) revealBatch(immediateReveal)
+          })
         })
       }
     }
@@ -230,9 +257,9 @@ export function useScrollReveal(pathname: string, enabled: boolean): void {
       const toReveal: HTMLElement[] = []
 
       pending.forEach(el => {
-        if (isHorizontalTestimonialCard(el)) {
-          const track = el.closest<HTMLElement>('.home-cards-scroll-track')
-          const trackState = track?.getAttribute('data-sr')
+        const horizontalParent = getHorizontalParentTrack(el)
+        if (horizontalParent) {
+          const trackState = horizontalParent.getAttribute('data-sr')
           if (atBottom || trackState === 'visible' || trackState === 'done') {
             toReveal.push(el)
           }
@@ -245,7 +272,7 @@ export function useScrollReveal(pathname: string, enabled: boolean): void {
         }
 
         const rect = el.getBoundingClientRect()
-        if (rect.top < window.innerHeight + 60) {
+        if (rect.top < window.innerHeight - 24) {
           toReveal.push(el)
         }
       })

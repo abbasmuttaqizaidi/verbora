@@ -1,4 +1,4 @@
-import { Suspense, lazy, useEffect, useState, useMemo } from 'react'
+import { Suspense, lazy, useEffect, useState, useMemo, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
   QueryClient,
@@ -489,10 +489,22 @@ function SiteHeader({ onDemo }: { onDemo: () => void }) {
   const [coursesOpen, setCoursesOpen] = useState(false)
   const [searchOpen, setSearchOpen] = useState(false)
   const [search, setSearch] = useState('')
+  const coursesMenuRef = useRef<HTMLDivElement | null>(null)
   const { courses: dynamicCourses } = useMergedCourses()
   const location = useRouterState({ select: state => state.location.pathname })
 
   useEffect(() => { setMenuOpen(false); setCoursesOpen(false); setSearchOpen(false) }, [location])
+
+  useEffect(() => {
+    if (!coursesOpen) return
+    const handleOutsideClick = (e: PointerEvent) => {
+      if (coursesMenuRef.current && !coursesMenuRef.current.contains(e.target as Node)) {
+        setCoursesOpen(false)
+      }
+    }
+    document.addEventListener('pointerdown', handleOutsideClick)
+    return () => document.removeEventListener('pointerdown', handleOutsideClick)
+  }, [coursesOpen])
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
@@ -551,15 +563,7 @@ function SiteHeader({ onDemo }: { onDemo: () => void }) {
             <span>Home</span>
             <ChevronRight size={15} className="mobile-link-arrow" />
           </Link>
-          <Link to="/about" className={`nav-item ${isAbout ? 'nav-active' : ''}`} onClick={() => setMenuOpen(false)}>
-            <span>About Us</span>
-            <ChevronRight size={15} className="mobile-link-arrow" />
-          </Link>
-          <Link to="/trainer" className={`nav-item ${isTrainer ? 'nav-active' : ''}`} onClick={() => setMenuOpen(false)}>
-            <span>Trainer</span>
-            <ChevronRight size={15} className="mobile-link-arrow" />
-          </Link>
-          <div className="courses-menu-wrap">
+          <div className="courses-menu-wrap" ref={coursesMenuRef}>
             <button
               className={`nav-dropdown ${coursesOpen ? 'courses-expanded' : ''} ${isCourses ? 'nav-active' : ''}`}
               aria-expanded={coursesOpen}
@@ -585,14 +589,13 @@ function SiteHeader({ onDemo }: { onDemo: () => void }) {
               </div>
             )}
           </div>
+          <Link to="/trainer" className={`nav-item ${isTrainer ? 'nav-active' : ''}`} onClick={() => setMenuOpen(false)}>
+            <span>Trainer</span>
+            <ChevronRight size={15} className="mobile-link-arrow" />
+          </Link>
           {showContestLink && (
             <Link to="/contest" className={`nav-item nav-contest-link ${isContest ? 'nav-active' : ''}`} onClick={() => setMenuOpen(false)}>
               <span className="nav-contest-label-wrap">
-                <svg className="nav-contest-yt-icon" viewBox="0 0 24 24" width="15" height="15" fill="none" aria-hidden="true">
-                  <circle cx="12" cy="12" r="2.4" fill="currentColor" />
-                  <path className="yt-wave-inner" d="M8.46 8.46a5 5 0 0 0 0 7.08M15.54 8.46a5 5 0 0 1 0 7.08" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
-                  <path className="yt-wave-outer" d="M5.64 5.64a9 9 0 0 0 0 12.72M18.36 5.64a9 9 0 0 1 0 12.72" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" />
-                </svg>
                 <span>Contest</span>
                 <span className="nav-contest-live-tag">LIVE</span>
               </span>
@@ -601,6 +604,10 @@ function SiteHeader({ onDemo }: { onDemo: () => void }) {
           )}
           <Link to="/stories" className={`nav-item ${isStories ? 'nav-active' : ''}`} onClick={() => setMenuOpen(false)}>
             <span>Success Stories</span>
+            <ChevronRight size={15} className="mobile-link-arrow" />
+          </Link>
+          <Link to="/about" className={`nav-item ${isAbout ? 'nav-active' : ''}`} onClick={() => setMenuOpen(false)}>
+            <span>About Us</span>
             <ChevronRight size={15} className="mobile-link-arrow" />
           </Link>
           <Link to="/contact" className={`nav-item ${isContact ? 'nav-active' : ''}`} onClick={() => setMenuOpen(false)}>

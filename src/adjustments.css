@@ -13667,23 +13667,23 @@ footer.site-footer::before {
 }
 
 /* ==========================================================================
-   Scroll-Reveal Entrance (crisp lightweight reveal without scroll hitching)
+   Scroll-Reveal Entrance (cards & sections float upward smoothly on scroll)
    ========================================================================== */
 [data-sr="pending"] {
   opacity: 0;
-  transform: translate3d(0, 22px, 0);
+  transform: translate3d(0, 76px, 0) scale(0.96);
 }
 
 [data-sr] [data-sr="pending"] {
-  transform: translate3d(0, 14px, 0);
+  transform: translate3d(0, 44px, 0) scale(0.98);
 }
 
 [data-sr="visible"] {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: translate3d(0, 0, 0) scale(1);
   transition:
-    opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1) var(--sr-delay, 0ms),
-    transform 0.36s cubic-bezier(0.22, 1, 0.36, 1) var(--sr-delay, 0ms);
+    opacity 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--sr-delay, 0ms),
+    transform 0.85s cubic-bezier(0.16, 1, 0.3, 1) var(--sr-delay, 0ms);
   will-change: opacity, transform;
 }
 
@@ -15882,7 +15882,7 @@ footer.site-footer::before {
 }
 
 .site-header .nav-contest-live-tag {
-  background: linear-gradient(135deg, #ee614b, #df4b36) !important;
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%) !important;
   color: #ffffff !important;
   font-size: 9.5px !important;
   font-weight: 800 !important;
@@ -15892,13 +15892,12 @@ footer.site-footer::before {
   box-shadow: none !important;
   line-height: 1.25 !important;
   transform: none !important;
-  transition: opacity 0.22s ease;
 }
 
 .site-header .navigation > a.nav-contest-link:hover .nav-contest-live-tag {
   transform: none !important;
   box-shadow: none !important;
-  opacity: 0.92;
+  color: #ffffff !important;
 }
 
 .site-header .search-button {
@@ -16395,6 +16394,15 @@ footer.site-footer::before {
   .site-header .navigation.navigation-open > a.nav-active::after,
   .site-header .navigation.navigation-open .nav-dropdown.nav-active::after {
     display: none;
+  }
+
+  .site-header .navigation.navigation-open .nav-contest-label-wrap {
+    background: transparent !important;
+    color: inherit !important;
+    padding: 0 !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+    font-weight: inherit !important;
   }
 
   .site-header .brand-symbol,
@@ -17144,18 +17152,22 @@ footer.site-footer::before {
     overflow: clip !important;
   }
 
-  /* Prevent ScrollReveal transforms from stalling fast finger flicks */
-  [data-sr="pending"],
-  [data-sr] [data-sr="pending"] {
+  /* Smooth GPU upward float reveal on mobile without permanent will-change */
+  [data-sr="pending"] {
     opacity: 0;
-    transform: none !important;
+    transform: translate3d(0, 64px, 0) scale(0.965);
+  }
+
+  [data-sr] [data-sr="pending"] {
+    transform: translate3d(0, 36px, 0) scale(0.985);
   }
 
   [data-sr="visible"] {
     opacity: 1;
-    transform: none !important;
-    will-change: auto !important;
-    transition: opacity 0.22s ease-out !important;
+    transform: translate3d(0, 0, 0) scale(1);
+    transition:
+      opacity 0.78s cubic-bezier(0.16, 1, 0.3, 1) var(--sr-delay, 0ms),
+      transform 0.78s cubic-bezier(0.16, 1, 0.3, 1) var(--sr-delay, 0ms);
   }
 
   /* Disable GPU-heavy backdrop-filter inside scrolling Home cards on mobile */

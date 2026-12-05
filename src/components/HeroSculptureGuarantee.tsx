@@ -43,7 +43,7 @@ export function HeroSculptureGuarantee() {
       >
         <div className="hero-sculp-ambient-glow" aria-hidden="true" />
         <img
-          src="/assets/hero-confidence-sculpture.png"
+          src="/assets/hero-confidence-sculpture.png?v=2"
           alt="VERBORA Communication Gym (5 Days per week, 6-12 Members per Batch) and Our Confidence Guarantee (15 days, Get 15% Course Fee Refund. Your Learning. Our Responsibility.)"
           className="hero-sculp-exact-img"
           width={1536}
