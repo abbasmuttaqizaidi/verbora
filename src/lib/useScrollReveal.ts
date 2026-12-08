@@ -6,6 +6,7 @@ const REVEAL_SELECTOR = [
   '.about-section-header',
   '.stories-section-header',
   // Courses
+  '.course-grid',
   '.course-card:not(.course-card-skeleton)',
   // Placements
   '.placement-marquee-viewport',
@@ -49,19 +50,27 @@ const REVEAL_SELECTOR = [
   '.about-cohort-card',
   '.about-cta-card',
   // Trainer Page
+  '.trainer-stats-grid',
   '.trainer-stat-card',
   '.trainer-story-card',
+  '.trainer-pillars-grid',
   '.trainer-pillar-card',
+  '.trainer-specialties-grid',
   '.trainer-specialty-card',
+  '.trainer-steps-grid',
   '.trainer-step-card',
+  '.trainer-reviews-grid',
   '.trainer-review-card',
   '.trainer-credentials-card',
   '.trainer-cta-card',
   // Stories Page
+  '.stories-stats-grid',
   '.stories-stat-card',
   '.stories-spotlight-card',
+  '.stories-main-grid',
   '.story-journey-card',
   '.stories-impact-card',
+  '.stories-impact-grid',
   '.impact-box',
   '.stories-cta-card',
   // Contact Page
@@ -76,6 +85,7 @@ const REVEAL_SELECTOR = [
   '.detail-other .section-title-wrap',
   // Contest Page
   '.contest-block-card',
+  '.contest-prizes-grid',
   '.contest-prize-card',
   '.contest-register-card',
   '.contest-closed-card',
@@ -142,18 +152,28 @@ export function useScrollReveal(pathname: string, enabled: boolean): void {
         el.style.removeProperty('--sr-delay')
       }, delayMs + TRANSITION_DURATION_MS)
 
-      if (el.classList.contains('home-cards-scroll-track')) {
-        const cards = el.querySelectorAll<HTMLElement>('.home-testimonial-item-card[data-sr="pending"]')
-        cards.forEach((card, idx) => {
-          revealElement(card, Math.min(idx * STAGGER_STEP_MS, MAX_STAGGER_MS))
-        })
-      }
+      const trackChildMap: Array<[string, string]> = [
+        ['course-grid', '.course-card[data-sr="pending"]'],
+        ['home-cards-scroll-track', '.home-testimonial-item-card[data-sr="pending"]'],
+        ['home-trainer-stats-row', '.home-trainer-stat-box[data-sr="pending"]'],
+        ['trainer-stats-grid', '.trainer-stat-card[data-sr="pending"]'],
+        ['trainer-pillars-grid', '.trainer-pillar-card[data-sr="pending"]'],
+        ['trainer-specialties-grid', '.trainer-specialty-card[data-sr="pending"]'],
+        ['trainer-steps-grid', '.trainer-step-card[data-sr="pending"]'],
+        ['trainer-reviews-grid', '.trainer-review-card[data-sr="pending"]'],
+        ['contest-prizes-grid', '.contest-prize-card[data-sr="pending"]'],
+        ['stories-stats-grid', '.stories-stat-card[data-sr="pending"]'],
+        ['stories-main-grid', '.story-journey-card[data-sr="pending"]'],
+        ['stories-impact-grid', '.impact-box[data-sr="pending"]'],
+      ]
 
-      if (el.classList.contains('home-trainer-stats-row')) {
-        const boxes = el.querySelectorAll<HTMLElement>('.home-trainer-stat-box[data-sr="pending"]')
-        boxes.forEach((box, idx) => {
-          revealElement(box, Math.min(idx * STAGGER_STEP_MS, MAX_STAGGER_MS))
-        })
+      for (const [trackClass, childSelector] of trackChildMap) {
+        if (el.classList.contains(trackClass)) {
+          const children = el.querySelectorAll<HTMLElement>(childSelector)
+          children.forEach((child, idx) => {
+            revealElement(child, Math.min(idx * STAGGER_STEP_MS, MAX_STAGGER_MS))
+          })
+        }
       }
     }
 
@@ -172,11 +192,24 @@ export function useScrollReveal(pathname: string, enabled: boolean): void {
     }
 
     const getHorizontalParentTrack = (el: HTMLElement): HTMLElement | null => {
-      if (el.classList.contains('home-testimonial-item-card')) {
-        return el.closest<HTMLElement>('.home-cards-scroll-track')
-      }
-      if (el.classList.contains('home-trainer-stat-box')) {
-        return el.closest<HTMLElement>('.home-trainer-stats-row')
+      const childTrackMap: Array<[string, string]> = [
+        ['course-card', '.course-grid'],
+        ['home-testimonial-item-card', '.home-cards-scroll-track'],
+        ['home-trainer-stat-box', '.home-trainer-stats-row'],
+        ['trainer-stat-card', '.trainer-stats-grid'],
+        ['trainer-pillar-card', '.trainer-pillars-grid'],
+        ['trainer-specialty-card', '.trainer-specialties-grid'],
+        ['trainer-step-card', '.trainer-steps-grid'],
+        ['trainer-review-card', '.trainer-reviews-grid'],
+        ['contest-prize-card', '.contest-prizes-grid'],
+        ['stories-stat-card', '.stories-stats-grid'],
+        ['story-journey-card', '.stories-main-grid'],
+        ['impact-box', '.stories-impact-grid'],
+      ]
+      for (const [childClass, trackSelector] of childTrackMap) {
+        if (el.classList.contains(childClass)) {
+          return el.closest<HTMLElement>(trackSelector)
+        }
       }
       return null
     }
@@ -193,7 +226,7 @@ export function useScrollReveal(pathname: string, enabled: boolean): void {
       },
       {
         threshold: 0.01,
-        rootMargin: '0px 0px -28px 0px',
+        rootMargin: '80px 0px 80px 0px',
       },
     )
 
@@ -282,7 +315,17 @@ export function useScrollReveal(pathname: string, enabled: boolean): void {
       }
     }
 
-    const onScrollOrResize = () => {
+    const onScroll = () => {
+      if (rafScrollId) return
+      rafScrollId = window.requestAnimationFrame(() => {
+        rafScrollId = 0
+        if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 48) {
+          checkPendingInView()
+        }
+      })
+    }
+
+    const onResize = () => {
       if (rafScrollId) return
       rafScrollId = window.requestAnimationFrame(() => {
         rafScrollId = 0
@@ -308,15 +351,15 @@ export function useScrollReveal(pathname: string, enabled: boolean): void {
       mutationObserver.observe(root, { childList: true, subtree: true })
     })
 
-    window.addEventListener('scroll', onScrollOrResize, { passive: true })
-    window.addEventListener('resize', onScrollOrResize, { passive: true })
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onResize, { passive: true })
 
     return () => {
       disposed = true
       if (rafInitId) window.cancelAnimationFrame(rafInitId)
       if (rafScrollId) window.cancelAnimationFrame(rafScrollId)
-      window.removeEventListener('scroll', onScrollOrResize)
-      window.removeEventListener('resize', onScrollOrResize)
+      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('resize', onResize)
       observer?.disconnect()
       mutationObserver?.disconnect()
       timers.forEach(id => window.clearTimeout(id))

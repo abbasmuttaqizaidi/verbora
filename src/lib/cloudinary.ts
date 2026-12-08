@@ -28,6 +28,7 @@ export function saveUploadPreset(preset: string): void {
 export const MAX_STORAGE_MB = 180
 export const MAX_STORAGE_BYTES = MAX_STORAGE_MB * 1024 * 1024 // 180 MB quota
 export const HOME_HERO_VIDEO_STORAGE_BYTES = 9 * 1024 * 1024 // 9 MB home hero video on Cloudinary
+export const HOW_IT_WORKS_VIDEO_STORAGE_BYTES = 17 * 1024 * 1024 // 17 MB How It Works video on Cloudinary
 export const UPGRADE_STORAGE_BYTES = 1024 * 1024 * 1024 // 1 GB upgrade
 export const IMAGE_DB_SIZE_OFFSET_BYTES = 25 * 1024 // +25 KB added to DB size per uploaded image
 

@@ -4,7 +4,6 @@ import {
   ArrowDown,
   ArrowUpRight,
   BadgeCheck,
-  Clock,
   MoveRight,
   Quote,
   ShieldCheck,
@@ -517,10 +516,6 @@ export function ChapterContent({
                   <span>{trainerProfile.credential_label}</span>
                 </span>
                 <span className="exp-chip" data-exp-stagger-item>
-                  <Clock size={15} aria-hidden="true" />
-                  <span>{trainerProfile.experience_label}</span>
-                </span>
-                <span className="exp-chip" data-exp-stagger-item>
                   <UsersRound size={15} aria-hidden="true" />
                   <span>{trainerProfile.learners_label}</span>
                 </span>
@@ -557,10 +552,6 @@ export function ChapterContent({
                     }
                   }}
                 />
-                <figcaption className="exp-trainer-portrait-caption">
-                  <strong>{trainerProfile.experience_label}</strong>
-                  <span>{trainerProfile.credential_label}</span>
-                </figcaption>
               </figure>
             </div>
           </div>

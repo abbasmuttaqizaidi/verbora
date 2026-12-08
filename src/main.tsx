@@ -1,4 +1,5 @@
 import { Suspense, lazy, useEffect, useState, useMemo, useRef } from 'react'
+import { createPortal } from 'react-dom'
 import { createRoot } from 'react-dom/client'
 import {
   QueryClient,
@@ -78,6 +79,7 @@ import {
   saveUploadPreset,
   CLOUDINARY_CLOUD_NAME,
   HOME_HERO_VIDEO_STORAGE_BYTES,
+  HOW_IT_WORKS_VIDEO_STORAGE_BYTES,
   IMAGE_DB_SIZE_OFFSET_BYTES,
   MAX_STORAGE_BYTES,
   MAX_STORAGE_MB,
@@ -209,8 +211,6 @@ function Brand({
   light = false,
   compact = false,
   dark = false,
-  subtitle,
-  registered = false,
 }: {
   light?: boolean
   compact?: boolean
@@ -218,31 +218,17 @@ function Brand({
   subtitle?: string
   registered?: boolean
 }) {
+  const logoSrc = light ? '/assets/verbora-footer-logo.png' : '/assets/verbora-navbar-logo.png'
   return (
     <Link to="/" className={`brand ${light ? 'brand-light' : ''} ${compact ? 'brand-compact' : ''} ${dark ? 'brand-dark' : ''}`} aria-label="VERBORA home">
       <img
-        src={dark ? '/assets/verbora-symbol-nav-dark.png' : '/assets/verbora-symbol-nav.png'}
-        alt=""
-        aria-hidden="true"
-        className="brand-symbol"
-        width={compact ? 44 : 52}
+        src={logoSrc}
+        alt="VERBORA — Speak. Express. Grow"
+        className="brand-lockup-img"
+        width={compact ? 180 : 212}
         height={compact ? 44 : 52}
         loading="eager"
       />
-      <span className="brand-copy">
-        <span className="brand-wordmark-row">
-          <img
-            src={dark ? '/assets/verbora-wordmark-nav-dark.png' : '/assets/verbora-wordmark-nav.png'}
-            alt="VERBORA"
-            className="brand-wordmark"
-            width={compact ? 140 : 168}
-            height={compact ? 25 : 30}
-            loading="eager"
-          />
-          {registered && <sup className="brand-reg-mark" aria-hidden="true">®</sup>}
-        </span>
-        <small>{subtitle || 'SPEAK · EXPRESS · GROW'}</small>
-      </span>
     </Link>
   )
 }
@@ -305,7 +291,7 @@ function DemoForm({
         course: selectedCourse,
         source: isCommGymMode ? 'comm-gym' : (inModal ? 'popup-modal' : 'floating-card'),
         notes: isCommGymMode
-          ? 'Joined via Communication Gym section CTA (₹1,399/Month).'
+          ? 'Joined via Communication Gym section CTA (₹1,499/Month).'
           : undefined,
         status: 'new',
       })
@@ -343,7 +329,7 @@ function DemoForm({
         {isCommGymMode ? (
           <>
             <h2>Join the <span>Communication Gym</span></h2>
-            <p>₹1,399/Month · 3 live group sessions per week · Limited to 12 members per batch.</p>
+            <p>₹1,499/Month · 3 days a week · Limited to 8 members per batch.</p>
           </>
         ) : (
           <>
@@ -403,7 +389,7 @@ function DemoForm({
                   }}
                 >
                   <Dumbbell size={17} />
-                  <span>Communication Gym (₹1,399/mo)</span>
+                  <span>Communication Gym (₹1,499/mo)</span>
                 </div>
               </div>
             ) : (
@@ -555,8 +541,7 @@ function SiteHeader({ onDemo }: { onDemo: () => void }) {
         <Brand
           compact
           dark
-          subtitle="Education"
-          registered
+          subtitle="Speak. Express. Grow"
         />
         <nav className={`navigation ${menuOpen ? 'navigation-open' : ''}`} aria-label="Main navigation">
           <Link to="/" className={`nav-item ${isHome ? 'nav-active nav-home' : ''}`} onClick={() => setMenuOpen(false)}>
@@ -672,6 +657,162 @@ const HERO_CONFIG = {
   ],
 } as const
 
+function HeroGuaranteeLaurel({ className }: { className?: string }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 24 46"
+      fill="none"
+      aria-hidden="true"
+    >
+      <path
+        d="M17.5 42.5C9.2 33.4 7.4 17.8 14.2 3.8"
+        stroke="#9f722d"
+        strokeWidth="1.2"
+        strokeLinecap="round"
+      />
+      <path d="M13.8 5.2C10.8 5.8 9.2 8.2 10.6 10.5C12.9 9.5 14.3 7.3 13.8 5.2Z" fill="#b3843b" />
+      <path d="M15.4 8.2C17.4 9.7 17.5 12.6 15.1 14C13.6 12.1 13.8 9.7 15.4 8.2Z" fill="#c3964d" />
+      <path d="M10.8 11.4C7.7 12.4 6.4 15.1 8.1 17.2C10.3 15.9 11.5 13.7 10.8 11.4Z" fill="#b3843b" />
+      <path d="M12.9 14.8C15.1 16.4 15.1 19.3 12.6 20.6C11.1 18.7 11.3 16.3 12.9 14.8Z" fill="#c3964d" />
+      <path d="M9.4 18.4C6.4 19.8 5.4 22.8 7.5 24.7C9.5 23.1 10.4 20.6 9.4 18.4Z" fill="#b3843b" />
+      <path d="M11.9 22C14.3 23.4 14.6 26.3 12.2 27.8C10.5 26 10.5 23.5 11.9 22Z" fill="#c3964d" />
+      <path d="M9.5 25.8C6.7 27.6 6.2 30.8 8.6 32.3C10.4 30.4 10.7 27.8 9.5 25.8Z" fill="#b3843b" />
+      <path d="M12.8 29.2C15.4 30.4 15.9 33.2 13.7 35C11.8 33.4 11.6 30.9 12.8 29.2Z" fill="#c3964d" />
+      <path d="M11.2 33.1C8.8 35.1 8.8 38.2 11.5 39.4C12.8 37.3 12.7 34.8 11.2 33.1Z" fill="#b3843b" />
+      <path d="M15.4 35.8C18.1 36.5 18.9 39.1 17.1 41.2C15 40 14.4 37.7 15.4 35.8Z" fill="#c3964d" />
+    </svg>
+  )
+}
+
+const HOW_IT_WORKS_VIDEO_URL =
+  'https://res.cloudinary.com/mtjv4nu9/video/upload/v1796729645/VIDEO-2026-12-08-16-31-23.mp4'
+const HOW_IT_WORKS_POSTER_URL =
+  'https://res.cloudinary.com/mtjv4nu9/video/upload/so_1,f_auto,q_auto/v1796729645/VIDEO-2026-12-08-16-31-23.jpg'
+
+function HowItWorksVideoModal({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const [hasOpenedOnce, setHasOpenedOnce] = useState(false)
+  const [isLoading, setIsLoading] = useState(true)
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+
+  useEffect(() => {
+    if (open) {
+      setHasOpenedOnce(true)
+    }
+  }, [open])
+
+  useEffect(() => {
+    const videoEl = videoRef.current
+    if (!open) {
+      if (videoEl && !videoEl.paused) {
+        videoEl.pause()
+      }
+      return
+    }
+
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onCloseRef.current()
+    }
+    window.addEventListener('keydown', onKey)
+
+    let fallbackTimer: number | undefined
+    if (videoEl) {
+      if (videoEl.readyState >= 2) {
+        setIsLoading(false)
+      } else {
+        setIsLoading(true)
+        fallbackTimer = window.setTimeout(() => setIsLoading(false), 2500)
+      }
+      if (videoEl.ended) {
+        videoEl.currentTime = 0
+      }
+      const playPromise = videoEl.play()
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => setIsLoading(false))
+      }
+    }
+
+    return () => {
+      if (fallbackTimer !== undefined) window.clearTimeout(fallbackTimer)
+      document.body.style.overflow = prevOverflow
+      window.removeEventListener('keydown', onKey)
+    }
+  }, [open])
+
+  if ((!open && !hasOpenedOnce) || typeof document === 'undefined') return null
+
+  const clearLoading = () => setIsLoading(false)
+
+  return createPortal(
+    <div
+      className={`story-video-backdrop${open ? '' : ' is-hidden'}`}
+      aria-hidden={!open}
+      onMouseDown={e => { if (e.target === e.currentTarget) onClose() }}
+    >
+      <div
+        className="story-video-modal how-video-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-label="How VERBORA Works video"
+      >
+        <div className="story-video-modal-header">
+          <div className="story-video-speaker">
+            <span className="how-video-badge" aria-hidden="true">
+              <Play size={16} fill="currentColor" />
+            </span>
+            <div>
+              <strong>How VERBORA Works</strong>
+              <small>Inside our live spoken English &amp; confidence method</small>
+            </div>
+          </div>
+          <button type="button" className="modal-close" onClick={onClose} aria-label="Close video">
+            <X size={20} />
+          </button>
+        </div>
+
+        <div className="story-video-player-wrap">
+          {isLoading && (
+            <div className="how-video-loader" aria-hidden="true">
+              <span className="how-video-spinner" />
+              <span>Loading HD video…</span>
+            </div>
+          )}
+          <video
+            ref={videoRef}
+            src={HOW_IT_WORKS_VIDEO_URL}
+            poster={HOW_IT_WORKS_POSTER_URL}
+            controls
+            autoPlay
+            playsInline
+            preload="auto"
+            className="story-video-element"
+            onLoadedData={clearLoading}
+            onCanPlay={clearLoading}
+            onCanPlayThrough={clearLoading}
+            onPlaying={clearLoading}
+            onTimeUpdate={clearLoading}
+            onPause={clearLoading}
+            onSuspend={clearLoading}
+            onError={clearLoading}
+          >
+            Your browser does not support the video tag.
+          </video>
+        </div>
+
+        <div className="story-video-modal-footer">
+          <Sparkles size={16} />
+          <p>See how small cohorts, live speaking drills, and real-time coach feedback build lasting fluency.</p>
+        </div>
+      </div>
+    </div>,
+    document.body
+  )
+}
+
 function Hero() {
   const { data: contestConfig } = useContestConfigQuery()
   const { data: uploadedRatingImages = [] } = useStudentRatingImagesQuery()
@@ -679,6 +820,7 @@ function Hero() {
   const { courses: liveCourses } = useMergedCourses()
   const [ratingAvatarOffset, setRatingAvatarOffset] = useState(0)
   const [highlightCycle, setHighlightCycle] = useState(0)
+  const [howItWorksOpen, setHowItWorksOpen] = useState(false)
 
   useEffect(() => {
     if (
@@ -786,10 +928,14 @@ function Hero() {
                   <ArrowUpRight size={15} />
                 </a>
               )}
-              <a href="/#about" className="secondary-button hero-how-btn-desktop">
+              <button
+                type="button"
+                className="secondary-button hero-how-btn-desktop"
+                onClick={() => setHowItWorksOpen(true)}
+              >
                 <Play size={14} fill="currentColor" strokeWidth={1.8} />
                 <span>How It Works</span>
-              </a>
+              </button>
               {showContestCta && (
                 <a href="/#courses" className="secondary-button hero-courses-btn-mobile">
                   <BookOpen size={14} strokeWidth={2} />
@@ -801,6 +947,14 @@ function Hero() {
 
             {/* Compact Data-Driven Mobile Telemetry Chips (populated from live courses & trainer queries) */}
             <div className="hero-mobile-live-chips">
+              <button
+                type="button"
+                className="hero-mobile-chip is-video"
+                onClick={() => setHowItWorksOpen(true)}
+              >
+                <Play size={11} fill="currentColor" aria-hidden="true" />
+                <span>How It Works</span>
+              </button>
               <a href="/#courses" className="hero-mobile-chip">
                 <BookOpen size={13} aria-hidden="true" />
                 <span>{activeProgramsCount} Live Programs</span>
@@ -814,11 +968,12 @@ function Hero() {
 
           <HeroSculptureGuarantee />
         </div>
+        <HowItWorksVideoModal open={howItWorksOpen} onClose={() => setHowItWorksOpen(false)} />
 
-        {/* Bottom Unified Highlights + Student Rating Bar */}
+        {/* Bottom Unified Highlights + Confidence Guarantee + Student Rating Bar */}
         <div
           className="hero-bottom-trust-bar"
-          aria-label={`Key pillars and ${HERO_CONFIG.ratingScore} out of 5 student rating across ${HERO_CONFIG.studentCount} happy students`}
+          aria-label={`Key pillars, Our Confidence Guarantee, and ${HERO_CONFIG.ratingScore} out of 5 student rating across ${HERO_CONFIG.studentCount} happy students`}
         >
           <div className="hero-trust-pillars">
             {HERO_CONFIG.pillars.map((pillar, index) => {
@@ -838,6 +993,28 @@ function Hero() {
                 </div>
               )
             })}
+          </div>
+
+          <span className="hero-trust-sep hero-trust-sep-guarantee" aria-hidden="true" />
+
+          <div
+            className="hero-trust-guarantee-group"
+            aria-label="Our Confidence Guarantee: Get 15% Course Fee Refund within 15 days"
+          >
+            <div className="hero-guarantee-laurel-wrap">
+              <HeroGuaranteeLaurel className="hero-guarantee-laurel is-left" />
+              <div className="hero-guarantee-laurel-title">
+                <span>Our Confidence</span>
+                <span>Guarantee</span>
+              </div>
+              <HeroGuaranteeLaurel className="hero-guarantee-laurel is-right" />
+            </div>
+            <span className="hero-guarantee-strip-sep" aria-hidden="true" />
+            <div className="hero-guarantee-strip-copy">
+              <strong>Get 15%</strong>
+              <span>Course Fee Refund</span>
+              <small>within 15 days</small>
+            </div>
           </div>
 
           <span className="hero-trust-sep hero-trust-sep-mid" aria-hidden="true" />
@@ -943,12 +1120,47 @@ function CourseGridCard({ course }: { course: ReturnType<typeof useMergedCourses
 
 function CoursesSection() {
   const { courses: displayCourses, isLoading } = useMergedCourses()
+  const sliderRef = useRef<HTMLDivElement | null>(null)
+  const [activeSlide, setActiveSlide] = useState(0)
 
   if (!isLoading && displayCourses.length === 0) {
     return null
   }
 
   const gridCount = isLoading ? 6 : displayCourses.length
+
+  const handleSliderScroll = () => {
+    const el = sliderRef.current
+    if (!el) return
+    const cards = Array.from(el.querySelectorAll<HTMLElement>('.course-card'))
+    if (cards.length === 0) return
+    const paddingLeft = Number.parseFloat(window.getComputedStyle(el).paddingLeft || '0') || 0
+    const targetLeft = el.scrollLeft + paddingLeft
+    let closestIdx = 0
+    let closestDist = Infinity
+    cards.forEach((card, idx) => {
+      const dist = Math.abs(card.offsetLeft - targetLeft)
+      if (dist < closestDist) {
+        closestDist = dist
+        closestIdx = idx
+      }
+    })
+    setActiveSlide(closestIdx)
+  }
+
+  const scrollToSlide = (idx: number) => {
+    const el = sliderRef.current
+    if (!el) return
+    const cards = Array.from(el.querySelectorAll<HTMLElement>('.course-card'))
+    if (cards.length === 0) return
+    const clamped = Math.max(0, Math.min(idx, cards.length - 1))
+    const paddingLeft = Number.parseFloat(window.getComputedStyle(el).paddingLeft || '0') || 0
+    el.scrollTo({
+      left: Math.max(0, cards[clamped].offsetLeft - paddingLeft),
+      behavior: 'smooth',
+    })
+    setActiveSlide(clamped)
+  }
 
   return (
     <section className="courses-section" id="courses">
@@ -959,8 +1171,10 @@ function CoursesSection() {
       </div>
 
       <div
+        ref={sliderRef}
         className="course-grid"
         style={{ '--course-count': Math.max(1, gridCount) } as React.CSSProperties}
+        onScroll={handleSliderScroll}
       >
         {isLoading
           ? Array.from({ length: 6 }).map((_, i) => (
@@ -975,6 +1189,42 @@ function CoursesSection() {
             ))
           : displayCourses.map(course => <CourseGridCard key={course.id} course={course} />)}
       </div>
+
+      {!isLoading && displayCourses.length > 1 && (
+        <div className="courses-slider-controls" aria-label="Courses slider navigation">
+          <button
+            type="button"
+            className="courses-slider-arrow"
+            onClick={() => scrollToSlide(activeSlide - 1)}
+            disabled={activeSlide <= 0}
+            aria-label="Previous course"
+          >
+            <ChevronLeft size={16} />
+          </button>
+          <div className="courses-slider-dots" role="tablist" aria-label="Course slides">
+            {displayCourses.map((course, idx) => (
+              <button
+                key={course.id}
+                type="button"
+                role="tab"
+                aria-selected={activeSlide === idx}
+                aria-label={`Slide ${idx + 1}: ${course.title}`}
+                className={`courses-slider-dot ${activeSlide === idx ? 'is-active' : ''}`}
+                onClick={() => scrollToSlide(idx)}
+              />
+            ))}
+          </div>
+          <button
+            type="button"
+            className="courses-slider-arrow"
+            onClick={() => scrollToSlide(activeSlide + 1)}
+            disabled={activeSlide >= displayCourses.length - 1}
+            aria-label="Next course"
+          >
+            <ChevronRight size={16} />
+          </button>
+        </div>
+      )}
     </section>
   )
 }
@@ -1078,7 +1328,6 @@ function TrainerDetailsModal({
         <div className="comm-gym-modal-body">
           <div className="trainer-modal-chips">
             <span><BadgeCheck size={14} /> {trainerProfile.credential_label}</span>
-            <span><Clock size={14} /> {trainerProfile.experience_label}</span>
             <span><UsersRound size={14} /> {trainerProfile.learners_label}</span>
             <span><Star size={14} /> {trainerProfile.rating_label}</span>
           </div>
@@ -1161,7 +1410,7 @@ function HomeTrainerSection({ onDemo }: { onDemo: () => void }) {
           </div>
 
           <div className="home-trainer-stats-row">
-            {Array.from({ length: 4 }).map((_, i) => (
+            {Array.from({ length: 3 }).map((_, i) => (
               <div key={i} className="home-trainer-stat-box" style={{ gap: 8 }}>
                 <div className="skeleton-shimmer" style={{ height: 24, width: '48%', borderRadius: 6 }} />
                 <div className="skeleton-shimmer" style={{ height: 14, width: '75%', borderRadius: 4 }} />
@@ -1205,9 +1454,9 @@ function HomeTrainerSection({ onDemo }: { onDemo: () => void }) {
             <div className="trainer-mobile-identity-copy">
               <span className="trainer-mobile-rating-pill">
                 <Star size={12} fill="currentColor" />
-                <span>{trainerProfile.rating_label || '4.9/5'}</span>
+                <span>{(trainerProfile.rating_label || '4.8/5').replace(/4\.9/g, '4.8')}</span>
                 <span>·</span>
-                <span>{trainerProfile.experience_label}</span>
+                <span>{trainerProfile.credential_label}</span>
               </span>
               <h3 className="home-trainer-name">{trainerProfile.name}</h3>
               <p className="trainer-title-sub">{trainerProfile.role_title}</p>
@@ -1223,13 +1472,6 @@ function HomeTrainerSection({ onDemo }: { onDemo: () => void }) {
                   photoUrl={trainerProfile.photo_url}
                   imgClassName="trainer-photo-img"
                 />
-                <div className="trainer-photo-overlay-badge">
-                  <Star size={17} className="star-fill" />
-                  <div>
-                    <strong>{trainerProfile.experience_label}</strong>
-                    <small>{trainerProfile.credential_label}</small>
-                  </div>
-                </div>
                 <div className="trainer-photo-floating-chip">
                   <CheckCircle2 size={16} />
                   <span>{trainerProfile.learners_label}</span>
@@ -1256,7 +1498,6 @@ function HomeTrainerSection({ onDemo }: { onDemo: () => void }) {
 
               <div className="trainer-quick-chips">
                 <span><BadgeCheck size={15} /> {trainerProfile.credential_label}</span>
-                <span><Clock size={15} /> {trainerProfile.experience_label}</span>
                 <span><UsersRound size={15} /> {trainerProfile.learners_label}</span>
                 <span><Star size={15} /> {trainerProfile.rating_label}</span>
               </div>
@@ -1982,8 +2223,8 @@ export function useContestConfigQuery(liveRefresh = false) {
 }
 
 const GYM_HIGHLIGHTS = [
-  { Icon: UsersRound, line1: 'Only', line2: '12 Members' },
-  { Icon: Calendar, line1: '5 Days', line2: 'a Week' },
+  { Icon: UsersRound, line1: 'Only', line2: '8 Members' },
+  { Icon: Calendar, line1: '3 Days', line2: 'a Week' },
   { Icon: Star, line1: 'Interactive', line2: 'Sessions' },
   { Icon: Rocket, line1: 'Confidence', line2: 'for Life' },
 ]
@@ -2043,7 +2284,7 @@ const GYM_STEPS = [
   {
     step: '01',
     title: 'Join a Small Group',
-    desc: 'Learn alongside 9 other enthusiastic learners from different walks of life.',
+    desc: 'Learn in a close-knit batch of 6–8 enthusiastic learners from different walks of life.',
   },
   {
     step: '02',
@@ -2139,8 +2380,8 @@ function CommGymDetailsModal({
 
           <div className="comm-gym-modal-price-row">
             <div>
-              <strong>₹1,399 <span>/ month</span></strong>
-              <small>5 Days per week · 6-12 Members per Batch</small>
+              <strong>₹1,499 <span>/ month</span></strong>
+              <small>3 Days a week · 6-8 Members per Batch</small>
             </div>
             <button
               type="button"
@@ -2178,7 +2419,7 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
                       <span className="comm-gym-open-dot" aria-hidden="true" />
                       <span>Admissions Open</span>
                     </span>
-                    <span className="comm-gym-price-pill">₹1,399 / Month</span>
+                    <span className="comm-gym-price-pill">₹1,499 / Month</span>
                   </div>
 
                   <div className="comm-gym-heading-block">
@@ -2242,7 +2483,7 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
 
               <div className="comm-gym-mobile-bottom">
                 <div className="comm-gym-mobile-price">
-                  <strong>₹1,399<span>/mo</span></strong>
+                  <strong>₹1,499<span>/mo</span></strong>
                   <small>Founding Batch · Limited Seats</small>
                 </div>
                 <button type="button" className="comm-gym-mobile-join-btn" onClick={onJoinGym}>
@@ -2259,7 +2500,7 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
                 <span className="comm-gym-cta-divider" aria-hidden="true" />
                 <span className="comm-gym-batch-note">
                   <UsersRound size={15} />
-                  <span>Limited to 12 members per batch</span>
+                  <span>Limited to 8 members per batch</span>
                 </span>
               </div>
             </div>
@@ -2297,11 +2538,11 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
               <div className="comm-gym-membership-card">
                 <span className="comm-gym-membership-kicker">FOUNDING MEMBERSHIP</span>
                 <div className="comm-gym-membership-price">
-                  <strong>₹1,399</strong>
+                  <strong>₹1,499</strong>
                   <span>/ month</span>
                 </div>
                 <p className="comm-gym-membership-meta">
-                  5 Days per week &nbsp;&bull;&nbsp; 6-12 Members per Batch
+                  3 Days a week &nbsp;&bull;&nbsp; 6-8 Members per Batch
                 </p>
                 <div className="comm-gym-membership-pill">
                   A Practical Speaking Community for Life.
@@ -2468,7 +2709,7 @@ function SiteFooter({ onDemo }: { onDemo: () => void }) {
         <div className="footer-main-grid">
           {/* Column 1: Brand & Mission */}
           <div className="footer-col footer-col-brand">
-            <Brand light compact />
+            <Brand light compact subtitle="Speak. Express. Grow" />
             <p className="footer-brand-desc">
               Empowering learners to express their authentic voice, speak fluently, and build unshakable confidence for career and life.
             </p>
@@ -2691,7 +2932,7 @@ function AboutPage() {
     { number: '10,000+', label: 'Learners Trained', sub: 'Across colleges & corporates' },
     { number: '98%', label: 'Confidence Growth', sub: 'Measured pre & post course' },
     { number: '15+ Yrs', label: 'Trainer Experience', sub: 'Certified speech & voice coaches' },
-    { number: '4.9 ★', label: 'Average Rating', sub: 'From verified student reviews' },
+    { number: '4.8 ★', label: 'Average Rating', sub: 'From verified student reviews' },
   ]
 
   const pillars = [
@@ -3097,6 +3338,22 @@ function TrainerPage() {
             <div className="trainer-hero-grid">
               {/* Left Column: Bio & Intro */}
               <div className="trainer-hero-copy">
+                {/* Mobile-only Horizontal Trainer Identity Card */}
+                <div className="trainer-mobile-hero-card">
+                  <div className="trainer-mobile-hero-thumb">
+                    <TrainerPortraitBox
+                      name={trainerProfile.name}
+                      photoUrl={trainerProfile.photo_url}
+                      imgClassName="trainer-mobile-hero-img"
+                    />
+                  </div>
+                  <div className="trainer-mobile-hero-info">
+                    <span className="section-kicker">{trainerProfile.hero_kicker || 'Meet Your Master Coach'}</span>
+                    <div className="trainer-mobile-hero-name">{trainerProfile.name}</div>
+                    <p className="trainer-mobile-hero-role">{trainerProfile.role_title}</p>
+                  </div>
+                </div>
+
                 <span className="section-kicker">{trainerProfile.hero_kicker || 'Meet Your Master Coach'}</span>
                 <h1>{trainerProfile.name}</h1>
                 <p className="trainer-title-sub">{trainerProfile.role_title}</p>
@@ -3112,7 +3369,6 @@ function TrainerPage() {
                 {/* Quick Credential Chips */}
                 <div className="trainer-quick-chips">
                   <span><BadgeCheck size={16} /> {trainerProfile.credential_label}</span>
-                  <span><Clock size={16} /> {trainerProfile.experience_label}</span>
                   <span><UsersRound size={16} /> {trainerProfile.learners_label}</span>
                   <span><Star size={16} /> {trainerProfile.rating_label}</span>
                 </div>
@@ -3137,13 +3393,6 @@ function TrainerPage() {
                     photoUrl={trainerProfile.photo_url}
                     imgClassName="trainer-photo-img"
                   />
-                  <div className="trainer-photo-overlay-badge">
-                    <Star size={17} className="star-fill" />
-                    <div>
-                      <strong>{trainerProfile.experience_label}</strong>
-                      <small>{trainerProfile.credential_label}</small>
-                    </div>
-                  </div>
                   <div className="trainer-photo-floating-chip">
                     <CheckCircle2 size={16} />
                     <span>{trainerProfile.learners_label}</span>
@@ -3321,7 +3570,6 @@ function TrainerPage() {
 
 function StoriesPage() {
   const [modalOpen, setModalOpen] = useState(false)
-  const [activeTab, setActiveTab] = useState<'all' | 'spoken-english' | 'business-english' | 'interview-prep' | 'public-speaking'>('all')
   const [videoStory, setVideoStory] = useState<StoryItem | null>(null)
 
   const showDemo = () => setModalOpen(true)
@@ -3426,21 +3674,9 @@ function StoriesPage() {
   const stats = [
     { number: '12,000+', label: 'Careers Transformed', sub: 'Across tech, finance & leadership' },
     { number: '96%', label: 'Measurable Breakthrough', sub: 'Verified across pre/post diagnostic drills' },
-    { number: '4.9 ★', label: 'Average Alumni Rating', sub: 'Across 1,500+ verified Google & platform reviews' },
+    { number: '4.8 ★', label: 'Average Alumni Rating', sub: 'Across 1,500+ verified Google & platform reviews' },
     { number: '15+', label: 'Countries Represented', sub: 'Global learners speaking with impact' },
   ]
-
-  const categories = [
-    { key: 'all' as const, label: 'All Stories', count: detailedStories.length },
-    { key: 'spoken-english' as const, label: 'Spoken English & Fluency', count: detailedStories.filter(s => s.category === 'spoken-english').length },
-    { key: 'business-english' as const, label: 'Business & Career', count: detailedStories.filter(s => s.category === 'business-english').length },
-    { key: 'interview-prep' as const, label: 'Interview Success', count: detailedStories.filter(s => s.category === 'interview-prep').length },
-    { key: 'public-speaking' as const, label: 'Public Speaking', count: detailedStories.filter(s => s.category === 'public-speaking').length },
-  ]
-
-  const filtered = activeTab === 'all'
-    ? detailedStories
-    : detailedStories.filter(s => s.category === activeTab)
 
   const spotlight = detailedStories.find(s => (s as any).is_spotlight) || detailedStories[0]
 
@@ -3542,31 +3778,19 @@ function StoriesPage() {
             </div>
           </section>
 
-          {/* 4. Filter Tabs */}
+          {/* 4. Stories Section Header */}
           <section className="stories-filter-section">
             <div className="about-section-header">
               <span className="section-kicker">Explore by Goal</span>
               <h2>Browse Stories by <span>Program Focus</span></h2>
-              <p>Filter alumni experiences based on your own communication hurdles and aspirations.</p>
-            </div>
-            <div className="stories-filter-tabs">
-              {categories.map(cat => (
-                <button
-                  key={cat.key}
-                  className={`stories-filter-btn ${activeTab === cat.key ? 'filter-active' : ''}`}
-                  onClick={() => setActiveTab(cat.key)}
-                >
-                  <span>{cat.label}</span>
-                  <span className="filter-count">{cat.count}</span>
-                </button>
-              ))}
+              <p>Explore alumni experiences across communication hurdles and career aspirations.</p>
             </div>
           </section>
 
           {/* 5. Main Stories Grid */}
           <section className="stories-grid-section">
             <div className="stories-main-grid">
-              {filtered.map(story => (
+              {detailedStories.map(story => (
                 <div className="story-journey-card" key={story.id}>
                   <div className="story-card-top">
                     <div className="story-card-media" onClick={() => story.video && setVideoStory({ ...story, text: story.quote, video: story.video })}>
@@ -4524,17 +4748,18 @@ function ContestPage() {
             <section className="contest-hero-section">
               <div className="content-shell">
                 <div className="contest-hero-banner">
-                  <div className="contest-hero-badges">
-                    <span className="home-contest-live-badge">
-                      <span className="home-contest-live-dot" aria-hidden="true" />
-                      <span>{contest.badge_text}</span>
-                    </span>
-                    <span className="home-contest-fee-pill">
-                      <Clock size={13} /> {scheduleDisplay}
-                    </span>
-                  </div>
                   <h1>{contest.title}</h1>
                   <p className="contest-hero-sub">{contest.subtitle}</p>
+                  <button
+                    type="button"
+                    className="contest-mobile-jump-btn"
+                    onClick={() => {
+                      document.getElementById('contest-register-card')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                    }}
+                  >
+                    <span>Reserve Your Spot</span>
+                    <MoveRight size={15} />
+                  </button>
                 </div>
               </div>
             </section>
@@ -4623,8 +4848,10 @@ function ContestPage() {
                             <div className="contest-steps-3col">
                               {contest.steps.map((s, idx) => (
                                 <div key={`${s.step}-${idx}`} className="contest-step-mini">
-                                  <span className="trainer-step-num">{s.step}</span>
-                                  <h3>{s.title}</h3>
+                                  <div className="contest-step-head">
+                                    <span className="contest-step-badge">{s.step}</span>
+                                    <h3>{s.title}</h3>
+                                  </div>
                                   <p>{s.desc}</p>
                                 </div>
                               ))}
@@ -4650,7 +4877,7 @@ function ContestPage() {
                   </div>
 
                   <aside className="contest-form-col">
-                    <div className="contest-register-card">
+                    <div className="contest-register-card" id="contest-register-card">
                       {submittedEntry ? (
                         <div className="contest-register-success">
                           <div className="contest-success-icon">
@@ -6756,7 +6983,8 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     courseStorageBytes +
     trainerStorageBytes +
     studentRatingStorageBytes +
-    HOME_HERO_VIDEO_STORAGE_BYTES
+    HOME_HERO_VIDEO_STORAGE_BYTES +
+    HOW_IT_WORKS_VIDEO_STORAGE_BYTES
 
   const usedStorageMB = (totalUsedStorageBytes / (1024 * 1024)).toFixed(2)
   const maxStorageMB = MAX_STORAGE_MB
@@ -8528,7 +8756,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                             type="text"
                             value={trainerForm.rating_label}
                             onChange={e => setTrainerForm(prev => ({ ...prev, rating_label: e.target.value }))}
-                            placeholder="e.g. 4.9/5 Student Rating"
+                            placeholder="e.g. 4.8/5 Student Rating"
                           />
                         </div>
                       </div>

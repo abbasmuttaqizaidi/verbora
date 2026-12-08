@@ -33,7 +33,7 @@ export function HeroSculptureGuarantee() {
   return (
     <aside
       className="hero-sculp-wrap"
-      aria-label="Communication Gym (5 Days per week, 6–12 Members per Batch) and Our Confidence Guarantee (15 days, Get 15% Course Fee Refund)"
+      aria-label="Communication Gym (3 Days per week, 6–8 Members per Batch) and Our Confidence Guarantee (15 days, Get 15% Course Fee Refund)"
     >
       <div
         ref={stageRef}
@@ -43,14 +43,27 @@ export function HeroSculptureGuarantee() {
       >
         <div className="hero-sculp-ambient-glow" aria-hidden="true" />
         <img
-          src="/assets/hero-confidence-sculpture.png?v=2"
-          alt="VERBORA Communication Gym (5 Days per week, 6-12 Members per Batch) and Our Confidence Guarantee (15 days, Get 15% Course Fee Refund. Your Learning. Our Responsibility.)"
+          src="/assets/hero-confidence-sculpture.png?v=4"
+          alt="VERBORA Communication Gym (3 Days per week, 6-8 Members per Batch) and Our Confidence Guarantee (15 days, Get 15% Course Fee Refund. Your Learning. Our Responsibility.)"
           className="hero-sculp-exact-img"
           width={1536}
           height={1024}
           loading="eager"
           decoding="async"
           fetchPriority="high"
+        />
+        <a
+          href="#communication-gym"
+          className="hero-sculp-comm-gym-hotspot"
+          aria-label="Communication Gym — Go to Communication Gym section"
+          title="Explore Communication Gym"
+          onClick={e => {
+            const target = document.getElementById('communication-gym')
+            if (target) {
+              e.preventDefault()
+              target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+            }
+          }}
         />
       </div>
     </aside>

@@ -8,10 +8,9 @@ import {
 } from '../types/database'
 
 export const DEFAULT_TRAINER_STATS: TrainerStatItem[] = [
-  { number: '10+ Yrs', label: 'Coaching Experience', sub: 'Executive speech & voice mentorship' },
   { number: '12,000+', label: 'Learners Mentored', sub: 'Engineers, leaders & job seekers' },
   { number: '96%', label: 'Fluency Breakthrough', sub: 'Overcoming hesitation & stage fear' },
-  { number: '4.9 ★', label: 'Student Rating', sub: 'Across 1,500+ verified alumni reviews' },
+  { number: '4.8 ★', label: 'Student Rating', sub: 'Across 1,500+ verified alumni reviews' },
 ]
 
 export const DEFAULT_TRAINER_PHOTO_URL = '/assets/trainer-profile.jpg'
@@ -24,13 +23,13 @@ export const DEFAULT_TRAINER_PROFILE: TrainerProfile = {
   quote:
     'Fluency isn’t about using complex, difficult words. It’s about calming your mind, organizing your thoughts with clarity, and speaking with unwavering confidence.',
   bio:
-    'With over 10 years of intensive speech mentorship and 12,000+ students coached, Bijay Adhikari has helped engineers, managers, founders, and students break through English anxiety, master executive presence, and unlock their full career potential.',
+    'With 12,000+ students coached, Bijay Adhikari has helped engineers, managers, founders, and students break through English anxiety, master executive presence, and unlock their full career potential.',
   photo_url: DEFAULT_TRAINER_PHOTO_URL,
   photo_size_bytes: 0,
   credential_label: 'Certified TESOL Coach',
-  experience_label: '10+ Yrs Mentorship',
+  experience_label: '',
   learners_label: '12,000+ Alumni',
-  rating_label: '4.9★ Rated',
+  rating_label: '4.8★ Rated',
   story_heading: '“I saw brilliant minds silenced by communication fear.”',
   story_body:
     'Throughout my career coaching professionals across tech, banking, and creative industries, I noticed a heartbreaking pattern: deeply intelligent, hard-working individuals were consistently passed over for promotions, froze in client meetings, or remained quiet in discussions simply because they doubted their English fluency.\n\nTraditional institutes made it worse by treating spoken English like a textbook grammar exam. They forced memorization of tenses and complex vocabulary, which only increased overthinking and hesitation.\n\nI founded VERBORA to rewrite that script. We built a safe, empowering environment where communication is treated as a practical sport—where you speak 80% of the time, receive real-time positive feedback, and build emotional confidence that stays with you for life.',
@@ -81,22 +80,32 @@ export function mapTrainerRow(row: any): TrainerProfile {
         ? Number(row.photo_size_bytes)
         : 0
 
+  const rawBio = row.bio || DEFAULT_TRAINER_PROFILE.bio
+  const cleanedBio = rawBio
+    .replace(/With\s+over\s+10\s+years\s+of\s+intensive\s+speech\s+mentorship\s+and\s+/gi, 'With ')
+    .replace(/over\s+10\s+years\s+of\s+intensive\s+speech\s+mentorship\s*(and|,)?\s*/gi, '')
+
   return {
     id: row.id || 'master-trainer',
     hero_kicker: row.hero_kicker || DEFAULT_TRAINER_PROFILE.hero_kicker,
     name: row.name || DEFAULT_TRAINER_PROFILE.name,
     role_title: row.role_title || DEFAULT_TRAINER_PROFILE.role_title,
     quote: row.quote ?? DEFAULT_TRAINER_PROFILE.quote,
-    bio: row.bio || DEFAULT_TRAINER_PROFILE.bio,
+    bio: cleanedBio,
     photo_url: resolvedPhoto,
     photo_size_bytes: resolvedBytes,
     credential_label: row.credential_label ?? DEFAULT_TRAINER_PROFILE.credential_label,
-    experience_label: row.experience_label ?? DEFAULT_TRAINER_PROFILE.experience_label,
+    experience_label: '',
     learners_label: row.learners_label ?? DEFAULT_TRAINER_PROFILE.learners_label,
-    rating_label: row.rating_label ?? DEFAULT_TRAINER_PROFILE.rating_label,
+    rating_label: String(row.rating_label ?? DEFAULT_TRAINER_PROFILE.rating_label).replace(/4\.9/g, '4.8'),
     story_heading: row.story_heading ?? DEFAULT_TRAINER_PROFILE.story_heading,
     story_body: row.story_body ?? DEFAULT_TRAINER_PROFILE.story_body,
-    stats: parseJsonArray<TrainerStatItem>(row.stats, DEFAULT_TRAINER_STATS),
+    stats: parseJsonArray<TrainerStatItem>(row.stats, DEFAULT_TRAINER_STATS)
+      .filter(stat => !/10\+\s*(?:yrs?|years?)|coaching\s+experience/i.test(`${stat.number} ${stat.label} ${stat.sub}`))
+      .map(stat => ({
+        ...stat,
+        number: typeof stat.number === 'string' ? stat.number.replace(/4\.9/g, '4.8') : stat.number,
+      })),
     updated_at: row.updated_at,
   }
 }
