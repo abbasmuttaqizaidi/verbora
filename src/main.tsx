@@ -804,7 +804,6 @@ function HowItWorksVideoModal({ open, onClose }: { open: boolean; onClose: () =>
         </div>
 
         <div className="story-video-modal-footer">
-          <Sparkles size={16} />
           <p>See how small cohorts, live speaking drills, and real-time coach feedback build lasting fluency.</p>
         </div>
       </div>
