@@ -2413,14 +2413,6 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
             <div className="comm-gym-left">
               <div className="comm-gym-mobile-hero-top">
                 <div className="comm-gym-mobile-hero-copy">
-                  <div className="comm-gym-top-pills">
-                    <span className="comm-gym-open-pill">
-                      <span className="comm-gym-open-dot" aria-hidden="true" />
-                      <span>Admissions Open</span>
-                    </span>
-                    <span className="comm-gym-price-pill">₹1,499 / Month</span>
-                  </div>
-
                   <div className="comm-gym-heading-block">
                     <span className="comm-gym-brand-kicker">VERBORA</span>
                     <h2 className="comm-gym-title">Communication Gym</h2>

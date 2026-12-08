@@ -13667,7 +13667,7 @@ footer.site-footer::before {
   position: relative;
   z-index: 1;
   display: grid;
-  grid-template-columns: minmax(0, 1.48fr) minmax(250px, 0.92fr) minmax(260px, 0.88fr);
+  grid-template-columns: minmax(0, 1.54fr) minmax(240px, 0.9fr) minmax(255px, 0.86fr);
   gap: 20px;
   align-items: stretch;
 }
@@ -13675,8 +13675,9 @@ footer.site-footer::before {
 .comm-gym-left {
   display: flex;
   flex-direction: column;
+  justify-content: center;
   min-width: 0;
-  gap: 15px;
+  gap: 16px;
 }
 
 .comm-gym-top-pills {
@@ -13840,24 +13841,26 @@ footer.site-footer::before {
 .comm-gym-cta-row {
   display: flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 14px;
-  margin-top: auto;
-  padding-top: 2px;
+  flex-wrap: nowrap;
+  gap: 10px;
+  margin-top: 2px;
+  padding-top: 0;
 }
 
 .comm-gym-cta-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 12px 22px;
+  gap: 7px;
+  padding: 11px 16px;
   border-radius: 999px;
   border: none;
   background: #ffffff;
   color: #062656;
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
   cursor: pointer;
   box-shadow: 0 10px 24px rgba(2, 16, 40, 0.22);
   transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
@@ -13871,17 +13874,25 @@ footer.site-footer::before {
 
 .comm-gym-cta-divider {
   width: 1px;
-  height: 22px;
+  height: 20px;
+  flex-shrink: 0;
   background: rgba(186, 230, 253, 0.28);
 }
 
 .comm-gym-batch-note {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  font-size: 13px;
+  gap: 6px;
+  font-size: clamp(11.5px, 0.92vw, 12.5px);
   font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  flex-shrink: 0;
   color: rgba(241, 245, 249, 0.92);
+}
+
+.comm-gym-batch-note svg {
+  flex-shrink: 0;
 }
 
 .comm-gym-photo-wrap {
@@ -14067,6 +14078,7 @@ footer.site-footer::before {
   }
 
   .comm-gym-left {
+    justify-content: flex-start;
     gap: 11px;
   }
 
@@ -14160,6 +14172,7 @@ footer.site-footer::before {
   }
 
   .comm-gym-cta-row {
+    flex-wrap: wrap;
     gap: 8px;
   }
 
