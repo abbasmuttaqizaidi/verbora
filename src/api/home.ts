@@ -1,4 +1,4 @@
-import { ContestConfig, Course, StudentRatingImage, Testimonial, TrainerProfile } from '../types/database'
+import { ContestConfig, Course, SlotScheduleData, StudentRatingImage, Testimonial, TrainerProfile } from '../types/database'
 import { mergeVisibleCourseRows, getVisibleCourses } from './courses'
 import { getActiveTestimonials } from './testimonials'
 import {
@@ -16,6 +16,12 @@ import {
   mapStudentRatingRow,
 } from './studentRating'
 import {
+  getActiveSlotSchedule,
+  isSlotRuleExpired,
+  mapSlotExceptionRow,
+  mapSlotRuleRow,
+} from './slots'
+import {
   writeCachedContestConfig,
   writeCachedCourses,
   writeCachedTestimonials,
@@ -28,6 +34,7 @@ export interface PublicHomeData {
   trainerProfile: TrainerProfile
   contestConfig: ContestConfig
   studentRatingImages: StudentRatingImage[]
+  slotSchedule: SlotScheduleData
 }
 
 let inflightHomeRequest: Promise<PublicHomeData> | null = null
@@ -86,6 +93,21 @@ export async function getPublicHomeData(bypassCache = false): Promise<PublicHome
             studentRatingImages = directRatingImages?.data || []
           }
 
+          let slotSchedule: SlotScheduleData
+          if (json?.slotSchedule && Array.isArray(json.slotSchedule.rules)) {
+            slotSchedule = {
+              rules: json.slotSchedule.rules
+                .map(mapSlotRuleRow)
+                .filter((r: any) => Boolean(r.start_date && r.start_time && r.end_time && r.is_active && !isSlotRuleExpired(r))),
+              exceptions: Array.isArray(json.slotSchedule.exceptions)
+                ? json.slotSchedule.exceptions.map(mapSlotExceptionRow)
+                : [],
+            }
+          } else {
+            const directSchedule = await getActiveSlotSchedule().catch(() => null)
+            slotSchedule = directSchedule?.data || { rules: [], exceptions: [] }
+          }
+
           writeCachedCourses(visibleCourses)
           if (rawTestimonials.length > 0) {
             writeCachedTestimonials(rawTestimonials)
@@ -99,6 +121,7 @@ export async function getPublicHomeData(bypassCache = false): Promise<PublicHome
             trainerProfile,
             contestConfig,
             studentRatingImages,
+            slotSchedule,
           }
         }
       }
@@ -106,12 +129,13 @@ export async function getPublicHomeData(bypassCache = false): Promise<PublicHome
       // Fallback to direct Supabase queries below
     }
 
-    const [coursesRes, testiRes, trainerRes, contestRes, ratingImagesRes] = await Promise.all([
+    const [coursesRes, testiRes, trainerRes, contestRes, ratingImagesRes, slotScheduleRes] = await Promise.all([
       getVisibleCourses(),
       getActiveTestimonials(),
       getTrainerProfile(),
       getContestConfig(),
       getStudentRatingImages(),
+      getActiveSlotSchedule(),
     ])
 
     const courses = coursesRes.data || []
@@ -119,13 +143,14 @@ export async function getPublicHomeData(bypassCache = false): Promise<PublicHome
     const trainerProfile = trainerRes.data || { ...DEFAULT_TRAINER_PROFILE }
     const contestConfig = contestRes.data || { ...DEFAULT_CONTEST_CONFIG }
     const studentRatingImages = ratingImagesRes.data || []
+    const slotSchedule = slotScheduleRes.data || { rules: [], exceptions: [] }
 
     writeCachedCourses(courses)
     if (testimonials.length > 0) writeCachedTestimonials(testimonials)
     writeCachedTrainerProfile(trainerProfile)
     writeCachedContestConfig(contestConfig)
 
-    return { courses, testimonials, trainerProfile, contestConfig, studentRatingImages }
+    return { courses, testimonials, trainerProfile, contestConfig, studentRatingImages, slotSchedule }
   }
 
   const promise = run().finally(() => {

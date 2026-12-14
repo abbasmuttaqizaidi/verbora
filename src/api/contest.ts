@@ -1,5 +1,6 @@
 import { supabase } from '../lib/supabase'
 import { executeQuery } from './client'
+import { createLead } from './leads'
 import {
   ApiResponse,
   ContestConfig,
@@ -328,13 +329,27 @@ export async function updateContestConfig(
   return res
 }
 
+const CONTEST_ENTRY_CORE_COLUMNS =
+  'id,created_at,name,email,phone,category,city_or_role,notes,status'
+const CONTEST_ENTRY_FULL_COLUMNS = `${CONTEST_ENTRY_CORE_COLUMNS},time_slot`
+
 export async function getContestEntries(): Promise<ApiResponse<ContestEntry[]>> {
   return executeQuery(async () => {
-    const { data, error } = await supabase
+    let { data, error } = await supabase
       .from('contest_entries')
-      .select('id,created_at,name,email,phone,category,city_or_role,notes,status')
+      .select(CONTEST_ENTRY_FULL_COLUMNS)
       .order('created_at', { ascending: false })
       .limit(250)
+
+    if (error && isMissingColumnError(error)) {
+      const fallback = await supabase
+        .from('contest_entries')
+        .select(CONTEST_ENTRY_CORE_COLUMNS)
+        .order('created_at', { ascending: false })
+        .limit(250)
+      data = fallback.data as any
+      error = fallback.error
+    }
 
     if (error) {
       lastContestEntriesDbError =
@@ -360,45 +375,79 @@ export async function submitContestEntry(
     phone: input.phone.trim(),
     category: input.category.trim(),
     city_or_role: input.city_or_role?.trim() || null,
+    time_slot: input.time_slot?.trim() || null,
     notes: input.notes?.trim() || null,
     status: 'registered',
   }
 
   const res = await executeQuery(async () => {
-    const { data, error } = await supabase
+    const coreInsert = {
+      name: newEntry.name,
+      email: newEntry.email,
+      phone: newEntry.phone,
+      category: newEntry.category,
+      city_or_role: newEntry.city_or_role,
+      notes: newEntry.notes,
+      status: 'registered',
+    }
+
+    let { data, error } = await supabase
       .from('contest_entries')
       .insert({
-        name: newEntry.name,
-        email: newEntry.email,
-        phone: newEntry.phone,
-        category: newEntry.category,
-        city_or_role: newEntry.city_or_role,
-        notes: newEntry.notes,
-        status: 'registered',
+        ...coreInsert,
+        time_slot: newEntry.time_slot,
       })
-      .select('id,created_at,name,email,phone,category,city_or_role,notes,status')
+      .select(CONTEST_ENTRY_FULL_COLUMNS)
       .single()
+
+    if (error && isMissingColumnError(error)) {
+      const fallback = await supabase
+        .from('contest_entries')
+        .insert(coreInsert)
+        .select(CONTEST_ENTRY_CORE_COLUMNS)
+        .single()
+      data = fallback.data as any
+      error = fallback.error
+    }
 
     if (error) {
       lastContestEntriesDbError =
         error.message || 'Could not save entry to public.contest_entries.'
-      // Fallback: also capture in leads if contest_entries table hasn't been created yet
-      await supabase.from('leads').insert({
+      // Fallback: still capture in leads if contest_entries table hasn't been created yet
+      await createLead({
+        lead_type: 'contest',
         name: newEntry.name,
         email: newEntry.email,
         phone: newEntry.phone,
+        course: `Speaking Contest (${newEntry.category})`,
+        time_slot: newEntry.time_slot,
+        goal: newEntry.category,
+        notes: [newEntry.city_or_role, newEntry.notes].filter(Boolean).join(' — ') || 'Registered via /contest page.',
         source: 'contest',
         status: 'new',
-        course_interest: `Contest: ${newEntry.category}`,
-        notes: [newEntry.city_or_role, newEntry.notes].filter(Boolean).join(' — '),
       })
       inMemoryContestEntries = [newEntry, ...inMemoryContestEntries]
       return { data: newEntry, error: null }
     }
 
     lastContestEntriesDbError = null
-    const inserted = data as ContestEntry
+    const inserted = (data || newEntry) as ContestEntry
     inMemoryContestEntries = [inserted, ...inMemoryContestEntries]
+
+    // Also record in unified public.leads so contest registrations appear in Admin Leads & Inquiries
+    await createLead({
+      lead_type: 'contest',
+      name: inserted.name,
+      email: inserted.email,
+      phone: inserted.phone,
+      course: `Speaking Contest (${inserted.category})`,
+      time_slot: inserted.time_slot,
+      goal: inserted.category,
+      notes: [inserted.city_or_role, inserted.notes].filter(Boolean).join(' — ') || 'Registered via /contest page.',
+      source: 'contest',
+      status: 'new',
+    }).catch(() => {})
+
     return { data: inserted, error: null }
   }, newEntry)
 

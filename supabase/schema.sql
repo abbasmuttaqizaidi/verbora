@@ -8,7 +8,7 @@
 CREATE TABLE IF NOT EXISTS public.leads (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
-  lead_type TEXT NOT NULL DEFAULT 'demo-booking' CHECK (lead_type IN ('demo-booking', 'contact-enquiry', 'comm-gym')),
+  lead_type TEXT NOT NULL DEFAULT 'demo-booking' CHECK (lead_type IN ('demo-booking', 'contact-enquiry', 'comm-gym', 'contest')),
   name TEXT NOT NULL,
   email TEXT,
   phone TEXT,
@@ -21,10 +21,10 @@ CREATE TABLE IF NOT EXISTS public.leads (
   status TEXT NOT NULL DEFAULT 'new' CHECK (status IN ('new', 'contacted', 'scheduled', 'completed', 'cancelled'))
 );
 
--- Safely widen check constraint on existing deployments to support 'comm-gym'
+-- Safely widen check constraint on existing deployments to support 'comm-gym' and 'contest'
 ALTER TABLE public.leads DROP CONSTRAINT IF EXISTS leads_lead_type_check;
 ALTER TABLE public.leads
-  ADD CONSTRAINT leads_lead_type_check CHECK (lead_type IN ('demo-booking', 'contact-enquiry', 'comm-gym'));
+  ADD CONSTRAINT leads_lead_type_check CHECK (lead_type IN ('demo-booking', 'contact-enquiry', 'comm-gym', 'contest'));
 
 CREATE INDEX IF NOT EXISTS idx_leads_created_at ON public.leads(created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_leads_status ON public.leads(status);
@@ -413,9 +413,13 @@ CREATE TABLE IF NOT EXISTS public.contest_entries (
   phone TEXT NOT NULL,
   category TEXT NOT NULL DEFAULT 'Student / Fresher',
   city_or_role TEXT,
+  time_slot TEXT,
   notes TEXT,
   status TEXT NOT NULL DEFAULT 'registered'
 );
+
+ALTER TABLE public.contest_entries
+  ADD COLUMN IF NOT EXISTS time_slot TEXT;
 
 ALTER TABLE public.contest_entries ENABLE ROW LEVEL SECURITY;
 
@@ -464,7 +468,99 @@ CREATE POLICY "Allow anon and auth manage student_rating_images"
   USING (true)
   WITH CHECK (true);
 
--- 8. Schema-level grants for anon and authenticated roles
+-- 8. Create Rule-Based Slot Tables (public.slot_rules + public.slot_exceptions)
+-- Stores 1 row per recurring/single slot rule instead of 1 row per date (e.g., 5 rules for a full year)
+CREATE TABLE IF NOT EXISTS public.slot_rules (
+  id TEXT PRIMARY KEY,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  start_date TEXT NOT NULL,
+  end_date TEXT,
+  start_time TEXT NOT NULL,
+  end_time TEXT NOT NULL,
+  repeat_type TEXT NOT NULL DEFAULT 'once' CHECK (repeat_type IN ('once', 'daily', 'weekdays', 'weekends', 'custom')),
+  weekdays INT[] NOT NULL DEFAULT '{}'::INT[],
+  label TEXT DEFAULT '',
+  is_active BOOLEAN NOT NULL DEFAULT true
+);
+
+CREATE INDEX IF NOT EXISTS idx_slot_rules_active_dates
+  ON public.slot_rules(is_active, start_date, end_date);
+CREATE INDEX IF NOT EXISTS idx_slot_rules_time
+  ON public.slot_rules(start_time ASC, end_time ASC);
+CREATE UNIQUE INDEX IF NOT EXISTS idx_slot_rules_unique_def
+  ON public.slot_rules(start_date, COALESCE(end_date, ''), start_time, end_time, repeat_type, weekdays);
+
+ALTER TABLE public.slot_rules ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow public read slot_rules" ON public.slot_rules;
+CREATE POLICY "Allow public read slot_rules"
+  ON public.slot_rules
+  FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "Allow anon and auth manage slot_rules" ON public.slot_rules;
+CREATE POLICY "Allow anon and auth manage slot_rules"
+  ON public.slot_rules
+  FOR ALL
+  TO anon, authenticated
+  USING (true)
+  WITH CHECK (true);
+
+CREATE TABLE IF NOT EXISTS public.slot_exceptions (
+  id TEXT PRIMARY KEY,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  rule_id TEXT NOT NULL REFERENCES public.slot_rules(id) ON DELETE CASCADE,
+  exception_date TEXT NOT NULL,
+  UNIQUE (rule_id, exception_date)
+);
+
+CREATE INDEX IF NOT EXISTS idx_slot_exceptions_rule_date
+  ON public.slot_exceptions(rule_id, exception_date);
+
+ALTER TABLE public.slot_exceptions ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow public read slot_exceptions" ON public.slot_exceptions;
+CREATE POLICY "Allow public read slot_exceptions"
+  ON public.slot_exceptions
+  FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "Allow anon and auth manage slot_exceptions" ON public.slot_exceptions;
+CREATE POLICY "Allow anon and auth manage slot_exceptions"
+  ON public.slot_exceptions
+  FOR ALL
+  TO anon, authenticated
+  USING (true)
+  WITH CHECK (true);
+
+-- Migrate any legacy rows from public.booking_slots if present
+DO $$
+BEGIN
+  IF to_regclass('public.booking_slots') IS NOT NULL THEN
+    INSERT INTO public.slot_rules (
+      id, created_at, start_date, end_date, start_time, end_time, repeat_type, weekdays, label, is_active
+    )
+    SELECT
+      b.id,
+      b.created_at,
+      b.slot_date,
+      b.slot_date,
+      b.start_time,
+      b.end_time,
+      'once',
+      '{}'::INT[],
+      COALESCE(b.label, ''),
+      b.is_active
+    FROM public.booking_slots b
+    ON CONFLICT (id) DO NOTHING;
+
+    DROP TABLE IF EXISTS public.booking_slots CASCADE;
+  END IF;
+END $$;
+
+-- 9. Schema-level grants for anon and authenticated roles
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT ALL ON TABLE public.leads TO anon, authenticated;
 GRANT ALL ON TABLE public.testimonials TO anon, authenticated;
@@ -473,7 +569,9 @@ GRANT ALL ON TABLE public.trainer_profile TO anon, authenticated, service_role;
 GRANT ALL ON TABLE public.contest_config TO anon, authenticated, service_role;
 GRANT ALL ON TABLE public.contest_entries TO anon, authenticated, service_role;
 GRANT ALL ON TABLE public.student_rating_images TO anon, authenticated, service_role;
+GRANT ALL ON TABLE public.slot_rules TO anon, authenticated, service_role;
+GRANT ALL ON TABLE public.slot_exceptions TO anon, authenticated, service_role;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
 
--- 9. Reload PostgREST schema cache
+-- 10. Reload PostgREST schema cache
 NOTIFY pgrst, 'reload schema';

@@ -45,10 +45,16 @@ import {
   ContestPrizeItem,
   ContestStepItem,
   StudentRatingImage,
+  SlotRule,
+  SlotScheduleData,
+  CreateSlotRuleInput,
+  UpdateSlotRuleInput,
 } from './types/database'
 import { sanitizeRichHtml, stripHtmlToText } from './lib/richText'
 import { useScrollReveal } from './lib/useScrollReveal'
 import { TrainerListEditor } from './components/TrainerListEditor'
+import { AdminSlotsSection } from './components/AdminSlotsSection'
+import { SlotPickerField } from './components/SlotPickerField'
 // Temporarily disabled from admin panel — see cloudfare_storage.md
 // import { PortalCoursesSection } from './components/PortalCoursesSection'
 import { HeroSculptureGuarantee } from './components/HeroSculptureGuarantee'
@@ -205,7 +211,7 @@ export function recordPopupDismissed(): void {
   }
 }
 
-type DemoValues = { name: string; email: string; phone: string; course: CourseId | '' }
+type DemoValues = { name: string; email: string; phone: string; course: CourseId | ''; time_slot: string }
 
 function Brand({
   light = false,
@@ -244,11 +250,13 @@ function DemoForm({
 }) {
   const isCommGymMode = mode === 'comm-gym'
   const { courses: dynamicCourses } = useMergedCourses()
+  const { data: slotSchedule = { rules: [], exceptions: [] } } = useSlotScheduleQuery()
   const [values, setValues] = useState<DemoValues>(() => ({
     name: '',
     email: '',
     phone: '',
     course: defaultCourse || '',
+    time_slot: '',
   }))
   const [error, setError] = useState('')
   const [submitting, setSubmitting] = useState(false)
@@ -289,6 +297,7 @@ function DemoForm({
         email: values.email.trim() || undefined,
         phone: values.phone.trim(),
         course: selectedCourse,
+        time_slot: values.time_slot || undefined,
         source: isCommGymMode ? 'comm-gym' : (inModal ? 'popup-modal' : 'floating-card'),
         notes: isCommGymMode
           ? 'Joined via Communication Gym section CTA (₹1,499/Month).'
@@ -350,10 +359,15 @@ function DemoForm({
               ? 'Thank you! Your VERBORA Communication Gym inquiry has been saved. Our team will reach out to you shortly with batch timings.'
               : 'Thank you! Your free demo session request has been saved. Our team will reach out to you shortly to schedule your slot.'}
           </p>
+          {values.time_slot && (
+            <p style={{ marginTop: -4, fontWeight: 600, color: '#0369a1' }}>
+              Preferred Slot: {values.time_slot}
+            </p>
+          )}
           <button
             type="button"
             className="modern-reset-btn"
-            onClick={() => { setPhase('idle'); setValues({ name: '', email: '', phone: '', course: defaultCourse || '' }) }}
+            onClick={() => { setPhase('idle'); setValues({ name: '', email: '', phone: '', course: defaultCourse || '', time_slot: '' }) }}
           >
             {isCommGymMode ? 'Submit another inquiry' : 'Book another demo'}
           </button>
@@ -448,6 +462,13 @@ function DemoForm({
               </div>
             </div>
           </div>
+
+          <SlotPickerField
+            schedule={slotSchedule}
+            value={values.time_slot}
+            onChange={nextSlot => update('time_slot', nextSlot)}
+            variant="demo"
+          />
 
           {error && <p className="modern-form-error" role="alert">{error}</p>}
 
@@ -2193,6 +2214,19 @@ export function useStudentRatingImagesQuery() {
   })
 }
 
+export function useSlotScheduleQuery() {
+  return useQuery({
+    queryKey: ['slot-schedule'],
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+    queryFn: async () => {
+      const res = await api.slots.getActiveSlotSchedule()
+      return res.data || { rules: [], exceptions: [] }
+    },
+  })
+}
+
 function normalizeExternalUrl(rawUrl?: string | null): string {
   const trimmed = (rawUrl || '').trim()
   if (!trimmed) return ''
@@ -3891,6 +3925,7 @@ function StoriesPage() {
 function ContactPage() {
   const { courses: dynamicCourses } = useMergedCourses()
   const { data: trainerProfile = api.trainer.DEFAULT_TRAINER_PROFILE } = useTrainerProfileQuery()
+  const { data: slotSchedule = { rules: [], exceptions: [] } } = useSlotScheduleQuery()
   const [modalOpen, setModalOpen] = useState(false)
   const [showEnergyModal, setShowEnergyModal] = useState(false)
   const [form, setForm] = useState({
@@ -3899,6 +3934,7 @@ function ContactPage() {
     phone: '',
     course: 'spoken-english',
     goal: 'hesitation',
+    time_slot: '',
     message: '',
   })
   const [submitted, setSubmitted] = useState(false)
@@ -3948,6 +3984,7 @@ function ContactPage() {
       `✉️ *Email:* ${form.email.trim()}`,
       `📚 *Program:* ${selectedCourseTitle}`,
       `🎯 *Speaking Hurdle:* ${selectedGoalTitle}`,
+      form.time_slot ? `📅 *Preferred Slot:* ${form.time_slot}` : null,
       form.message.trim() ? `💬 *Goal Details:* ${form.message.trim()}` : null,
       ``,
       `Hi Bijay Adhikari & Verbora team, I would like to book my Free 1-on-1 Diagnostic Call. Please confirm my slot!`,
@@ -3965,6 +4002,7 @@ function ContactPage() {
         email: form.email.trim(),
         phone: form.phone.trim(),
         course: selectedCourseTitle,
+        time_slot: form.time_slot || undefined,
         goal: selectedGoalTitle,
         message: form.message.trim() || 'Direct Enquiry: Book a Free 1-on-1 Diagnostic Call',
         source: 'contact-page',
@@ -4147,6 +4185,7 @@ function ContactPage() {
                               phone: '',
                               course: 'spoken-english',
                               goal: 'hesitation',
+                              time_slot: '',
                               message: '',
                             })
                           }}
@@ -4223,6 +4262,13 @@ function ContactPage() {
                           </select>
                         </div>
                       </div>
+
+                      <SlotPickerField
+                        schedule={slotSchedule}
+                        value={form.time_slot}
+                        onChange={nextSlot => setForm({ ...form, time_slot: nextSlot })}
+                        variant="contact"
+                      />
 
                       <div className="contact-field">
                         <label htmlFor="c-msg">Tell us about your goal (Optional)</label>
@@ -4341,6 +4387,7 @@ function ContactPage() {
                   phone: '',
                   course: 'spoken-english',
                   goal: 'hesitation',
+                  time_slot: '',
                   message: '',
                 })
               }}
@@ -4371,6 +4418,7 @@ function ContactPage() {
                   phone: '',
                   course: 'spoken-english',
                   goal: 'hesitation',
+                  time_slot: '',
                   message: '',
                 })
               }}
@@ -4639,6 +4687,7 @@ function downloadCSV(filename: string, rows: (string | number)[][]) {
 function ContestPage() {
   const [modalOpen, setModalOpen] = useState(false)
   const { data: loadedContest, isLoading } = useContestConfigQuery(true)
+  const { data: slotSchedule = { rules: [], exceptions: [] } } = useSlotScheduleQuery()
   const showSkeleton = isLoading && !loadedContest
   const contest = loadedContest || api.contest.DEFAULT_CONTEST_CONFIG
   const gmeetHref = normalizeExternalUrl(contest.gmeet_url)
@@ -4657,10 +4706,11 @@ function ContestPage() {
     email: '',
     category: 'Student / College Graduate',
     city_or_role: '',
+    time_slot: '',
     notes: '',
   })
   const [submitting, setSubmitting] = useState(false)
-  const [submittedEntry, setSubmittedEntry] = useState<string | null>(null)
+  const [submittedEntry, setSubmittedEntry] = useState<{ name: string; time_slot: string } | null>(null)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
   const showDemo = () => setModalOpen(true)
@@ -4676,13 +4726,17 @@ function ContestPage() {
     try {
       const res = await api.contest.submitContestEntry(entryForm)
       if (res.success && res.data) {
-        setSubmittedEntry(entryForm.name.trim())
+        queryClient.invalidateQueries({ queryKey: ['admin-leads'] })
+        queryClient.invalidateQueries({ queryKey: ['admin-lead-stats'] })
+        queryClient.invalidateQueries({ queryKey: ['admin-contest-entries'] })
+        setSubmittedEntry({ name: entryForm.name.trim(), time_slot: entryForm.time_slot })
         setEntryForm({
           name: '',
           phone: '',
           email: '',
           category: 'Student / College Graduate',
           city_or_role: '',
+          time_slot: '',
           notes: '',
         })
       } else {
@@ -4876,12 +4930,17 @@ function ContestPage() {
                           </div>
                           <h3>Registration Confirmed!</h3>
                           <p>
-                            Thank you, <strong>{submittedEntry}</strong>! Your entry for{' '}
+                            Thank you, <strong>{submittedEntry.name}</strong>! Your entry for{' '}
                             <strong>{contest.title}</strong> is recorded.
                             {gmeetHref
                               ? ' Join using the Google Meet button below at your slot time.'
                               : ' Session details will be sent shortly on WhatsApp and email.'}
                           </p>
+                          {submittedEntry.time_slot && (
+                            <p style={{ marginTop: -4, fontWeight: 600, color: '#0369a1' }}>
+                              Preferred Slot: {submittedEntry.time_slot}
+                            </p>
+                          )}
                           {gmeetHref && (
                             <a
                               href={gmeetHref}
@@ -4896,7 +4955,7 @@ function ContestPage() {
                           )}
                           <a
                             href={`https://wa.me/${WHATSAPP_PHONE_NUMBER}?text=${encodeURIComponent(
-                              `Hi VERBORA! I just registered for ${contest.title}. Name: ${submittedEntry}`
+                              `Hi VERBORA! I just registered for ${contest.title}. Name: ${submittedEntry.name}${submittedEntry.time_slot ? ` | Preferred Slot: ${submittedEntry.time_slot}` : ''}`
                             )}`}
                             target="_blank"
                             rel="noopener noreferrer"
@@ -4998,6 +5057,13 @@ function ContestPage() {
                               </div>
                             </div>
 
+                            <SlotPickerField
+                              schedule={slotSchedule}
+                              value={entryForm.time_slot}
+                              onChange={nextSlot => setEntryForm(prev => ({ ...prev, time_slot: nextSlot }))}
+                              variant="contest"
+                            />
+
                             <div className="contact-field">
                               <label htmlFor="contest-notes">Goal (Optional)</label>
                               <input
@@ -5037,7 +5103,7 @@ function ContestPage() {
   )
 }
 
-function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testimonials' | 'testimonials-add' | 'courses' | 'portal-courses' | 'trainer' | 'contest' | 'student-rating' }) {
+function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testimonials' | 'testimonials-add' | 'courses' | 'portal-courses' | 'trainer' | 'contest' | 'student-rating' | 'slots' }) {
   const navigate = useNavigate()
   const pathname = useRouterState({ select: state => state.location.pathname })
   const editIdMatch = pathname.match(/\/testimonials\/edit\/([^/?#]+)/)
@@ -5058,25 +5124,28 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
   const isTestimonialsEditRoute = (pathname.includes('/testimonials/edit/') || (pathname.includes('/testimonials') && !!editId))
   const isTestimonialsFormRoute = isTestimonialsAddRoute || isTestimonialsEditRoute
 
+  const isSlotsRoute = pathname.includes('/slots') || defaultRoute === 'slots'
   const isStudentRatingRoute = pathname.includes('/student-rating') || defaultRoute === 'student-rating'
   const isContestRoute = pathname.includes('/contest') || defaultRoute === 'contest'
   const isTrainerRoute = pathname.includes('/trainer') || defaultRoute === 'trainer'
   const isPortalCoursesRoute = pathname.includes('/portal-courses') || defaultRoute === 'portal-courses'
   const isCoursesRoute = !isPortalCoursesRoute && (pathname.includes('/courses') || defaultRoute === 'courses')
   const isTestimonialsRoute = isTestimonialsFormRoute || pathname.includes('/testimonials') || defaultRoute === 'testimonials'
-  const activeSection: 'leads' | 'testimonials' | 'courses' | 'portal-courses' | 'trainer' | 'contest' | 'student-rating' = isStudentRatingRoute
-    ? 'student-rating'
-    : isContestRoute
-      ? 'contest'
-      : isTrainerRoute
-        ? 'trainer'
-        : isPortalCoursesRoute
-          ? 'portal-courses'
-          : isCoursesRoute
-            ? 'courses'
-            : isTestimonialsRoute
-              ? 'testimonials'
-              : 'leads'
+  const activeSection: 'leads' | 'testimonials' | 'courses' | 'portal-courses' | 'trainer' | 'contest' | 'student-rating' | 'slots' = isSlotsRoute
+    ? 'slots'
+    : isStudentRatingRoute
+      ? 'student-rating'
+      : isContestRoute
+        ? 'contest'
+        : isTrainerRoute
+          ? 'trainer'
+          : isPortalCoursesRoute
+            ? 'portal-courses'
+            : isCoursesRoute
+              ? 'courses'
+              : isTestimonialsRoute
+                ? 'testimonials'
+                : 'leads'
 
   // Determine base admin path (/verbora-edu-admin, /shivam-admin, /admin)
   const baseAdminPath = pathname.startsWith('/shivam-admin')
@@ -5093,6 +5162,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
   const trainerRoutePath = `${baseAdminPath}/trainer`
   const contestRoutePath = `${baseAdminPath}/contest`
   const studentRatingRoutePath = `${baseAdminPath}/student-rating`
+  const slotsRoutePath = `${baseAdminPath}/slots`
 
   // Mobile sidebar state
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -5193,6 +5263,9 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
   const [ratingUploadError, setRatingUploadError] = useState<string | null>(null)
   const [deletingRatingImageId, setDeletingRatingImageId] = useState<string | null>(null)
   const [reorderingRatingImages, setReorderingRatingImages] = useState(false)
+  const [slotsDbError, setSlotsDbError] = useState<string | null>(() =>
+    api.slots.getSlotsDbError()
+  )
   const [leadsDbError, setLeadsDbError] = useState<string | null>(null)
   const [editingCourse, setEditingCourse] = useState<Course | null>(null)
   const [courseForm, setCourseForm] = useState<{
@@ -5431,6 +5504,18 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     },
   })
 
+  const adminSlotsQuery = useQuery({
+    queryKey: ['admin-slot-schedule'],
+    enabled: isAuthenticated,
+    staleTime: 60_000,
+    gcTime: 30 * 60_000,
+    queryFn: async () => {
+      const res = await api.slots.getSlotSchedule()
+      setSlotsDbError(api.slots.getSlotsDbError())
+      return res.data || { rules: [], exceptions: [] }
+    },
+  })
+
   /* Temporarily disabled from admin panel — see cloudfare_storage.md
   const adminPortalCoursesQuery = useQuery({
     queryKey: ['admin-portal-courses'],
@@ -5461,6 +5546,11 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
   const adminTrainerProfile = adminTrainerQuery.data || api.trainer.DEFAULT_TRAINER_PROFILE
   const contestEntries = adminContestEntriesQuery.data || []
   const studentRatingImages = adminStudentRatingQuery.data || []
+  const adminSlotSchedule: SlotScheduleData = adminSlotsQuery.data || { rules: [], exceptions: [] }
+  const activeSlotRulesCount = useMemo(
+    () => adminSlotSchedule.rules.filter(r => r.is_active && !api.slots.isSlotRuleExpired(r)).length,
+    [adminSlotSchedule.rules]
+  )
 
   useEffect(() => {
     if (!adminContestConfigQuery.data) return
@@ -5570,10 +5660,12 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
           totalBookings: 0,
           totalContacts: 0,
           totalCommGym: 0,
+          totalContest: 0,
           newLeadsCount: 0,
           newBookingsCount: 0,
           newContactsCount: 0,
           newCommGymCount: 0,
+          newContestCount: 0,
           contactedLeadsCount: 0,
           leadActionRate: 0,
         }
@@ -5619,6 +5711,8 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
         queryClient.invalidateQueries({ queryKey: ['contest-config'] }),
         queryClient.invalidateQueries({ queryKey: ['admin-student-rating'] }),
         queryClient.invalidateQueries({ queryKey: ['student-rating-images'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin-slot-schedule'] }),
+        queryClient.invalidateQueries({ queryKey: ['slot-schedule'] }),
         // queryClient.invalidateQueries({ queryKey: ['admin-portal-courses'] }),
       ])
     } catch (err) {
@@ -5636,6 +5730,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
       queryClient.setQueryData(['trainer-profile'], fresh.trainerProfile)
       queryClient.setQueryData(['contest-config'], fresh.contestConfig)
       queryClient.setQueryData(['student-rating-images'], fresh.studentRatingImages)
+      queryClient.setQueryData(['slot-schedule'], fresh.slotSchedule)
     })
   }
 
@@ -6385,8 +6480,155 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     }
   }
 
+  const handleCreateSlotRule = async (
+    input: CreateSlotRuleInput
+  ): Promise<{ ok: boolean; error?: string }> => {
+    const res = await api.slots.createSlotRule(input)
+    setSlotsDbError(api.slots.getSlotsDbError())
+    if (!res.success || !res.data) {
+      return { ok: false, error: res.error || 'Could not save slot rule.' }
+    }
+    const created = res.data
+    queryClient.setQueryData<SlotScheduleData>(['admin-slot-schedule'], old => {
+      const current = old || { rules: [], exceptions: [] }
+      return {
+        ...current,
+        rules: [...current.rules, created].sort(
+          (a, b) => a.start_time.localeCompare(b.start_time) || a.start_date.localeCompare(b.start_date)
+        ),
+      }
+    })
+    queryClient.invalidateQueries({ queryKey: ['slot-schedule'] })
+    syncPublicHomeCache()
+    showToast('Time slot saved!')
+    return { ok: true }
+  }
+
+  const handleUpdateSlotRule = async (
+    id: string,
+    patch: UpdateSlotRuleInput
+  ): Promise<{ ok: boolean; error?: string }> => {
+    const res = await api.slots.updateSlotRule(id, patch)
+    setSlotsDbError(api.slots.getSlotsDbError())
+    if (!res.success || !res.data) {
+      return { ok: false, error: res.error || 'Could not update time slot.' }
+    }
+    const updated = res.data
+    queryClient.setQueryData<SlotScheduleData>(['admin-slot-schedule'], old => {
+      const current = old || { rules: [], exceptions: [] }
+      return {
+        ...current,
+        rules: current.rules
+          .map(item => (item.id === id ? updated : item))
+          .sort((a, b) => a.start_time.localeCompare(b.start_time) || a.start_date.localeCompare(b.start_date)),
+      }
+    })
+    queryClient.invalidateQueries({ queryKey: ['slot-schedule'] })
+    syncPublicHomeCache()
+    showToast('Time slot updated!')
+    return { ok: true }
+  }
+
+  const handleToggleSlotRule = async (rule: SlotRule) => {
+    const nextActive = !rule.is_active
+    const res = await api.slots.updateSlotRule(rule.id, { is_active: nextActive })
+    setSlotsDbError(api.slots.getSlotsDbError())
+    if (res.success && res.data) {
+      const updated = res.data
+      queryClient.setQueryData<SlotScheduleData>(['admin-slot-schedule'], old => {
+        const current = old || { rules: [], exceptions: [] }
+        return {
+          ...current,
+          rules: current.rules.map(item => (item.id === rule.id ? updated : item)),
+        }
+      })
+      queryClient.invalidateQueries({ queryKey: ['slot-schedule'] })
+      syncPublicHomeCache()
+      showToast(nextActive ? 'Time slot is now live.' : 'Time slot paused.')
+    }
+  }
+
+  const handleDeleteSlotRule = async (rule: SlotRule) => {
+    const res = await api.slots.deleteSlotRule(rule.id)
+    setSlotsDbError(api.slots.getSlotsDbError())
+    if (res.success) {
+      queryClient.setQueryData<SlotScheduleData>(['admin-slot-schedule'], old => {
+        const current = old || { rules: [], exceptions: [] }
+        return {
+          rules: current.rules.filter(item => item.id !== rule.id),
+          exceptions: current.exceptions.filter(e => e.rule_id !== rule.id),
+        }
+      })
+      queryClient.invalidateQueries({ queryKey: ['slot-schedule'] })
+      syncPublicHomeCache()
+      showToast('Time slot deleted.')
+    }
+  }
+
+  const handleAddSlotException = async (
+    ruleId: string,
+    exceptionDate: string
+  ): Promise<{ ok: boolean; error?: string }> => {
+    const res = await api.slots.addSlotException(ruleId, exceptionDate)
+    setSlotsDbError(api.slots.getSlotsDbError())
+    if (!res.success || !res.data) {
+      return { ok: false, error: res.error || 'Could not block date.' }
+    }
+    const createdExc = res.data
+    queryClient.setQueryData<SlotScheduleData>(['admin-slot-schedule'], old => {
+      const current = old || { rules: [], exceptions: [] }
+      if (current.exceptions.some(e => e.rule_id === ruleId && e.exception_date === exceptionDate)) {
+        return current
+      }
+      return {
+        ...current,
+        exceptions: [...current.exceptions, createdExc].sort((a, b) =>
+          a.exception_date.localeCompare(b.exception_date)
+        ),
+      }
+    })
+    queryClient.invalidateQueries({ queryKey: ['slot-schedule'] })
+    syncPublicHomeCache()
+    showToast('Holiday / off-day marked.')
+    return { ok: true }
+  }
+
+  const handleRemoveSlotException = async (exceptionId: string) => {
+    const res = await api.slots.removeSlotException(exceptionId)
+    setSlotsDbError(api.slots.getSlotsDbError())
+    if (res.success) {
+      queryClient.setQueryData<SlotScheduleData>(['admin-slot-schedule'], old => {
+        const current = old || { rules: [], exceptions: [] }
+        return {
+          ...current,
+          exceptions: current.exceptions.filter(e => e.id !== exceptionId),
+        }
+      })
+      queryClient.invalidateQueries({ queryKey: ['slot-schedule'] })
+      syncPublicHomeCache()
+      showToast('Holiday / off-day removed.')
+    }
+  }
+
+  const handleClearExpiredSlotRules = async (expiredRules: SlotRule[]) => {
+    if (expiredRules.length === 0) return
+    await Promise.all(expiredRules.map(r => api.slots.deleteSlotRule(r.id)))
+    setSlotsDbError(api.slots.getSlotsDbError())
+    const expiredIds = new Set(expiredRules.map(r => r.id))
+    queryClient.setQueryData<SlotScheduleData>(['admin-slot-schedule'], old => {
+      const current = old || { rules: [], exceptions: [] }
+      return {
+        rules: current.rules.filter(r => !expiredIds.has(r.id)),
+        exceptions: current.exceptions.filter(e => !expiredIds.has(e.rule_id)),
+      }
+    })
+    queryClient.invalidateQueries({ queryKey: ['slot-schedule'] })
+    syncPublicHomeCache()
+    showToast(`Cleared ${expiredRules.length} old ended slot${expiredRules.length === 1 ? '' : 's'}.`)
+  }
+
   const handleExportContestCsv = () => {
-    const headers = ['Date', 'Name', 'Phone', 'Email', 'Category', 'City / Role', 'Notes']
+    const headers = ['Date', 'Name', 'Phone', 'Email', 'Category', 'City / Role', 'Time Slot', 'Notes']
     const rows = contestEntries.map(entry => [
       `"${new Date(entry.created_at).toLocaleString()}"`,
       `"${entry.name}"`,
@@ -6394,6 +6636,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
       `"${entry.email}"`,
       `"${entry.category}"`,
       `"${(entry.city_or_role || '').replace(/"/g, '""')}"`,
+      `"${(entry.time_slot || '').replace(/"/g, '""')}"`,
       `"${(entry.notes || '').replace(/"/g, '""')}"`,
     ])
     downloadCSV(`verbora-contest-entries-${new Date().toISOString().split('T')[0]}.csv`, [
@@ -6911,10 +7154,12 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     totalBookings: 0,
     totalContacts: 0,
     totalCommGym: 0,
+    totalContest: 0,
     newLeadsCount: 0,
     newBookingsCount: 0,
     newContactsCount: 0,
     newCommGymCount: 0,
+    newContestCount: 0,
     contactedLeadsCount: 0,
     leadActionRate: 0,
   }
@@ -6923,6 +7168,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     totalBookings,
     totalContacts,
     totalCommGym,
+    totalContest,
     newLeadsCount,
     newBookingsCount,
     newContactsCount: unreadContactsCount,
@@ -7005,11 +7251,14 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
       const headers = ['Lead Type', 'ID', 'Date', 'Name', 'Phone', 'Email', 'Course', 'Status', 'Inquiry Details']
       const rows = rowsData.map(l => {
         const isGym = api.leads.isCommGymLead(l)
+        const isContest = api.leads.isContestLead(l)
         const details = isGym
           ? l.notes || l.message || 'Communication Gym inquiry'
-          : l.lead_type === 'demo-booking'
-            ? `${l.time_slot ? `Slot: ${l.time_slot}` : 'Anytime slot'}${l.notes ? ` | ${l.notes}` : ''}`
-            : `${l.goal ? `Goal: ${l.goal} | ` : ''}${l.message || 'No written message'}`
+          : isContest
+            ? `${l.time_slot ? `Slot: ${l.time_slot}` : 'Contest registration'}${l.notes ? ` | ${l.notes}` : ''}`
+            : l.lead_type === 'demo-booking'
+              ? `${l.time_slot ? `Slot: ${l.time_slot}` : 'Anytime slot'}${l.notes ? ` | ${l.notes}` : ''}`
+              : `${l.goal ? `Goal: ${l.goal} | ` : ''}${l.message || 'No written message'}`
         return [
           api.leads.getLeadTypeLabel(l),
           l.id,
@@ -7155,6 +7404,18 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                 {studentRatingImages.length}
               </span>
             </Link>
+
+            <Link
+              to={slotsRoutePath}
+              className={`admin-sidebar-link ${activeSection === 'slots' ? 'active' : ''}`}
+              onClick={() => setSidebarOpen(false)}
+            >
+              <Calendar size={18} />
+              <span className="admin-sidebar-link-text">Time Slots</span>
+              <span className="admin-sidebar-pill admin-sidebar-pill-secondary">
+                {activeSlotRulesCount}
+              </span>
+            </Link>
           </nav>
 
           <div className="admin-sidebar-footer">
@@ -7216,7 +7477,9 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                             ? 'Contest & Entries'
                             : activeSection === 'student-rating'
                               ? 'Student Rating'
-                              : 'Home Testimonials'}
+                              : activeSection === 'slots'
+                                ? 'Demo & Call Time Slots'
+                                : 'Home Testimonials'}
                   </span>
                 )}
               </div>
@@ -7367,6 +7630,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                 <option value="all">All Types ({totalLeads})</option>
                 <option value="demo-booking">Demo Booking ({totalBookings})</option>
                 <option value="comm-gym">Cmm Gym ({totalCommGym})</option>
+                <option value="contest">Contest ({totalContest})</option>
                 <option value="contact-enquiry">Contact Query ({totalContacts})</option>
               </select>
 
@@ -7474,14 +7738,17 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                   ) : (
                     paginatedLeads.map(lead => {
                       const isGymLead = api.leads.isCommGymLead(lead)
+                      const isContest = api.leads.isContestLead(lead)
                       const cleanPhone = (lead.phone || '').replace(/[^0-9]/g, '')
                       const waUrl = cleanPhone
                         ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
                             isGymLead
-                              ? `Hi ${lead.name}, thank you for applying to the VERBORA Communication Gym (₹1,299/Month)! When would be a good time to share batch timings and get you started?`
-                              : lead.lead_type === 'demo-booking'
-                                ? `Hi ${lead.name}, thank you for booking your Free Diagnostic Session with Verbora for ${lead.course}. When would be a good time to connect?`
-                                : `Hi ${lead.name}, thank you for reaching out to Verbora regarding ${lead.course}. How can we assist you?`
+                              ? `Hi ${lead.name}, thank you for applying to the VERBORA Communication Gym (₹1,499/Month)! When would be a good time to share batch timings and get you started?`
+                              : isContest
+                                ? `Hi ${lead.name}, thank you for registering for the VERBORA Speaking Contest!${lead.time_slot ? ` Your preferred slot is ${lead.time_slot}.` : ''} We will share your round details shortly.`
+                                : lead.lead_type === 'demo-booking'
+                                  ? `Hi ${lead.name}, thank you for booking your Free Diagnostic Session with Verbora for ${lead.course}. When would be a good time to connect?`
+                                  : `Hi ${lead.name}, thank you for reaching out to Verbora regarding ${lead.course}. How can we assist you?`
                           )}`
                         : null
                       const isUnreadNew = lead.status === 'new'
@@ -7517,6 +7784,11 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                                 <Dumbbell size={11} />
                                 <span>Cmm Gym</span>
                               </span>
+                            ) : isContest ? (
+                              <span className="admin-lead-type-pill-contest">
+                                <Trophy size={11} />
+                                <span>Contest</span>
+                              </span>
                             ) : (
                               <span className="admin-lead-type-pill-black">
                                 {lead.lead_type === 'demo-booking' ? (
@@ -7538,6 +7810,26 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                             <span className="admin-lead-course-name">
                               {lead.course}
                             </span>
+                            {lead.time_slot && (
+                              <div
+                                style={{
+                                  display: 'inline-flex',
+                                  alignItems: 'center',
+                                  gap: 5,
+                                  marginTop: 4,
+                                  padding: '2px 8px',
+                                  borderRadius: 6,
+                                  background: '#f0f9ff',
+                                  border: '1px solid #bae6fd',
+                                  color: '#0369a1',
+                                  fontSize: 11.5,
+                                  fontWeight: 600,
+                                }}
+                              >
+                                <Calendar size={11} />
+                                <span>{lead.time_slot}</span>
+                              </div>
+                            )}
                           </td>
 
                           <td>
@@ -9166,7 +9458,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                             .filter(entry => {
                               const q = contestSearch.trim().toLowerCase()
                               if (!q) return true
-                              return `${entry.name} ${entry.email} ${entry.phone} ${entry.category} ${entry.city_or_role || ''}`
+                              return `${entry.name} ${entry.email} ${entry.phone} ${entry.category} ${entry.city_or_role || ''} ${entry.time_slot || ''}`
                                 .toLowerCase()
                                 .includes(q)
                             })
@@ -9184,6 +9476,27 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                                 </td>
                                 <td>
                                   <span className="admin-trainer-count-pill">{entry.category}</span>
+                                  {entry.time_slot && (
+                                    <div
+                                      style={{
+                                        display: 'inline-flex',
+                                        alignItems: 'center',
+                                        gap: 5,
+                                        marginTop: 5,
+                                        marginLeft: 4,
+                                        padding: '2px 8px',
+                                        borderRadius: 6,
+                                        background: '#f0f9ff',
+                                        border: '1px solid #bae6fd',
+                                        color: '#0369a1',
+                                        fontSize: 11.5,
+                                        fontWeight: 600,
+                                      }}
+                                    >
+                                      <Calendar size={11} />
+                                      <span>{entry.time_slot}</span>
+                                    </div>
+                                  )}
                                   {entry.notes && (
                                     <div style={{ fontSize: 12, color: '#475569', marginTop: 4 }}>{entry.notes}</div>
                                   )}
@@ -9432,6 +9745,21 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                   )}
                 </div>
               </>
+            )}
+
+            {activeSection === 'slots' && (
+              <AdminSlotsSection
+                schedule={adminSlotSchedule}
+                isLoading={adminSlotsQuery.isLoading}
+                dbError={slotsDbError}
+                onCreateRule={handleCreateSlotRule}
+                onUpdateRule={handleUpdateSlotRule}
+                onToggleRule={handleToggleSlotRule}
+                onDeleteRule={handleDeleteSlotRule}
+                onAddException={handleAddSlotException}
+                onRemoveException={handleRemoveSlotException}
+                onClearExpiredRules={handleClearExpiredSlotRules}
+              />
             )}
 
             {/* Temporarily commented out — see cloudfare_storage.md
@@ -10092,9 +10420,11 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                   const hasSlot = !!detail.time_slot
                   const text = api.leads.isCommGymLead(detail)
                     ? detail.notes || detail.message || 'Requested to join VERBORA Communication Gym.'
-                    : detail.lead_type === 'demo-booking'
-                      ? detail.notes || 'Free demo session requested via website.'
-                      : detail.message || 'No written message provided.'
+                    : api.leads.isContestLead(detail)
+                      ? detail.notes || 'Registered for the VERBORA Speaking Contest.'
+                      : detail.lead_type === 'demo-booking'
+                        ? detail.notes || 'Free demo session requested via website.'
+                        : detail.message || 'No written message provided.'
                   return (
                     <>
                       {(hasGoal || hasSlot) && (
@@ -10641,6 +10971,7 @@ const verboraEduAdminCoursesRoute = createRoute({ getParentRoute: () => rootRout
 const verboraEduAdminTrainerRoute = createRoute({ getParentRoute: () => rootRoute, path: '/verbora-edu-admin/trainer', component: () => <VerboraEduAdminPage defaultRoute="trainer" /> })
 const verboraEduAdminContestRoute = createRoute({ getParentRoute: () => rootRoute, path: '/verbora-edu-admin/contest', component: () => <VerboraEduAdminPage defaultRoute="contest" /> })
 const verboraEduAdminStudentRatingRoute = createRoute({ getParentRoute: () => rootRoute, path: '/verbora-edu-admin/student-rating', component: () => <VerboraEduAdminPage defaultRoute="student-rating" /> })
+const verboraEduAdminSlotsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/verbora-edu-admin/slots', component: () => <VerboraEduAdminPage defaultRoute="slots" /> })
 
 // Shivam-admin Aliases
 const shivamAdminRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin', component: () => <VerboraEduAdminPage defaultRoute="leads" /> })
@@ -10657,6 +10988,7 @@ const shivamAdminCoursesRoute = createRoute({ getParentRoute: () => rootRoute, p
 const shivamAdminTrainerRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin/trainer', component: () => <VerboraEduAdminPage defaultRoute="trainer" /> })
 const shivamAdminContestRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin/contest', component: () => <VerboraEduAdminPage defaultRoute="contest" /> })
 const shivamAdminStudentRatingRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin/student-rating', component: () => <VerboraEduAdminPage defaultRoute="student-rating" /> })
+const shivamAdminSlotsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin/slots', component: () => <VerboraEduAdminPage defaultRoute="slots" /> })
 
 // General admin Aliases
 const adminRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin', component: () => <VerboraEduAdminPage defaultRoute="leads" /> })
@@ -10673,6 +11005,7 @@ const adminCoursesRoute = createRoute({ getParentRoute: () => rootRoute, path: '
 const adminTrainerRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin/trainer', component: () => <VerboraEduAdminPage defaultRoute="trainer" /> })
 const adminContestRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin/contest', component: () => <VerboraEduAdminPage defaultRoute="contest" /> })
 const adminStudentRatingRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin/student-rating', component: () => <VerboraEduAdminPage defaultRoute="student-rating" /> })
+const adminSlotsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin/slots', component: () => <VerboraEduAdminPage defaultRoute="slots" /> })
 
 const routeTree = rootRoute.addChildren([
   indexRoute,
@@ -10698,6 +11031,7 @@ const routeTree = rootRoute.addChildren([
   verboraEduAdminTrainerRoute,
   verboraEduAdminContestRoute,
   verboraEduAdminStudentRatingRoute,
+  verboraEduAdminSlotsRoute,
   shivamAdminRoute,
   shivamAdminLeadsRoute,
   shivamAdminTestimonialsRoute,
@@ -10708,6 +11042,7 @@ const routeTree = rootRoute.addChildren([
   shivamAdminTrainerRoute,
   shivamAdminContestRoute,
   shivamAdminStudentRatingRoute,
+  shivamAdminSlotsRoute,
   adminRoute,
   adminLeadsRoute,
   adminTestimonialsRoute,
@@ -10718,6 +11053,7 @@ const routeTree = rootRoute.addChildren([
   adminTrainerRoute,
   adminContestRoute,
   adminStudentRatingRoute,
+  adminSlotsRoute,
 ])
 const router = createRouter({ routeTree })
 
@@ -10764,6 +11100,13 @@ if (!isInitialAdminPath) {
     queryFn: async () => {
       const data = await api.home.getPublicHomeData(true)
       return data.studentRatingImages
+    },
+  })
+  void queryClient.prefetchQuery({
+    queryKey: ['slot-schedule'],
+    queryFn: async () => {
+      const res = await api.slots.getActiveSlotSchedule()
+      return res.data || { rules: [], exceptions: [] }
     },
   })
 }

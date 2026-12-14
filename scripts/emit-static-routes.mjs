@@ -161,6 +161,7 @@ const pages = [
   { path: 'verbora-edu-admin/trainer', title: 'Admin Trainer Profile | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
   { path: 'verbora-edu-admin/contest', title: 'Admin Contest | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
   { path: 'verbora-edu-admin/student-rating', title: 'Admin Student Rating | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
+  { path: 'verbora-edu-admin/slots', title: 'Admin Time Slots | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
   { path: 'shivam-admin', title: 'Admin Portal | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
   { path: 'shivam-admin/leads', title: 'Admin Leads | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
   { path: 'shivam-admin/testimonials', title: 'Admin Testimonials | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
@@ -170,6 +171,7 @@ const pages = [
   { path: 'shivam-admin/trainer', title: 'Admin Trainer Profile | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
   { path: 'shivam-admin/contest', title: 'Admin Contest | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
   { path: 'shivam-admin/student-rating', title: 'Admin Student Rating | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
+  { path: 'shivam-admin/slots', title: 'Admin Time Slots | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
   { path: 'admin', title: 'Admin Portal | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
   { path: 'admin/leads', title: 'Admin Leads | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
   { path: 'admin/testimonials', title: 'Admin Testimonials | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
@@ -179,6 +181,7 @@ const pages = [
   { path: 'admin/trainer', title: 'Admin Trainer Profile | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
   { path: 'admin/contest', title: 'Admin Contest | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
   { path: 'admin/student-rating', title: 'Admin Student Rating | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
+  { path: 'admin/slots', title: 'Admin Time Slots | VERBORA', description: 'VERBORA Admin Portal', noindex: true },
 ]
 
 for (const page of pages) {

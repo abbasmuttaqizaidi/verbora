@@ -4,7 +4,7 @@ export interface ApiResponse<T> {
   success: boolean
 }
 
-export type LeadType = 'demo-booking' | 'contact-enquiry' | 'comm-gym'
+export type LeadType = 'demo-booking' | 'contact-enquiry' | 'comm-gym' | 'contest'
 export type LeadStatus = 'new' | 'contacted' | 'scheduled' | 'completed' | 'cancelled'
 
 export interface LeadSummary {
@@ -15,12 +15,12 @@ export interface LeadSummary {
   email?: string | null
   phone?: string | null
   course: string
+  time_slot?: string | null
   source?: string | null
   status: LeadStatus
 }
 
 export interface Lead extends LeadSummary {
-  time_slot?: string | null
   goal?: string | null
   message?: string | null
   notes?: string | null
@@ -38,10 +38,12 @@ export interface LeadStats {
   totalBookings: number
   totalContacts: number
   totalCommGym: number
+  totalContest: number
   newLeadsCount: number
   newBookingsCount: number
   newContactsCount: number
   newCommGymCount: number
+  newContestCount: number
   contactedLeadsCount: number
   leadActionRate: number
 }
@@ -224,6 +226,7 @@ export interface ContestEntry {
   phone: string
   category: string
   city_or_role?: string | null
+  time_slot?: string | null
   notes?: string | null
   status?: string
 }
@@ -234,6 +237,7 @@ export type CreateContestEntryInput = {
   phone: string
   category: string
   city_or_role?: string
+  time_slot?: string
   notes?: string
 }
 
@@ -284,4 +288,57 @@ export interface PortalCoursesData {
   videos: PortalVideo[]
   r2Configured?: boolean
   r2MissingKeys?: string[]
+}
+
+// -------------------------------------------------------------------------
+// Rule-Based Booking Date & Time Slots (Admin-managed)
+// -------------------------------------------------------------------------
+
+export type SlotRepeatType = 'once' | 'daily' | 'weekdays' | 'weekends' | 'custom'
+
+export interface SlotRule {
+  id: string
+  created_at: string
+  start_date: string // YYYY-MM-DD
+  end_date: string | null // YYYY-MM-DD or null for ongoing (no end date)
+  start_time: string // HH:MM
+  end_time: string // HH:MM
+  repeat_type: SlotRepeatType
+  weekdays: number[] // 0=Sun..6=Sat (for repeat_type='custom')
+  label?: string | null
+  is_active: boolean
+}
+
+export interface SlotException {
+  id: string
+  created_at: string
+  rule_id: string
+  exception_date: string // YYYY-MM-DD
+}
+
+export interface SlotScheduleData {
+  rules: SlotRule[]
+  exceptions: SlotException[]
+}
+
+export type CreateSlotRuleInput = {
+  start_date: string
+  end_date?: string | null
+  start_time: string
+  end_time: string
+  repeat_type: SlotRepeatType
+  weekdays?: number[]
+  label?: string | null
+  is_active?: boolean
+}
+
+export type UpdateSlotRuleInput = Partial<CreateSlotRuleInput>
+
+export interface ExpandedBookingSlot {
+  key: string
+  rule_id: string
+  slot_date: string
+  start_time: string
+  end_time: string
+  label?: string | null
 }

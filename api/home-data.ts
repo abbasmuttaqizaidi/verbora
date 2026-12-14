@@ -26,6 +26,9 @@ const CONTEST_LEGACY_COLUMNS =
 const CONTEST_COLUMNS = `${CONTEST_LEGACY_COLUMNS},topic,gmeet_url,start_date,end_date,show_prizes,show_steps`
 const STUDENT_RATING_COLUMNS =
   'id,created_at,image_url,image_size_bytes,label,display_order'
+const SLOT_RULE_COLUMNS =
+  'id,created_at,start_date,end_date,start_time,end_time,repeat_type,weekdays,label,is_active'
+const SLOT_EXCEPTION_COLUMNS = 'id,created_at,rule_id,exception_date'
 
 async function fetchSupabaseTable(pathAndQuery: string) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${pathAndQuery}`, {
@@ -154,6 +157,25 @@ async function fetchStudentRatingImages() {
   }
 }
 
+async function fetchSlotSchedule() {
+  try {
+    const [rules, exceptions] = await Promise.all([
+      fetchSupabaseTable(
+        `slot_rules?select=${SLOT_RULE_COLUMNS}&is_active=eq.true&order=start_time.asc,start_date.asc`
+      ),
+      fetchSupabaseTable(
+        `slot_exceptions?select=${SLOT_EXCEPTION_COLUMNS}&order=exception_date.asc`
+      ),
+    ])
+    return {
+      rules: Array.isArray(rules) ? rules : [],
+      exceptions: Array.isArray(exceptions) ? exceptions : [],
+    }
+  } catch {
+    return null
+  }
+}
+
 export default async function handler(req: any, res: any) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method Not Allowed' })
@@ -161,7 +183,7 @@ export default async function handler(req: any, res: any) {
 
   try {
     const fresh = req.query?.fresh === '1'
-    const [courses, testimonials, trainerProfile, contestConfig, studentRatingImages] = await Promise.all([
+    const [courses, testimonials, trainerProfile, contestConfig, studentRatingImages, slotSchedule] = await Promise.all([
       fetchVisibleCourses(),
       fetchSupabaseTable(
         `testimonials?select=${TESTIMONIAL_COLUMNS}&is_active=eq.true&order=display_order.asc,created_at.desc`
@@ -169,13 +191,14 @@ export default async function handler(req: any, res: any) {
       fetchTrainerProfile(),
       fetchContestConfig(),
       fetchStudentRatingImages(),
+      fetchSlotSchedule(),
     ])
 
     res.setHeader(
       'Cache-Control',
       fresh ? 'no-store' : 'public, s-maxage=60, stale-while-revalidate=300'
     )
-    return res.status(200).json({ courses, testimonials, trainerProfile, contestConfig, studentRatingImages })
+    return res.status(200).json({ courses, testimonials, trainerProfile, contestConfig, studentRatingImages, slotSchedule })
   } catch (error: any) {
     console.error('Error in /api/home-data:', error)
     return res.status(500).json({ error: error?.message || 'Failed to load home data' })
