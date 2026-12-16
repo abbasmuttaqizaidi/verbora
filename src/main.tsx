@@ -2954,7 +2954,7 @@ function AboutPage() {
   const showDemo = () => setModalOpen(true)
 
   const stats = [
-    { number: '10,000+', label: 'Learners Trained', sub: 'Across colleges & corporates' },
+    { number: '500+', label: 'Learners Trained', sub: 'Across colleges & corporates' },
     { number: '98%', label: 'Confidence Growth', sub: 'Measured pre & post course' },
     { number: '15+ Yrs', label: 'Trainer Experience', sub: 'Certified speech & voice coaches' },
     { number: '4.8 ★', label: 'Average Rating', sub: 'From verified student reviews' },
