@@ -707,9 +707,9 @@ function HeroGuaranteeLaurel({ className }: { className?: string }) {
 }
 
 const HOW_IT_WORKS_VIDEO_URL =
-  'https://res.cloudinary.com/mtjv4nu9/video/upload/v1796729645/VIDEO-2026-12-08-16-31-23.mp4'
+  'https://res.cloudinary.com/mtjv4nu9/video/upload/v1797416532/VIDEO-2026-12-15-12-56-32.mp4'
 const HOW_IT_WORKS_POSTER_URL =
-  'https://res.cloudinary.com/mtjv4nu9/video/upload/so_1,f_auto,q_auto/v1796729645/VIDEO-2026-12-08-16-31-23.jpg'
+  'https://res.cloudinary.com/mtjv4nu9/video/upload/so_1,f_auto,q_auto/v1797416532/VIDEO-2026-12-15-12-56-32.jpg'
 
 function HowItWorksVideoModal({ open, onClose }: { open: boolean; onClose: () => void }) {
   const [hasOpenedOnce, setHasOpenedOnce] = useState(false)
