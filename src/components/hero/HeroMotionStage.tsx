@@ -62,7 +62,6 @@ export function HeroMotionStage({
       <MotionTimeline
         timeline={timeline}
         reducedMotion={reducedMotion}
-        showControls={false}
         showFinaleHeroCopy={isIntro}
         onBookDemo={onBookDemo}
         exploreHref={exploreHref}

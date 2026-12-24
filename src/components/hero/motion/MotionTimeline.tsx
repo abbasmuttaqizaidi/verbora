@@ -8,13 +8,10 @@ import { RealizationScene } from './scenes/RealizationScene'
 import { PhilosophyScene } from './scenes/PhilosophyScene'
 import { ProgramsScene } from './scenes/ProgramsScene'
 import { BrandRevealScene } from './scenes/BrandRevealScene'
-import { MotionControls } from './MotionControls'
 
 interface MotionTimelineProps {
   timeline: MotionTimelineController
   reducedMotion: boolean
-  /** Hide playback controls during full-page initial intro */
-  showControls?: boolean
   /** Render the centered Hero copy + CTAs inside Scene 06 during the initial intro */
   showFinaleHeroCopy?: boolean
   onBookDemo?: () => void
@@ -28,12 +25,11 @@ interface MotionTimelineProps {
 export function MotionTimeline({
   timeline,
   reducedMotion,
-  showControls = true,
   showFinaleHeroCopy = false,
   onBookDemo,
   exploreHref = '/#courses',
 }: MotionTimelineProps) {
-  const { activeScene, activeIndex, isPlaying, elapsedMV, progressMV, togglePlay, replay } = timeline
+  const { activeScene, activeIndex, elapsedMV } = timeline
   const [closingToLight, setClosingToLight] = useState(false)
 
   useMotionValueEvent(elapsedMV, 'change', ms => {
@@ -162,16 +158,6 @@ export function MotionTimeline({
           )}
         </AnimatePresence>
       </div>
-
-      {showControls && (
-        <MotionControls
-          isPlaying={isPlaying}
-          isNavy={showNavyBg}
-          progressMV={progressMV}
-          onTogglePlay={togglePlay}
-          onReplay={replay}
-        />
-      )}
     </>
   )
 }

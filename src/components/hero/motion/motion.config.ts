@@ -1,4 +1,4 @@
-import type { PhilosophyItem, ProgramItem, SceneDefinition, SceneId } from './motion.types'
+import type { PhilosophyItem, SceneDefinition, SceneId } from './motion.types'
 
 /**
  * Centralized master timeline configuration (20s seamless loop).
@@ -56,21 +56,6 @@ export const PHILOSOPHY_ITEMS: readonly PhilosophyItem[] = [
   { id: 'speak', title: 'Speak', description: 'Find your fluency.' },
   { id: 'express', title: 'Express', description: 'Communicate with clarity.' },
   { id: 'grow', title: 'Grow', description: 'Build lasting confidence.' },
-] as const
-
-export const PROGRAM_ITEMS: readonly ProgramItem[] = [
-  { id: 'spoken-english', name: 'Spoken English', icon: 'messages' },
-  { id: 'business-english', name: 'Business English', icon: 'briefcase' },
-  { id: 'public-speaking', name: 'Public Speaking', icon: 'mic' },
-  { id: 'interview-preparation', name: 'Interview Preparation', icon: 'users' },
-  { id: 'personality-development', name: 'Personality Development', icon: 'calendar' },
-  {
-    id: 'communication-gym',
-    name: 'Communication Gym',
-    subtitle: '3 days per week · 6–8 members per batch',
-    icon: 'mic',
-    featured: true,
-  },
 ] as const
 
 /** Precomputed deterministic human-like typing schedule (500ms → 2500ms). */

@@ -216,7 +216,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url('/assets/final-hero-image.png');
+  background-image: none;
   background-size: cover;
   background-position: right center;
   background-repeat: no-repeat;
@@ -232,7 +232,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background-image: url('/assets/final-hero-image.png');
+  background-image: none;
   background-size: cover;
   background-position: right center;
   background-repeat: no-repeat;
@@ -3157,7 +3157,7 @@ footer.site-footer::before {
     content: '' !important;
     position: absolute !important;
     inset: 0 !important;
-    background-image: url('/assets/final-hero-image.png') !important;
+    background-image: none !important;
     background-size: cover !important;
     background-position: center 25% !important;
     mask-image: none !important;
