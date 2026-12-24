@@ -1,0 +1,1465 @@
+/* =========================================================================
+   VERBORA — Premium Cinematic Hero Motion Graphics (scoped .vhm-*)
+   Preserves existing website font family (Manrope / DM Sans) & brand palette.
+   ========================================================================= */
+
+.vhm-hero {
+  --vhm-navy: #101c30;
+  --vhm-blue: #2563eb;
+  --vhm-soft-blue: #a8d8ff;
+  --vhm-cloud: #f8fafc;
+  --vhm-light-bg: #eef3f9;
+  --vhm-muted: #64748b;
+  --vhm-border: #dce4ee;
+
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: linear-gradient(180deg, #f8fbff 0%, #f1f6fc 100%);
+  color: var(--vhm-navy);
+  font-family: 'DM Sans', Manrope, -apple-system, BlinkMacSystemFont, sans-serif;
+  box-sizing: border-box;
+  overflow-x: clip;
+  position: relative;
+}
+
+.vhm-hero.is-settled {
+  padding: 96px 0 56px;
+}
+
+.vhm-intro-shell {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin-top: 0;
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  cursor: default;
+}
+
+.vhm-header-reveal {
+  --vhm-ribbon-start-left: 95%;
+  --vhm-ribbon-start-right: 28px;
+  --vhm-ribbon-pad-y: 19px;
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 78px;
+  z-index: 90;
+  pointer-events: none;
+}
+
+.vhm-header-content {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.vhm-header-content > * {
+  pointer-events: auto;
+}
+
+/* Silk ribbon unfurl emerging directly from the top-right hamburger icon */
+.vhm-header-reveal.is-ribbon-unfurling .vhm-header-content {
+  will-change: clip-path, opacity;
+  animation: vhmRibbonUnfurl 0.96s cubic-bezier(0.32, 0.72, 0, 1) both;
+}
+
+.vhm-ribbon-surface {
+  position: absolute;
+  inset: 8px 14px;
+  z-index: 1;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.97) 0%,
+    rgba(244, 249, 255, 0.97) 72%,
+    rgba(226, 240, 255, 0.98) 100%
+  );
+  border: 1px solid rgba(7, 91, 185, 0.16);
+  box-shadow:
+    0 14px 34px rgba(16, 28, 48, 0.1),
+    0 2px 8px rgba(7, 91, 185, 0.08);
+  overflow: hidden;
+  pointer-events: none;
+  will-change: clip-path, opacity;
+  animation:
+    vhmRibbonStripUnfurl 0.96s cubic-bezier(0.32, 0.72, 0, 1) both,
+    vhmRibbonFadeOut 0.44s ease 0.82s forwards;
+}
+
+.vhm-ribbon-surface::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #06265b 0%, #075bb9 52%, #04a8eb 100%);
+  opacity: 0.55;
+}
+
+.vhm-ribbon-origin {
+  position: absolute;
+  top: 20px;
+  right: 28px;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #075bb9;
+  background: #ffffff;
+  color: #075bb9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 3;
+  box-shadow: 0 8px 24px rgba(7, 91, 185, 0.22);
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: vhmRibbonOriginPop 0.42s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes vhmRibbonUnfurl {
+  0% {
+    clip-path: inset(var(--vhm-ribbon-pad-y) var(--vhm-ribbon-start-right) var(--vhm-ribbon-pad-y) var(--vhm-ribbon-start-left) round 999px);
+    opacity: 0.25;
+  }
+  12% {
+    opacity: 1;
+  }
+  82% {
+    clip-path: inset(0px 0px 0px 0% round 999px);
+    opacity: 1;
+  }
+  100% {
+    clip-path: inset(0px 0px 0px 0% round 0px);
+    opacity: 1;
+  }
+}
+
+@keyframes vhmRibbonStripUnfurl {
+  0% {
+    clip-path: inset(4px 12px 4px calc(var(--vhm-ribbon-start-left) - 2%) round 999px);
+    transform: scaleY(0.76);
+  }
+  22% {
+    transform: scaleY(1);
+  }
+  82% {
+    clip-path: inset(0px 0px 0px 0% round 999px);
+    transform: scaleY(1);
+  }
+  100% {
+    clip-path: inset(0px 0px 0px 0% round 999px);
+    transform: scaleY(1);
+  }
+}
+
+@keyframes vhmRibbonFadeOut {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes vhmRibbonOriginPop {
+  0% {
+    opacity: 1;
+    transform: scale(1) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.06) rotate(28deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.75) rotate(90deg);
+  }
+}
+
+/* Top-right floating Skip + Hamburger ONLY (zero upper bar or strip!) */
+.vhm-intro-corner {
+  position: fixed;
+  top: 20px;
+  right: 28px;
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.vhm-intro-skip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1px solid #d2e2f2;
+  background: rgba(255, 255, 255, 0.9);
+  color: #101c30;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(16, 28, 48, 0.08);
+  transition: transform 0.18s ease, border-color 0.18s ease, background-color 0.18s ease;
+}
+
+.vhm-intro-skip-btn:hover {
+  background: #ffffff;
+  border-color: #075bb9;
+  color: #075bb9;
+  transform: translateY(-1px);
+}
+
+.vhm-intro-hamburger {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid #d2e2f2;
+  background: rgba(255, 255, 255, 0.92);
+  color: #101c30;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 8px 22px rgba(16, 28, 48, 0.08);
+  transition: transform 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.vhm-intro-hamburger:hover,
+.vhm-intro-hamburger.is-open {
+  border-color: #075bb9;
+  color: #075bb9;
+  background: #ffffff;
+}
+
+.vhm-intro-menu-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 28, 48, 0.18);
+  z-index: 78;
+}
+
+.vhm-intro-menu-drawer {
+  position: fixed;
+  top: 70px;
+  right: 28px;
+  z-index: 82;
+  width: min(290px, calc(100vw - 32px));
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid #d4e3f2;
+  box-shadow: 0 24px 56px rgba(16, 28, 48, 0.16);
+  padding: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.vhm-intro-menu-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 14px;
+  border-radius: 12px;
+  color: #101c30;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 500;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.vhm-intro-menu-link:hover {
+  background: #f0f6fd;
+  color: #075bb9;
+}
+
+.vhm-intro-menu-link svg {
+  color: #8ba0b8;
+}
+
+.vhm-intro-menu-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.vhm-intro-live-badge {
+  background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 2px 7px;
+  border-radius: 999px;
+  line-height: 1.25;
+}
+
+.vhm-intro-menu-cta {
+  width: 100%;
+  margin-top: 8px;
+  padding: 11px 16px;
+}
+
+@media (max-width: 640px) {
+  .vhm-intro-corner {
+    top: 14px;
+    right: 16px;
+    gap: 8px;
+  }
+
+  .vhm-intro-skip-btn {
+    height: 36px;
+    padding: 0 13px;
+    font-size: 12px;
+  }
+
+  .vhm-intro-hamburger {
+    width: 36px;
+    height: 36px;
+  }
+
+  .vhm-intro-menu-drawer {
+    top: 58px;
+    right: 16px;
+  }
+
+  .vhm-ribbon-surface {
+    top: 8px;
+    left: 10px;
+    right: 10px;
+    bottom: 6px;
+  }
+
+  .vhm-ribbon-origin {
+    top: 14px;
+    right: 16px;
+    width: 36px;
+    height: 36px;
+  }
+}
+
+.vhm-settled-shell {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+}
+
+/* Full-page borderless intro stage — fills true 100dvh edge-to-edge */
+.vhm-stage.is-intro {
+  width: 100%;
+  min-height: 100vh;
+  min-height: 100dvh;
+  aspect-ratio: auto;
+  border-radius: 0;
+  border: none;
+  box-shadow: none;
+}
+
+.vhm-stage.is-intro .vhm-scene-slot {
+  padding: 56px 36px 56px;
+}
+
+.vhm-stage.is-intro .vhm-search-pill {
+  width: min(580px, 100%);
+  padding: 12px 12px 12px 22px;
+}
+
+.vhm-stage.is-intro .vhm-search-text {
+  font-size: clamp(16px, 2vw, 22px);
+}
+
+.vhm-stage.is-intro .vhm-struggle-cards {
+  max-width: 720px;
+  gap: 18px;
+}
+
+.vhm-stage.is-intro .vhm-struggle-card {
+  padding: 14px 20px;
+}
+
+.vhm-stage.is-intro .vhm-struggle-copy {
+  font-size: clamp(15px, 1.45vw, 18px);
+}
+
+.vhm-stage.is-intro .vhm-kinetic-line {
+  font-size: clamp(28px, 3.8vw, 48px);
+  max-width: 820px;
+}
+
+.vhm-stage.is-intro .vhm-philosophy-grid {
+  max-width: 820px;
+  gap: 20px;
+}
+
+.vhm-stage.is-intro .vhm-philosophy-card {
+  padding: 30px 22px;
+}
+
+.vhm-stage.is-intro .vhm-philosophy-card h3 {
+  font-size: 22px;
+}
+
+.vhm-stage.is-intro .vhm-philosophy-card p {
+  font-size: 14px;
+}
+
+.vhm-stage.is-intro .vhm-scene-programs {
+  max-width: 960px;
+  justify-content: center;
+}
+
+.vhm-stage.is-intro .vhm-gym-intro-eyebrow {
+  font-size: 13px;
+  letter-spacing: 0.28em;
+}
+
+.vhm-stage.is-intro .vhm-gym-intro-title {
+  font-size: clamp(42px, 6.2vw, 76px);
+}
+
+.vhm-stage.is-intro .vhm-gym-intro-tagline {
+  font-size: clamp(18px, 2vw, 24px);
+}
+
+.vhm-stage.is-intro .vhm-gym-intro-line {
+  width: 84px;
+}
+
+.vhm-stage.is-intro .vhm-brand-logo {
+  height: 70px;
+}
+
+.vhm-stage.is-intro .vhm-brand-final {
+  font-size: clamp(24px, 2.6vw, 34px);
+}
+
+/* Matches .site-header .header-inner (max-width: 1320px; padding: 0 36px;) */
+.vhm-container,
+.vhm-trust-container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 36px;
+  box-sizing: border-box;
+}
+
+.vhm-container {
+  display: grid;
+  grid-template-columns: minmax(0, 0.45fr) minmax(0, 0.55fr);
+  gap: 52px;
+  align-items: center;
+}
+
+.vhm-trust-container .hero-bottom-trust-bar {
+  margin-top: 0 !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* ---------------- Left Column: Static Hero Content ---------------- */
+.vhm-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.vhm-content.is-centered {
+  align-items: center;
+  text-align: center;
+  max-width: 720px;
+}
+
+.vhm-content.is-centered .vhm-headline {
+  max-width: 700px;
+  font-size: clamp(36px, 4.8vw, 64px);
+}
+
+.vhm-content.is-centered .vhm-description {
+  max-width: 560px;
+  font-size: clamp(15.5px, 1.4vw, 18px);
+}
+
+.vhm-content.is-centered .vhm-cta-row {
+  justify-content: center;
+}
+
+.vhm-scene-hero-finale {
+  gap: 20px;
+}
+
+.vhm-finale-wave {
+  width: min(260px, 70%);
+  margin-bottom: 0;
+}
+
+.vhm-finale-copy-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+}
+
+.vhm-docked-stage-slot {
+  min-width: 0;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+}
+
+.vhm-docked-stage-wrap {
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.vhm-content.is-gliding > * {
+  will-change: transform;
+}
+
+.vhm-eyebrow {
+  margin: 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--vhm-blue);
+}
+
+.vhm-headline {
+  margin: 16px 0 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: clamp(36px, 4.1vw, 56px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.032em;
+  color: var(--vhm-navy);
+  max-width: 520px;
+}
+
+.vhm-description {
+  margin: 18px 0 0;
+  font-size: 16px;
+  line-height: 1.62;
+  font-weight: 400;
+  color: var(--vhm-muted);
+  max-width: 460px;
+}
+
+.vhm-cta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.vhm-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 13px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(4, 168, 235, 0.35);
+  background: linear-gradient(108deg, #06265b 0%, #075bb9 62%, #04a8eb 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  box-shadow: 0 10px 24px rgba(7, 91, 185, 0.24);
+  transition: transform 0.2s ease, filter 0.2s ease, box-shadow 0.2s ease;
+}
+
+.vhm-btn-primary:hover {
+  filter: brightness(1.04);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px rgba(7, 91, 185, 0.32);
+}
+
+.vhm-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px 20px;
+  border-radius: 999px;
+  border: 1px solid var(--vhm-border);
+  background: #ffffff;
+  color: var(--vhm-navy);
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: border-color 0.2s ease, background-color 0.2s ease, transform 0.2s ease;
+}
+
+.vhm-btn-secondary:hover {
+  border-color: var(--vhm-blue);
+  background: var(--vhm-cloud);
+  transform: translateY(-1px);
+}
+
+/* ---------------- Right Column: 4:3 Motion Graphics Stage ---------------- */
+.vhm-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid var(--vhm-border);
+  box-shadow:
+    0 24px 60px rgba(16, 28, 48, 0.1),
+    0 2px 8px rgba(16, 28, 48, 0.04);
+  background: var(--vhm-cloud);
+  isolation: isolate;
+}
+
+.vhm-stage-bg {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.vhm-stage-bg.is-light {
+  background:
+    radial-gradient(circle at 75% 22%, rgba(168, 216, 255, 0.26) 0%, transparent 52%),
+    linear-gradient(160deg, #f8fafc 0%, #eef3f9 100%);
+}
+
+.vhm-stage-bg.is-navy {
+  background:
+    radial-gradient(circle at 50% 42%, rgba(37, 99, 235, 0.22) 0%, transparent 58%),
+    linear-gradient(165deg, #122139 0%, #101c30 65%, #0c1525 100%);
+}
+
+.vhm-stage-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(16, 28, 48, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(16, 28, 48, 0.035) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(circle at 50% 50%, #000 35%, transparent 88%);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 35%, transparent 88%);
+  transition: opacity 0.55s ease;
+}
+
+.vhm-stage-grid.is-navy {
+  background-image:
+    linear-gradient(rgba(168, 216, 255, 0.06) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(168, 216, 255, 0.06) 1px, transparent 1px);
+}
+
+.vhm-stage-layers {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+
+.vhm-scene-slot {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 32px 48px;
+  box-sizing: border-box;
+}
+
+.vhm-scene {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.vhm-sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------- Scene 01 & 02: Search Pill ---------------- */
+.vhm-search-pill {
+  width: min(460px, 100%);
+  background: #ffffff;
+  border: 1px solid var(--vhm-border);
+  border-radius: 999px;
+  padding: 9px 9px 9px 18px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-shadow:
+    0 16px 38px rgba(16, 28, 48, 0.08),
+    0 2px 6px rgba(16, 28, 48, 0.03);
+}
+
+.vhm-search-pill.is-compact {
+  width: min(360px, 100%);
+  padding: 6px 6px 6px 14px;
+  gap: 9px;
+  box-shadow: 0 8px 20px rgba(16, 28, 48, 0.05);
+}
+
+.vhm-search-icon {
+  display: inline-flex;
+  align-items: center;
+  color: var(--vhm-muted);
+  flex-shrink: 0;
+}
+
+.vhm-search-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: clamp(14px, 1.35vw, 17px);
+  font-weight: 500;
+  color: var(--vhm-navy);
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.vhm-search-pill.is-compact .vhm-search-text {
+  font-size: 13px;
+  color: var(--vhm-muted);
+}
+
+.vhm-search-caret {
+  display: inline-block;
+  width: 2px;
+  height: 1.1em;
+  background: var(--vhm-blue);
+  border-radius: 2px;
+  margin-left: 2px;
+  animation: vhmBlink 0.78s steps(1) infinite;
+}
+
+@keyframes vhmBlink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+.vhm-search-submit {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #eef3f9;
+  color: #94a3b8;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.vhm-search-pill.is-compact .vhm-search-submit {
+  width: 28px;
+  height: 28px;
+}
+
+.vhm-search-submit.is-ready {
+  background: var(--vhm-blue);
+  color: #ffffff;
+}
+
+.vhm-search-ripple {
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid var(--vhm-blue);
+  pointer-events: none;
+}
+
+/* ---------------- Scene 02: Struggle Cards ---------------- */
+.vhm-scene-struggle {
+  justify-content: flex-start;
+  padding-top: 22px;
+  gap: 28px;
+}
+
+.vhm-struggle-top {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+}
+
+.vhm-struggle-cards {
+  position: relative;
+  flex: 1;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+}
+
+.vhm-struggle-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  max-width: 82%;
+  padding: 12px 16px;
+  border-radius: 15px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--vhm-border);
+  box-shadow: 0 12px 28px rgba(16, 28, 48, 0.065);
+  color: var(--vhm-navy);
+}
+
+.vhm-struggle-card.is-pos-0 {
+  align-self: flex-start;
+  margin-left: 6%;
+}
+
+.vhm-struggle-card.is-pos-1 {
+  align-self: flex-end;
+  margin-right: 6%;
+}
+
+.vhm-struggle-card.is-pos-2 {
+  align-self: center;
+}
+
+.vhm-struggle-icon {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--vhm-light-bg);
+  color: var(--vhm-blue);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.vhm-struggle-copy {
+  font-size: clamp(13px, 1.18vw, 15px);
+  font-weight: 500;
+  color: #334155;
+}
+
+/* ---------------- Scene 03: Realization (Light Editorial) ---------------- */
+.vhm-radial-light {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at 50% 46%, rgba(37, 99, 235, 0.09) 0%, rgba(168, 216, 255, 0.08) 38%, transparent 62%);
+}
+
+.vhm-realization-copy {
+  position: relative;
+  min-height: 112px;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.vhm-realization-line-box {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vhm-kinetic-line {
+  margin: 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: clamp(22px, 2.35vw, 31px);
+  font-weight: 600;
+  line-height: 1.24;
+  letter-spacing: -0.025em;
+  color: var(--vhm-navy);
+  max-width: 600px;
+  text-wrap: balance;
+}
+
+.vhm-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: bottom;
+  padding-bottom: 0.12em;
+  margin-bottom: -0.12em;
+}
+
+.vhm-word-inner {
+  display: inline-block;
+}
+
+.vhm-word-inner.is-accent {
+  color: var(--vhm-blue);
+}
+
+.vhm-realization-l2-wrap {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vhm-realization-wave {
+  margin-top: 26px;
+  width: min(320px, 84%);
+  display: flex;
+  justify-content: center;
+}
+
+.vhm-waveform-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ---------------- Scene 04: Speak. Express. Grow. ---------------- */
+.vhm-scene-eyebrow-dark {
+  margin: 0 0 20px;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  color: var(--vhm-blue);
+}
+
+.vhm-philosophy-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.vhm-philosophy-card {
+  position: relative;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid var(--vhm-border);
+  box-shadow: 0 12px 28px rgba(16, 28, 48, 0.055);
+  padding: 22px 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 10px;
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.28s ease;
+}
+
+.vhm-philosophy-card.is-active {
+  background: linear-gradient(160deg, #ffffff 0%, #eff6ff 100%);
+  border-color: rgba(37, 99, 235, 0.58);
+  box-shadow:
+    0 18px 36px rgba(37, 99, 235, 0.14),
+    0 0 0 3px rgba(37, 99, 235, 0.12);
+}
+
+.vhm-philosophy-ripple {
+  position: absolute;
+  inset: -1px;
+  border-radius: 18px;
+  border: 2px solid rgba(37, 99, 235, 0.45);
+  pointer-events: none;
+}
+
+.vhm-philosophy-icon-box {
+  height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--vhm-blue);
+}
+
+.vhm-glyph {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.vhm-glyph-speak {
+  width: 46px;
+  height: 36px;
+}
+
+.vhm-glyph-bubble {
+  position: absolute;
+  border-radius: 11px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vhm-glyph-bubble.is-back {
+  width: 24px;
+  height: 22px;
+  right: 4px;
+  top: 2px;
+  background: rgba(168, 216, 255, 0.45);
+  border: 1px solid rgba(37, 99, 235, 0.25);
+}
+
+.vhm-glyph-bubble.is-front {
+  width: 32px;
+  height: 28px;
+  left: 4px;
+  bottom: 2px;
+  background: #e9f2ff;
+  border: 1px solid rgba(37, 99, 235, 0.32);
+  color: var(--vhm-blue);
+}
+
+.vhm-grow-icon {
+  color: var(--vhm-blue);
+  opacity: 0.92;
+}
+
+.vhm-philosophy-card h3 {
+  margin: 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--vhm-navy);
+}
+
+.vhm-philosophy-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--vhm-muted);
+}
+
+.vhm-philosophy-wave {
+  margin-top: 24px;
+  width: min(260px, 75%);
+}
+
+/* ---------------- Scene 05: Minimal Communication Gym Introduction ---------------- */
+.vhm-scene-programs.vhm-scene-gym-intro {
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding-top: 0;
+}
+
+.vhm-gym-halo {
+  position: absolute;
+  width: 72%;
+  height: 72%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(37, 99, 235, 0.14) 0%, rgba(168, 216, 255, 0.1) 42%, transparent 72%);
+  pointer-events: none;
+}
+
+.vhm-gym-ring {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(37, 99, 235, 0.24);
+  pointer-events: none;
+}
+
+.vhm-gym-ring.is-secondary {
+  width: 220px;
+  height: 220px;
+  border-color: rgba(37, 99, 235, 0.16);
+}
+
+.vhm-stage.is-intro .vhm-gym-ring {
+  width: 440px;
+  height: 440px;
+}
+
+.vhm-stage.is-intro .vhm-gym-ring.is-secondary {
+  width: 340px;
+  height: 340px;
+}
+
+.vhm-gym-intro-lockup {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+
+.vhm-gym-intro-eyebrow {
+  margin: 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--vhm-blue);
+}
+
+.vhm-gym-intro-title {
+  margin: 0;
+  display: inline-flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: nowrap;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: clamp(28px, 3.2vw, 44px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.035em;
+  color: var(--vhm-navy);
+}
+
+.vhm-gym-word-mask {
+  display: inline-block;
+  overflow: hidden;
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.vhm-gym-word-main {
+  display: inline-block;
+}
+
+.vhm-gym-word-accent {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  color: var(--vhm-blue);
+  padding-bottom: 0.1em;
+  margin-bottom: -0.1em;
+}
+
+.vhm-gym-accent-sheen {
+  position: absolute;
+  inset: 0;
+  width: 60%;
+  background: linear-gradient(110deg, transparent 20%, rgba(255, 255, 255, 0.8) 50%, transparent 80%);
+  pointer-events: none;
+}
+
+.vhm-gym-intro-divider {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  transform-origin: center;
+  margin: 2px 0;
+}
+
+.vhm-gym-divider-dot {
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: rgba(37, 99, 235, 0.55);
+}
+
+.vhm-gym-intro-line {
+  width: 56px;
+  height: 2px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(37, 99, 235, 0.25), var(--vhm-blue), rgba(37, 99, 235, 0.25));
+}
+
+.vhm-gym-intro-tagline {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.38em;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: clamp(14px, 1.35vw, 17px);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--vhm-muted);
+}
+
+.vhm-gym-tag-word {
+  display: inline-block;
+}
+
+/* ---------------- Scene 06: Brand Reveal ---------------- */
+.vhm-scene-brand {
+  gap: 14px;
+  text-align: center;
+}
+
+.vhm-brand-wave {
+  width: min(280px, 76%);
+  margin-bottom: 4px;
+}
+
+.vhm-brand-logo-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.vhm-brand-logo {
+  height: 54px;
+  width: auto;
+  object-fit: contain;
+  display: block;
+}
+
+.vhm-brand-tagline {
+  margin: 2px 0 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  color: var(--vhm-blue);
+}
+
+.vhm-brand-final {
+  margin: 6px 0 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: clamp(19px, 2vw, 24px);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--vhm-navy);
+}
+
+/* ---------------- Bottom-Right Minimal Playback Controls ---------------- */
+.vhm-controls {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 6;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 7px 5px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--vhm-border);
+  background: rgba(255, 255, 255, 0.94);
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.vhm-controls.is-navy {
+  background: rgba(16, 28, 48, 0.72);
+  border-color: rgba(168, 216, 255, 0.24);
+}
+
+.vhm-progress-track {
+  width: 56px;
+  height: 3px;
+  border-radius: 999px;
+  background: rgba(100, 116, 139, 0.25);
+  overflow: hidden;
+}
+
+.vhm-controls.is-navy .vhm-progress-track {
+  background: rgba(168, 216, 255, 0.2);
+}
+
+.vhm-progress-fill {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: var(--vhm-blue);
+}
+
+.vhm-controls.is-navy .vhm-progress-fill {
+  background: var(--vhm-soft-blue);
+}
+
+.vhm-ctrl-btn {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  border: none;
+  background: transparent;
+  color: var(--vhm-navy);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  transition: background-color 0.18s ease, color 0.18s ease;
+}
+
+.vhm-ctrl-btn:hover {
+  background: rgba(37, 99, 235, 0.1);
+  color: var(--vhm-blue);
+}
+
+.vhm-ctrl-btn:focus-visible {
+  outline: 2px solid var(--vhm-blue);
+  outline-offset: 2px;
+}
+
+.vhm-controls.is-navy .vhm-ctrl-btn {
+  color: #f8fafc;
+}
+
+.vhm-controls.is-navy .vhm-ctrl-btn:hover {
+  background: rgba(168, 216, 255, 0.16);
+  color: var(--vhm-soft-blue);
+}
+
+/* ---------------- Responsive ---------------- */
+@media (max-width: 1080px) {
+  .vhm-container {
+    padding: 0 24px;
+    grid-template-columns: minmax(0, 0.44fr) minmax(0, 0.56fr);
+    gap: 32px;
+  }
+
+  .vhm-scene-slot {
+    padding: 22px 22px 46px;
+  }
+
+  .vhm-philosophy-card {
+    padding: 16px 10px;
+  }
+
+  .vhm-program-row {
+    padding: 8px 12px;
+  }
+}
+
+@media (max-width: 880px) {
+  .vhm-hero.is-settled {
+    min-height: 0;
+    padding: 96px 0 52px;
+  }
+
+  .vhm-container {
+    grid-template-columns: 1fr;
+    gap: 28px;
+    padding: 0 18px;
+  }
+
+  .vhm-headline {
+    max-width: none;
+  }
+
+  .vhm-description {
+    max-width: 540px;
+  }
+}
+
+@media (max-width: 540px) {
+  .vhm-header-reveal {
+    --vhm-ribbon-start-left: 88%;
+    --vhm-ribbon-start-right: 16px;
+    --vhm-ribbon-pad-y: 12px;
+    height: 60px;
+  }
+
+  .vhm-hero.is-settled {
+    padding: 86px 0 40px;
+  }
+
+  .vhm-container {
+    padding: 0 16px;
+    gap: 24px;
+  }
+
+  .vhm-headline {
+    font-size: clamp(30px, 8.4vw, 38px);
+  }
+
+  .vhm-description {
+    font-size: 14.5px;
+  }
+
+  .vhm-stage {
+    aspect-ratio: 4 / 4.2;
+    border-radius: 20px;
+  }
+
+  .vhm-scene-slot {
+    padding: 18px 16px 48px;
+  }
+
+  .vhm-struggle-card {
+    max-width: 96%;
+    padding: 10px 12px;
+  }
+
+  .vhm-struggle-card.is-pos-0,
+  .vhm-struggle-card.is-pos-1 {
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  .vhm-philosophy-grid {
+    gap: 8px;
+  }
+
+  .vhm-philosophy-card {
+    padding: 14px 8px;
+    border-radius: 14px;
+  }
+
+  .vhm-philosophy-card h3 {
+    font-size: 14.5px;
+  }
+
+  .vhm-philosophy-card p {
+    font-size: 11px;
+  }
+
+  .vhm-gym-intro-title {
+    font-size: clamp(26px, 7.6vw, 34px);
+  }
+
+  .vhm-gym-intro-tagline {
+    font-size: 13.5px;
+  }
+
+  .vhm-brand-logo {
+    height: 44px;
+  }
+
+  .vhm-progress-track {
+    width: 40px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vhm-search-caret {
+    animation: none !important;
+  }
+}

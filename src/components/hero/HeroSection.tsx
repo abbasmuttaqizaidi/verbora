@@ -1,0 +1,271 @@
+import { type ReactNode, useCallback, useEffect, useState } from 'react'
+import { Link } from '@tanstack/react-router'
+import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react'
+import { ArrowRight, ChevronRight, Menu, X } from 'lucide-react'
+import { HeroContent } from './HeroContent'
+import { HeroMotionStage } from './HeroMotionStage'
+import './hero.css'
+
+const GLIDE_EASE = [0.16, 1, 0.3, 1] as const
+
+const INTRO_NAV_LINKS = [
+  { label: 'Home', to: '/' },
+  { label: 'Comm Gym', href: '/#communication-gym' },
+  { label: 'Courses', to: '/courses' },
+  { label: 'Trainer', to: '/trainer' },
+  { label: 'Contest', to: '/contest', live: true },
+  { label: 'Success Stories', to: '/stories' },
+  { label: 'About Us', to: '/about' },
+  { label: 'Contact', to: '/contact' },
+] as const
+
+export interface HeroSectionProps {
+  onBookDemo: () => void
+  exploreHref?: string
+  trustBar?: ReactNode
+  /** Optional real SiteHeader to keep hidden during intro and animate in after all frames complete */
+  header?: ReactNode
+}
+
+function IntroCornerControls({
+  onSkip,
+  onBookDemo,
+}: {
+  onSkip: () => void
+  onBookDemo: () => void
+}) {
+  const [menuOpen, setMenuOpen] = useState(false)
+
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setMenuOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
+
+  return (
+    <div
+      className="vhm-intro-corner"
+      onClick={e => e.stopPropagation()}
+    >
+      <button
+        type="button"
+        className="vhm-intro-skip-btn"
+        onClick={onSkip}
+        aria-label="Skip intro animation"
+      >
+        <span>Skip</span>
+        <ArrowRight size={13} strokeWidth={2.2} />
+      </button>
+
+      <button
+        type="button"
+        className={`vhm-intro-hamburger ${menuOpen ? 'is-open' : ''}`}
+        aria-label={menuOpen ? 'Close menu' : 'Open navigation menu'}
+        aria-expanded={menuOpen}
+        onClick={() => setMenuOpen(open => !open)}
+      >
+        {menuOpen ? <X size={18} strokeWidth={2} /> : <Menu size={18} strokeWidth={2} />}
+      </button>
+
+      <AnimatePresence>
+        {menuOpen && (
+          <>
+            <motion.div
+              className="vhm-intro-menu-backdrop"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.18 }}
+              onClick={() => setMenuOpen(false)}
+              aria-hidden="true"
+            />
+            <motion.nav
+              className="vhm-intro-menu-drawer"
+              aria-label="Navigation menu"
+              initial={{ opacity: 0, y: -10, scale: 0.96 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.96 }}
+              transition={{ duration: 0.24, ease: GLIDE_EASE }}
+            >
+              {INTRO_NAV_LINKS.map(item =>
+                'href' in item ? (
+                  <a
+                    key={item.label}
+                    href={item.href}
+                    className="vhm-intro-menu-link"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <span>{item.label}</span>
+                    <ChevronRight size={15} />
+                  </a>
+                ) : (
+                  <Link
+                    key={item.label}
+                    to={item.to}
+                    className="vhm-intro-menu-link"
+                    onClick={() => setMenuOpen(false)}
+                  >
+                    <span className="vhm-intro-menu-label">
+                      <span>{item.label}</span>
+                      {'live' in item && item.live && (
+                        <span className="vhm-intro-live-badge">LIVE</span>
+                      )}
+                    </span>
+                    <ChevronRight size={15} />
+                  </Link>
+                )
+              )}
+
+              <button
+                type="button"
+                className="vhm-btn-primary vhm-intro-menu-cta"
+                onClick={() => {
+                  setMenuOpen(false)
+                  onBookDemo()
+                }}
+              >
+                <span>Book a Free Demo</span>
+                <ArrowRight size={15} strokeWidth={2.2} />
+              </button>
+            </motion.nav>
+          </>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+function HeroSectionInner({
+  onBookDemo,
+  exploreHref = '/#courses',
+  trustBar,
+  header,
+}: HeroSectionProps) {
+  const reducedMotion = Boolean(useReducedMotion())
+  const [introComplete, setIntroComplete] = useState(reducedMotion)
+  const [cameFromIntro, setCameFromIntro] = useState(false)
+  const [mountStage, setMountStage] = useState(reducedMotion)
+  const [ribbonAnimating, setRibbonAnimating] = useState(false)
+
+  useEffect(() => {
+    if (reducedMotion) {
+      setIntroComplete(true)
+      setMountStage(true)
+      setRibbonAnimating(false)
+    }
+  }, [reducedMotion])
+
+  // Clear ribbon overlay class after the unfurl + melt sequence finishes
+  useEffect(() => {
+    if (!ribbonAnimating) return
+    const timer = window.setTimeout(() => setRibbonAnimating(false), 1380)
+    return () => window.clearTimeout(timer)
+  }, [ribbonAnimating])
+
+  // Mount the right-side looping 4:3 stage slightly after the text glide begins
+  // so frame 1 of the sentence-by-sentence GPU glide stays 100% unobstructed.
+  useEffect(() => {
+    if (!introComplete || mountStage) return
+    const timer = window.setTimeout(() => setMountStage(true), 240)
+    return () => window.clearTimeout(timer)
+  }, [introComplete, mountStage])
+
+  const finishIntro = useCallback(() => {
+    setCameFromIntro(true)
+    setIntroComplete(true)
+    if (!reducedMotion) {
+      setRibbonAnimating(true)
+    }
+  }, [reducedMotion])
+
+  return (
+    <>
+      {/* Real full navbar: hidden during intro (zero strip!), unfurls like a ribbon from the hamburger corner */}
+      {header && introComplete && (
+        <div
+          className={`vhm-header-reveal ${ribbonAnimating ? 'is-ribbon-unfurling' : ''}`}
+        >
+          {ribbonAnimating && (
+            <>
+              <span className="vhm-ribbon-surface" aria-hidden="true" />
+              <span className="vhm-ribbon-origin" aria-hidden="true">
+                <Menu size={18} strokeWidth={2} />
+              </span>
+            </>
+          )}
+          <div className="vhm-header-content">
+            {header}
+          </div>
+        </div>
+      )}
+
+      <section
+        className={`vhm-hero ${introComplete ? 'is-settled' : 'is-intro-phase'}`}
+        aria-label="VERBORA Hero"
+      >
+        {!introComplete ? (
+          <div className="vhm-intro-shell" onClick={finishIntro}>
+            <IntroCornerControls onSkip={finishIntro} onBookDemo={onBookDemo} />
+            <HeroMotionStage
+              variant="intro"
+              onIntroComplete={finishIntro}
+              onBookDemo={onBookDemo}
+              exploreHref={exploreHref}
+            />
+          </div>
+        ) : (
+          <div className="vhm-settled-shell">
+            <div className="vhm-container">
+              <HeroContent
+                onBookDemo={onBookDemo}
+                exploreHref={exploreHref}
+                glideFromCenter={cameFromIntro && !reducedMotion}
+              />
+
+              <div className="vhm-docked-stage-slot">
+                {mountStage && (
+                  <motion.div
+                    className="vhm-docked-stage-wrap"
+                    initial={{ opacity: 0, x: 32, scale: 0.97 }}
+                    animate={{ opacity: 1, x: 0, scale: 1 }}
+                    transition={{ duration: 0.72, ease: GLIDE_EASE }}
+                  >
+                    <HeroMotionStage variant="stage" />
+                  </motion.div>
+                )}
+              </div>
+            </div>
+
+            {trustBar && (
+              <motion.div
+                className="vhm-trust-container"
+                initial={cameFromIntro && !reducedMotion ? { opacity: 0, y: 14 } : false}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.55, delay: 0.42, ease: GLIDE_EASE }}
+              >
+                {trustBar}
+              </motion.div>
+            )}
+          </div>
+        )}
+      </section>
+    </>
+  )
+}
+
+/**
+ * VERBORA Premium Cinematic Hero Section.
+ * Phase 1 (initial render): true full-screen living story with only top-right Skip + Hamburger.
+ * Phase 2 (after finale frame or Skip): real SiteHeader slides down, Hero copy glides
+ * sentence-by-sentence to the left, and the 4:3 looping Motion stage enters on the right.
+ */
+export function HeroSection(props: HeroSectionProps) {
+  return (
+    <MotionConfig reducedMotion="user">
+      <HeroSectionInner {...props} />
+    </MotionConfig>
+  )
+}

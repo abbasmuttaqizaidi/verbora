@@ -11,10 +11,10 @@ const HOME_ROUTE_STOPS: RouteStop[] = [
   { id: 'home', label: 'Home' },
   { id: 'courses', label: 'Courses' },
   { id: 'placements', label: 'Placements' },
-  { id: 'communication-gym', label: 'Comm Gym' },
   { id: 'about', label: 'Why Us' },
   { id: 'trainer-profile', label: 'Trainer' },
   { id: 'stories', label: 'Stories' },
+  { id: 'communication-gym', label: 'Comm Gym' },
   { id: 'contact', label: 'Contact' },
 ]
 

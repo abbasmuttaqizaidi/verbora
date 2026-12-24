@@ -13665,322 +13665,497 @@ footer.site-footer::before {
 }
 
 /* =========================================================================
-   VERBORA COMMUNICATION GYM SECTION (/ & /home)
+   VERBORA COMMUNICATION GYM SPOTLIGHT BAND (/ & /home)
+   Full-bleed light editorial showcase positioned immediately below Hero
    ========================================================================= */
+section.comm-gym-section {
+  position: relative;
+  width: 100%;
+  scroll-margin-top: 78px;
+  padding: 46px 36px 50px;
+  background:
+    radial-gradient(circle at 12% 14%, rgba(56, 189, 248, 0.14), transparent 44%),
+    radial-gradient(circle at 88% 82%, rgba(14, 165, 233, 0.11), transparent 46%),
+    linear-gradient(180deg, #edfaff 0%, #ffffff 28%, #f4faff 100%);
+  border-top: 1px solid rgba(2, 132, 199, 0.12);
+  border-bottom: 1px solid rgba(2, 132, 199, 0.14);
+  overflow: clip;
+  box-sizing: border-box;
+}
+
+.comm-gym-ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(2, 132, 199, 0.03) 0%, transparent 18%, transparent 82%, rgba(2, 132, 199, 0.03) 100%);
+}
+
+.comm-gym-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
 .comm-gym-card {
   position: relative;
-  overflow: hidden;
-  border-radius: 24px;
-  background: linear-gradient(125deg, #052658 0%, #093b7d 46%, #0763a9 100%);
-  border: 1px solid rgba(125, 211, 252, 0.28);
-  box-shadow: 0 22px 48px rgba(6, 38, 86, 0.22);
-  padding: 26px;
-  color: #ffffff;
+  overflow: visible;
+  border-radius: 0;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: 0;
+  color: #071d46;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
 }
 
 .comm-gym-glow {
-  position: absolute;
-  inset: 0;
-  background:
-    radial-gradient(circle at 78% 18%, rgba(56, 189, 248, 0.22), transparent 44%),
-    radial-gradient(circle at 12% 85%, rgba(14, 165, 233, 0.16), transparent 46%);
-  pointer-events: none;
+  display: none;
 }
 
-.comm-gym-grid {
-  position: relative;
-  z-index: 1;
-  display: grid;
-  grid-template-columns: minmax(0, 1.54fr) minmax(240px, 0.9fr) minmax(255px, 0.86fr);
-  gap: 20px;
-  align-items: stretch;
+.comm-gym-header-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(7, 29, 70, 0.09);
 }
 
-.comm-gym-left {
+.comm-gym-header-copy {
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  gap: 7px;
   min-width: 0;
-  gap: 16px;
 }
 
 .comm-gym-top-pills {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 9px;
+  gap: 8px;
 }
 
 .comm-gym-open-pill,
 .comm-gym-price-pill {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
   padding: 5px 13px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.11);
-  border: 1px solid rgba(186, 230, 253, 0.28);
-  color: #f8fafc;
-  font-size: 12px;
+  background: #ffffff;
+  border: 1px solid rgba(2, 132, 199, 0.24);
+  color: #072754;
+  font-size: 11.5px;
   font-weight: 700;
-  backdrop-filter: blur(8px);
+  letter-spacing: 0.02em;
+  box-shadow: 0 6px 16px rgba(7, 45, 96, 0.06);
 }
 
 .comm-gym-open-dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  background: #22c55e;
-  box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.26);
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+  flex-shrink: 0;
+  animation: commGymLivePulse 2.4s ease-in-out infinite;
+}
+
+@keyframes commGymLivePulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2); }
+  50% { box-shadow: 0 0 0 6px rgba(22, 163, 74, 0.08); }
 }
 
 .comm-gym-heading-block {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
 }
 
 .comm-gym-brand-kicker {
   font-family: Manrope, 'DM Sans', sans-serif;
-  font-size: clamp(20px, 2.2vw, 27px);
+  font-size: 12px;
   font-weight: 800;
-  letter-spacing: 0.02em;
-  line-height: 1.08;
-  color: #ffffff;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: #0284c7;
 }
 
 .comm-gym-title {
   margin: 0;
   font-family: Manrope, 'DM Sans', sans-serif;
-  font-size: clamp(28px, 3.2vw, 41px);
+  font-size: clamp(30px, 3.2vw, 42px);
   font-weight: 800;
   line-height: 1.04;
-  letter-spacing: -0.025em;
-  color: #ffffff;
+  letter-spacing: -0.03em;
+  color: #071d46;
+}
+
+.comm-gym-title span {
+  color: #0284c7;
 }
 
 .comm-gym-tagline {
   margin: 4px 0 0;
   font-family: Manrope, 'DM Sans', sans-serif;
-  font-size: clamp(17px, 1.9vw, 22px);
-  font-weight: 800;
-  line-height: 1.2;
-  color: #4dc8ff;
-}
-
-.comm-gym-desc {
-  margin: 0;
-  font-size: 14.5px;
-  line-height: 1.5;
-  color: rgba(236, 246, 255, 0.92);
-  max-width: 580px;
-}
-
-.comm-gym-highlights {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.comm-gym-highlight-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 7px;
-  padding: 12px 8px;
-  border-radius: 13px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.05) 100%);
-  border: 1px solid rgba(186, 230, 253, 0.25);
-  text-align: center;
-}
-
-.comm-gym-highlight-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #7dd3fc;
-}
-
-.comm-gym-highlight-text {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-  font-size: 12px;
-  line-height: 1.2;
-  color: #ffffff;
-}
-
-.comm-gym-highlight-text span,
-.comm-gym-highlight-text strong {
+  font-size: clamp(16px, 1.5vw, 19px);
   font-weight: 700;
-}
-
-.comm-gym-activities-box {
-  border-radius: 14px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.1) 0%, rgba(255, 255, 255, 0.05) 100%);
-  border: 1px solid rgba(186, 230, 253, 0.25);
-  padding: 13px 14px 14px;
-}
-
-.comm-gym-activities-head {
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #67d4ff;
-  margin-bottom: 10px;
-}
-
-.comm-gym-activities-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-}
-
-.comm-gym-activity-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: flex-start;
-  text-align: center;
-  gap: 6px;
-  padding: 2px 6px;
-  font-size: 11.5px;
-  font-weight: 600;
   line-height: 1.25;
-  color: #f1f5f9;
-  border-right: 1px solid rgba(186, 230, 253, 0.16);
-}
-
-.comm-gym-activity-item:last-child {
-  border-right: none;
-}
-
-.comm-gym-activity-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  color: #7dd3fc;
+  color: #3b5878;
 }
 
 .comm-gym-cta-row {
   display: flex;
-  align-items: center;
-  flex-wrap: nowrap;
-  gap: 10px;
-  margin-top: 2px;
-  padding-top: 0;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 9px;
+  flex-shrink: 0;
 }
 
 .comm-gym-cta-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 11px 16px;
+  gap: 9px;
+  padding: 13px 24px;
   border-radius: 999px;
-  border: none;
-  background: #ffffff;
-  color: #062656;
-  font-size: 13px;
+  border: 1px solid rgba(4, 168, 235, 0.35);
+  background: linear-gradient(108deg, #06265b 0%, #075bb9 62%, #04a8eb 100%);
+  color: #ffffff;
+  font-size: 14px;
   font-weight: 800;
   white-space: nowrap;
   flex-shrink: 0;
   cursor: pointer;
-  box-shadow: 0 10px 24px rgba(2, 16, 40, 0.22);
-  transition: transform 0.16s ease, background 0.16s ease, box-shadow 0.16s ease;
+  box-shadow: 0 12px 28px rgba(7, 91, 185, 0.24);
+  transition: transform 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
 }
 
 .comm-gym-cta-btn:hover {
-  background: #f0f9ff;
-  transform: translateY(-1px);
-  box-shadow: 0 14px 28px rgba(2, 16, 40, 0.28);
+  transform: translateY(-2px);
+  box-shadow: 0 16px 32px rgba(7, 91, 185, 0.32);
+  filter: brightness(1.03);
 }
 
 .comm-gym-cta-divider {
-  width: 1px;
-  height: 20px;
-  flex-shrink: 0;
-  background: rgba(186, 230, 253, 0.28);
+  display: none;
 }
 
 .comm-gym-batch-note {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  font-size: clamp(11.5px, 0.92vw, 12.5px);
+  font-size: 12.5px;
   font-weight: 600;
   line-height: 1.2;
   white-space: nowrap;
-  flex-shrink: 0;
-  color: rgba(241, 245, 249, 0.92);
+  color: #334e6f;
 }
 
 .comm-gym-batch-note svg {
+  color: #0284c7;
   flex-shrink: 0;
+}
+
+.comm-gym-grid {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(380px, 0.88fr);
+  gap: 26px;
+  align-items: stretch;
+}
+
+.comm-gym-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-width: 0;
+  gap: 14px;
+}
+
+.comm-gym-desc {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.56;
+  color: #334e6f;
+  max-width: 620px;
+}
+
+.comm-gym-highlights {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.comm-gym-highlight-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 13px 15px;
+  border-radius: 15px;
+  background: #ffffff;
+  border: 1px solid #d5e9f7;
+  box-shadow: 0 6px 18px rgba(7, 45, 96, 0.045);
+  text-align: left;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.comm-gym-highlight-card:hover {
+  transform: translateY(-2px);
+  border-color: #7ccbf2;
+  box-shadow: 0 12px 28px rgba(7, 45, 96, 0.09);
+}
+
+.comm-gym-highlight-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+  border: 1px solid rgba(2, 132, 199, 0.16);
+  color: #0284c7;
+}
+
+.comm-gym-highlight-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  font-size: 13.5px;
+  line-height: 1.25;
+  color: #4a6584;
+}
+
+.comm-gym-highlight-text strong {
+  font-size: 15.5px;
+  font-weight: 800;
+  color: #071d46;
+}
+
+.comm-gym-activities-box {
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid #d5e9f7;
+  padding: 14px 16px;
+  box-shadow: 0 6px 18px rgba(7, 45, 96, 0.04);
+}
+
+.comm-gym-activities-head {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.1em;
+  color: #0284c7;
+  margin-bottom: 10px;
+}
+
+.comm-gym-activities-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.comm-gym-activity-item {
+  display: inline-flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: 999px;
+  background: #f2f9ff;
+  border: 1px solid #d2e8f6;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: #0d2b57;
+  text-align: left;
+}
+
+.comm-gym-activity-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #0284c7;
+  flex-shrink: 0;
+}
+
+/* Right Media Column: Locked-Ratio Session Photo + Crisp Membership Card */
+.comm-gym-media-col {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+  height: 100%;
 }
 
 .comm-gym-photo-wrap {
   position: relative;
   width: 100%;
-  min-height: 440px;
-  border-radius: 68px 16px 16px 16px;
+  flex: 1 1 auto;
+  height: 230px;
+  min-height: 215px;
+  max-height: 255px;
+  border-radius: 20px;
   overflow: hidden;
-  border: 1px solid rgba(186, 230, 253, 0.3);
-  background: #082e66;
-  box-shadow: 0 16px 34px rgba(3, 18, 46, 0.28);
+  border: 1px solid rgba(2, 132, 199, 0.22);
+  background: #e6f4ff;
+  box-shadow: 0 16px 34px rgba(7, 45, 96, 0.12);
 }
 
 .comm-gym-photo {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 75%;
+  object-position: center 78%;
   display: block;
 }
 
+.comm-gym-photo-badge {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(2, 132, 199, 0.2);
+  color: #071d46;
+  font-size: 11px;
+  font-weight: 700;
+  box-shadow: 0 8px 20px rgba(7, 29, 70, 0.12);
+}
+
+.comm-gym-membership-card {
+  position: relative;
+  z-index: 2;
+  margin: 0;
+  flex-shrink: 0;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #cce5f7;
+  padding: 14px 18px;
+  text-align: left;
+  color: #071d46;
+  box-shadow: 0 10px 26px rgba(7, 45, 96, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.comm-gym-membership-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.comm-gym-membership-kicker {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  color: #0284c7;
+  text-transform: uppercase;
+}
+
+.comm-gym-membership-price {
+  display: flex;
+  align-items: baseline;
+  justify-content: flex-start;
+  gap: 5px;
+  margin: 0;
+}
+
+.comm-gym-membership-price strong {
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 32px;
+  font-weight: 900;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #071d46;
+}
+
+.comm-gym-membership-price span {
+  font-size: 14px;
+  font-weight: 700;
+  color: #3b5878;
+}
+
+.comm-gym-membership-meta {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #4a6584;
+}
+
+.comm-gym-membership-pill {
+  padding: 9px 14px;
+  border-radius: 12px;
+  background: linear-gradient(135deg, #e8f5ff 0%, #f4faff 100%);
+  border: 1px solid #cce5f7;
+  color: #072754;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  font-style: italic;
+  text-align: center;
+  max-width: 170px;
+  flex-shrink: 0;
+}
+
+/* Bottom Full-Width Horizontal How It Works Strip */
 .comm-gym-right {
   display: flex;
   flex-direction: column;
-  gap: 14px;
   min-width: 0;
 }
 
 .comm-gym-how-card {
-  flex: 1;
-  border-radius: 16px;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.06) 100%);
-  border: 1px solid rgba(186, 230, 253, 0.28);
-  padding: 16px 15px;
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #d5e9f7;
+  padding: 16px 22px;
   display: flex;
   flex-direction: column;
   gap: 12px;
-  backdrop-filter: blur(8px);
+  box-shadow: 0 8px 22px rgba(7, 45, 96, 0.045);
 }
 
 .comm-gym-how-head {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 8px;
   padding-bottom: 10px;
-  border-bottom: 1px solid rgba(186, 230, 253, 0.18);
-  font-size: 18px;
+  border-bottom: 1px solid rgba(7, 29, 70, 0.08);
+  font-size: 11.5px;
   font-weight: 800;
-  letter-spacing: 0.04em;
-  color: #ffffff;
+  letter-spacing: 0.1em;
+  color: #071d46;
 }
 
 .comm-gym-how-list {
-  display: flex;
-  flex-direction: column;
-  gap: 13px;
-  flex: 1;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 22px;
 }
 
 .comm-gym-how-step {
   display: flex;
   align-items: flex-start;
-  gap: 11px;
+  gap: 13px;
 }
 
 .comm-gym-step-num {
@@ -13991,330 +14166,141 @@ footer.site-footer::before {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  background: rgba(56, 189, 248, 0.22);
-  border: 1px solid rgba(125, 211, 252, 0.48);
-  color: #ffffff;
-  font-size: 14px;
+  background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+  border: 1px solid rgba(2, 132, 199, 0.3);
+  color: #06265b;
+  font-size: 13.5px;
   font-weight: 800;
-  margin-top: 2px;
+  margin-top: 1px;
 }
 
 .comm-gym-step-copy strong {
   display: block;
-  font-size: 18.5px;
-  line-height: 1.24;
+  font-size: 15.5px;
+  line-height: 1.28;
   font-weight: 800;
-  color: #ffffff;
-  margin-bottom: 4px;
+  color: #071d46;
+  margin-bottom: 3px;
 }
 
 .comm-gym-step-copy p {
   margin: 0;
-  font-size: 15.5px;
-  line-height: 1.44;
-  color: rgba(226, 242, 255, 0.92);
-}
-
-.comm-gym-membership-card {
-  border-radius: 16px;
-  background: linear-gradient(180deg, #ffffff 0%, #eff7ff 100%);
-  padding: 16px 16px 14px;
-  text-align: center;
-  color: #062656;
-  box-shadow: 0 12px 28px rgba(3, 18, 46, 0.24);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-}
-
-.comm-gym-membership-kicker {
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: 0.06em;
-  color: #0b336b;
-  text-transform: uppercase;
-}
-
-.comm-gym-membership-price {
-  display: flex;
-  align-items: baseline;
-  justify-content: center;
-  gap: 5px;
-  margin: 4px 0 3px;
-}
-
-.comm-gym-membership-price strong {
-  font-family: Manrope, 'DM Sans', sans-serif;
-  font-size: 36px;
-  font-weight: 900;
-  line-height: 1.05;
-  letter-spacing: -0.03em;
-  color: #062656;
-}
-
-.comm-gym-membership-price span {
-  font-size: 15px;
-  font-weight: 700;
-  color: #1e3a5f;
-}
-
-.comm-gym-membership-meta {
-  margin: 0 0 11px;
-  font-size: 11.5px;
-  font-weight: 700;
-  color: #334e6f;
-}
-
-.comm-gym-membership-pill {
-  width: 100%;
-  padding: 8px 12px;
-  border-radius: 999px;
-  background: linear-gradient(135deg, #062656 0%, #093b7a 100%);
-  color: #ffffff;
-  font-size: 12px;
-  font-weight: 700;
-  font-style: italic;
+  font-size: 13.5px;
+  line-height: 1.48;
+  color: #415d7c;
 }
 
 @media (max-width: 1180px) {
-  .comm-gym-grid {
-    grid-template-columns: 1fr 1fr;
+  section.comm-gym-section {
+    padding: 52px 24px 56px;
   }
 
-  .comm-gym-left {
-    grid-column: 1 / -1;
+  .comm-gym-header-bar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
   }
 
-  .comm-gym-photo-wrap {
-    min-height: 400px;
-  }
-}
-
-@media (max-width: 780px) {
-  .comm-gym-card {
-    padding: 18px 14px;
-    border-radius: 18px;
+  .comm-gym-cta-row {
+    align-items: flex-start;
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 12px 18px;
   }
 
   .comm-gym-grid {
     grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .comm-gym-photo-wrap {
+    min-height: 320px;
+    max-height: 400px;
+  }
+
+  .comm-gym-how-list {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+}
+
+@media (max-width: 780px) {
+  section.comm-gym-section {
+    padding: 22px 14px 26px;
+    scroll-margin-top: 74px;
+  }
+
+  .comm-gym-card {
     gap: 14px;
   }
 
-  .comm-gym-left {
-    justify-content: flex-start;
-    gap: 11px;
-  }
-
-  .comm-gym-top-pills {
-    gap: 6px;
-  }
-
-  .comm-gym-open-pill,
-  .comm-gym-price-pill {
-    padding: 4px 10px;
-    font-size: 11px;
-    gap: 5px;
-  }
-
-  .comm-gym-brand-kicker {
-    font-size: 12px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: #7dd3fc;
+  .comm-gym-header-bar {
+    display: none;
   }
 
   .comm-gym-title {
-    font-size: clamp(23px, 6.4vw, 28px);
+    font-size: clamp(22px, 6vw, 27px);
   }
 
   .comm-gym-tagline {
-    font-size: 14.5px;
+    font-size: 13.5px;
     margin-top: 2px;
   }
 
   .comm-gym-desc {
-    font-size: 13px;
-    line-height: 1.45;
+    font-size: 13.5px;
+    line-height: 1.48;
   }
 
   .comm-gym-highlights {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 7px;
+    gap: 8px;
   }
 
   .comm-gym-highlight-card {
-    flex-direction: row;
-    justify-content: flex-start;
-    text-align: left;
-    padding: 8px 10px;
+    padding: 9px 10px;
     gap: 8px;
-    border-radius: 11px;
-  }
-
-  .comm-gym-highlight-icon svg {
-    width: 17px;
-    height: 17px;
-  }
-
-  .comm-gym-highlight-text {
-    font-size: 11.5px;
-    line-height: 1.22;
-  }
-
-  .comm-gym-activities-box {
-    padding: 10px 11px;
     border-radius: 12px;
   }
 
-  .comm-gym-activities-head {
-    font-size: 10.5px;
-    margin-bottom: 7px;
+  .comm-gym-highlight-icon {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
   }
 
-  .comm-gym-activities-grid {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-
-  .comm-gym-activity-item {
-    flex-direction: row;
-    align-items: center;
-    gap: 5px;
-    padding: 5px 10px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.08);
-    border: 1px solid rgba(186, 230, 253, 0.2);
-    font-size: 11px;
-    text-align: left;
-  }
-
-  .comm-gym-activity-icon svg {
-    width: 14px;
-    height: 14px;
-  }
-
-  .comm-gym-cta-row {
-    flex-wrap: wrap;
-    gap: 8px;
-  }
-
-  .comm-gym-cta-divider {
-    display: none;
-  }
-
-  .comm-gym-cta-btn {
-    width: 100%;
-    padding: 11px 16px;
-    font-size: 13.5px;
-  }
-
-  .comm-gym-batch-note {
-    width: 100%;
-    justify-content: center;
-    font-size: 11.5px;
-  }
-
-  .comm-gym-photo-wrap {
-    min-height: 0;
-    aspect-ratio: 16 / 9;
-    max-height: 210px;
-    border-radius: 16px;
-  }
-
-  .comm-gym-photo {
-    object-position: center 35%;
-  }
-
-  .comm-gym-right {
-    gap: 10px;
-  }
-
-  .comm-gym-how-card {
-    padding: 13px 12px;
-    gap: 9px;
-    border-radius: 14px;
-  }
-
-  .comm-gym-how-head {
-    font-size: 13.5px;
-    padding-bottom: 7px;
-    gap: 7px;
-  }
-
-  .comm-gym-how-head svg {
+  .comm-gym-highlight-icon svg {
     width: 16px;
     height: 16px;
   }
 
-  .comm-gym-how-list {
-    gap: 9px;
+  .comm-gym-highlight-text {
+    font-size: 11px;
+    line-height: 1.18;
   }
 
-  .comm-gym-how-step {
-    gap: 9px;
-  }
-
-  .comm-gym-step-num {
-    width: 24px;
-    height: 24px;
-    font-size: 11.5px;
-    margin-top: 1px;
-  }
-
-  .comm-gym-step-copy strong {
-    font-size: 13.5px;
-    margin-bottom: 2px;
-  }
-
-  .comm-gym-step-copy p {
-    font-size: 12px;
-    line-height: 1.38;
+  .comm-gym-highlight-text strong {
+    font-size: 12.5px;
   }
 
   .comm-gym-membership-card {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: center;
-    text-align: left;
-    gap: 4px 12px;
-    padding: 12px 14px;
-    border-radius: 14px;
-  }
-
-  .comm-gym-membership-kicker {
-    grid-column: 1;
-    font-size: 10px;
-  }
-
-  .comm-gym-membership-price {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    margin: 0;
-    justify-content: flex-end;
-  }
-
-  .comm-gym-membership-price strong {
-    font-size: 24px;
-  }
-
-  .comm-gym-membership-price span {
-    font-size: 12px;
-  }
-
-  .comm-gym-membership-meta {
-    grid-column: 1;
-    margin: 0;
-    font-size: 11px;
+    margin: -34px 12px 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
   }
 
   .comm-gym-membership-pill {
-    grid-column: 1 / -1;
-    margin-top: 6px;
-    padding: 6px 10px;
-    font-size: 11px;
-    text-align: center;
+    max-width: none;
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comm-gym-open-dot,
+  .nav-comm-gym-dot,
+  .hero-comm-gym-dot {
+    animation: none !important;
   }
 }
 
@@ -16451,7 +16437,7 @@ footer.site-footer::before {
   box-shadow: none !important;
   border-radius: 0 !important;
   padding: 0 !important;
-  gap: 22px;
+  gap: 18px;
 }
 
 .site-header .navigation > a,
@@ -16588,6 +16574,22 @@ footer.site-footer::before {
   color: #ffffff !important;
 }
 
+.site-header .nav-comm-gym-label-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.site-header .nav-comm-gym-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+  flex-shrink: 0;
+  animation: commGymLivePulse 2.4s ease-in-out infinite;
+}
+
 .site-header .search-button {
   width: 40px;
   height: 40px;
@@ -16662,6 +16664,84 @@ footer.site-footer::before {
 .hero.hero-editorial-warm .hero-copy {
   padding: 10px 0 6px !important;
   max-width: 495px;
+}
+
+/* Subtle Hero entry pill highlighting Communication Gym below the fold */
+.hero-comm-gym-spotlight {
+  display: inline-flex;
+  align-self: flex-start;
+  width: fit-content;
+  max-width: 100%;
+  align-items: center;
+  gap: 10px;
+  margin-top: 18px;
+  padding: 8px 10px 8px 13px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(2, 132, 199, 0.24);
+  box-shadow: 0 10px 24px rgba(7, 45, 96, 0.07);
+  color: #071d46;
+  text-decoration: none;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+}
+
+.hero-comm-gym-spotlight:hover {
+  transform: translateY(-2px);
+  border-color: #0284c7;
+  background: #ffffff;
+  box-shadow: 0 14px 30px rgba(2, 132, 199, 0.14);
+}
+
+.hero-comm-gym-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #16a34a;
+  box-shadow: 0 0 0 3px rgba(22, 163, 74, 0.2);
+  flex-shrink: 0;
+  animation: commGymLivePulse 2.4s ease-in-out infinite;
+}
+
+.hero-comm-gym-text {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12.5px;
+  line-height: 1.2;
+}
+
+.hero-comm-gym-text strong {
+  font-weight: 800;
+  color: #071d46;
+}
+
+.hero-comm-gym-text span {
+  font-weight: 600;
+  color: #0284c7;
+  padding-left: 8px;
+  border-left: 1px solid rgba(7, 29, 70, 0.14);
+}
+
+.hero-comm-gym-arrow {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #e0f2fe;
+  color: #0284c7;
+  transition: transform 0.2s ease;
+}
+
+.hero-comm-gym-spotlight:hover .hero-comm-gym-arrow {
+  transform: translate(1px, -1px);
+}
+
+@media (max-width: 780px) {
+  .hero-comm-gym-spotlight {
+    display: none;
+  }
 }
 
 .hero-eyebrow {
@@ -17395,6 +17475,13 @@ footer.site-footer::before {
     font-family: inherit;
   }
 
+  .hero-mobile-chip.is-spotlight {
+    border-color: rgba(2, 132, 199, 0.36);
+    background: #ffffff;
+    color: #071d46;
+    box-shadow: 0 6px 14px rgba(7, 45, 96, 0.08);
+  }
+
   .hero-mobile-chip-dot {
     width: 6px;
     height: 6px;
@@ -17562,7 +17649,10 @@ footer.site-footer::before {
 }
 
 /* Desktop defaults for Communication Gym mobile modal & compact mobile chrome */
-.comm-gym-mobile-hero-top,
+.comm-gym-mobile-hero-top {
+  display: none;
+}
+
 .comm-gym-mobile-hero-copy {
   display: contents;
 }
@@ -18264,11 +18354,15 @@ footer.site-footer::before {
     font-size: 9.5px;
   }
 
-  /* Communication Gym Section — Ultra-Compact Mobile Card + Modal Details */
+  /* Communication Gym Section — Ultra-Compact Light Editorial Mobile Card + Modal Details */
   .comm-gym-card {
     padding: 14px 12px !important;
-    border-radius: 16px !important;
+    border-radius: 18px !important;
+    background: #ffffff !important;
+    border: 1px solid #d2e8f7 !important;
+    box-shadow: 0 14px 32px rgba(7, 45, 96, 0.08) !important;
     overflow: clip !important;
+    gap: 10px !important;
   }
 
   .comm-gym-grid {
@@ -18289,6 +18383,7 @@ footer.site-footer::before {
   .comm-gym-mobile-hero-copy {
     display: flex !important;
     flex-direction: column;
+    align-items: flex-start;
     gap: 6px;
     min-width: 0;
   }
@@ -18305,6 +18400,10 @@ footer.site-footer::before {
   .comm-gym-open-pill {
     padding: 3px 9px !important;
     font-size: 10.5px !important;
+    background: #f0f9ff !important;
+    border: 1px solid rgba(2, 132, 199, 0.24) !important;
+    color: #072754 !important;
+    box-shadow: none !important;
   }
 
   .comm-gym-brand-kicker {
@@ -18313,12 +18412,14 @@ footer.site-footer::before {
 
   .comm-gym-title {
     font-size: clamp(20px, 5.6vw, 23px) !important;
-    line-height: 1.1 !important;
+    line-height: 1.08 !important;
+    color: #071d46 !important;
   }
 
   .comm-gym-tagline {
     font-size: 12.5px !important;
     margin-top: 2px !important;
+    color: #3b5878 !important;
   }
 
   .comm-gym-mobile-thumb {
@@ -18327,16 +18428,16 @@ footer.site-footer::before {
     height: 82px;
     border-radius: 14px;
     overflow: hidden;
-    border: 1px solid rgba(186, 230, 253, 0.34);
-    background: #082e66;
-    box-shadow: 0 8px 18px rgba(3, 18, 46, 0.25);
+    border: 1px solid #cce5f7;
+    background: #e6f4ff;
+    box-shadow: 0 8px 18px rgba(7, 45, 96, 0.12);
   }
 
   .comm-gym-mobile-thumb img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    object-position: center 35%;
+    object-position: center 74%;
     display: block;
   }
 
@@ -18344,6 +18445,7 @@ footer.site-footer::before {
   .comm-gym-desc,
   .comm-gym-activities-box,
   .comm-gym-cta-row,
+  .comm-gym-media-col,
   .comm-gym-photo-wrap,
   .comm-gym-right {
     display: none !important;
@@ -18355,19 +18457,34 @@ footer.site-footer::before {
   }
 
   .comm-gym-highlight-card {
-    padding: 6px 8px !important;
-    gap: 6px !important;
-    border-radius: 10px !important;
+    padding: 7px 8px !important;
+    gap: 7px !important;
+    border-radius: 11px !important;
+    background: #f5fbff !important;
+    border: 1px solid #d5e9f7 !important;
+    box-shadow: none !important;
+  }
+
+  .comm-gym-highlight-icon {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 8px !important;
   }
 
   .comm-gym-highlight-icon svg {
-    width: 15px;
-    height: 15px;
+    width: 14px;
+    height: 14px;
   }
 
   .comm-gym-highlight-text {
-    font-size: 11px !important;
+    font-size: 10.5px !important;
     line-height: 1.15 !important;
+    color: #4a6584 !important;
+  }
+
+  .comm-gym-highlight-text strong {
+    font-size: 11.5px !important;
+    color: #071d46 !important;
   }
 
   .comm-gym-mobile-details-btn {
@@ -18377,9 +18494,9 @@ footer.site-footer::before {
     width: 100%;
     padding: 9px 12px;
     border-radius: 11px;
-    background: rgba(255, 255, 255, 0.1);
-    border: 1px solid rgba(186, 230, 253, 0.28);
-    color: #e0f2fe;
+    background: #f2f9ff;
+    border: 1px solid #cce5f7;
+    color: #072754;
     font-size: 12px;
     font-weight: 700;
     cursor: pointer;
@@ -18391,10 +18508,11 @@ footer.site-footer::before {
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    padding: 9px 11px;
-    border-radius: 12px;
-    background: linear-gradient(180deg, #ffffff 0%, #eff7ff 100%);
-    color: #062656;
+    padding: 10px 12px;
+    border-radius: 13px;
+    background: linear-gradient(135deg, #f0f9ff 0%, #e5f3ff 100%);
+    border: 1px solid #c6e2f5;
+    color: #071d46;
   }
 
   .comm-gym-mobile-price strong {
@@ -18402,13 +18520,13 @@ footer.site-footer::before {
     font-size: 20px;
     font-weight: 900;
     line-height: 1.05;
-    color: #062656;
+    color: #071d46;
   }
 
   .comm-gym-mobile-price strong span {
     font-size: 12px;
     font-weight: 700;
-    color: #334155;
+    color: #3b5878;
   }
 
   .comm-gym-mobile-price small {
@@ -18423,16 +18541,17 @@ footer.site-footer::before {
     display: inline-flex;
     align-items: center;
     gap: 6px;
-    padding: 9px 15px;
+    padding: 9px 16px;
     border-radius: 999px;
     border: none;
-    background: #062656;
+    background: linear-gradient(108deg, #06265b 0%, #075bb9 62%, #04a8eb 100%);
     color: #ffffff;
     font-size: 12.5px;
     font-weight: 800;
     cursor: pointer;
     flex-shrink: 0;
     white-space: nowrap;
+    box-shadow: 0 8px 18px rgba(7, 91, 185, 0.22);
   }
 
   /* Why Trust Verbora Section — Ultra-Compact Mobile Card + Modal Details */

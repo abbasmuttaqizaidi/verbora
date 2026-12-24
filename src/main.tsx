@@ -58,6 +58,9 @@ import { SlotPickerField } from './components/SlotPickerField'
 // Temporarily disabled from admin panel — see cloudfare_storage.md
 // import { PortalCoursesSection } from './components/PortalCoursesSection'
 import { HeroSculptureGuarantee } from './components/HeroSculptureGuarantee'
+import { HeroSection } from './components/hero/HeroSection'
+import { HeroOtherRoutes } from './components/hero-other/HeroOtherRoutes'
+import { HeroMotionStory } from './components/HeroMotionStory'
 import {
   BannerCropModal,
   COURSE_BANNER_HEIGHT,
@@ -569,6 +572,25 @@ function SiteHeader({ onDemo }: { onDemo: () => void }) {
             <span>Home</span>
             <ChevronRight size={15} className="mobile-link-arrow" />
           </Link>
+          <a
+            href="/#communication-gym"
+            className="nav-item nav-comm-gym-link"
+            onClick={e => {
+              setMenuOpen(false)
+              if (isHome) {
+                const target = document.getElementById('communication-gym')
+                if (target) {
+                  e.preventDefault()
+                  target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+                }
+              }
+            }}
+          >
+            <span className="nav-comm-gym-label-wrap">
+              <span>Comm Gym</span>
+            </span>
+            <ChevronRight size={15} className="mobile-link-arrow" />
+          </a>
           <div className="courses-menu-wrap" ref={coursesMenuRef}>
             <button
               className={`nav-dropdown ${coursesOpen ? 'courses-expanded' : ''} ${isCourses ? 'nav-active' : ''}`}
@@ -833,7 +855,7 @@ function HowItWorksVideoModal({ open, onClose }: { open: boolean; onClose: () =>
   )
 }
 
-function Hero() {
+export function Hero() {
   const { data: contestConfig } = useContestConfigQuery()
   const { data: uploadedRatingImages = [] } = useStudentRatingImagesQuery()
   const { data: loadedTrainerProfile } = useTrainerProfileQuery()
@@ -2288,19 +2310,19 @@ function GymBulbIcon() {
     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
       <path
         d="M12 2.2v1.6M5.1 5.1l1.1 1.1M18.9 5.1l-1.1 1.1M2.5 11.5h1.6M19.9 11.5h1.6"
-        stroke="#fde047"
+        stroke="#0284c7"
         strokeWidth="1.8"
         strokeLinecap="round"
       />
       <path
         d="M8.5 15.2c-1.4-1-2.3-2.6-2.3-4.4a5.8 5.8 0 1 1 11.6 0c0 1.8-.9 3.4-2.3 4.4-.5.4-.8 1-.9 1.6H9.4c-.1-.6-.4-1.2-.9-1.6Z"
-        fill="#facc15"
-        fillOpacity="0.24"
-        stroke="#fde047"
+        fill="#38bdf8"
+        fillOpacity="0.18"
+        stroke="#0284c7"
         strokeWidth="1.8"
         strokeLinejoin="round"
       />
-      <path d="M9.6 19.3h4.8M10.4 21.5h3.2" stroke="#bae6fd" strokeWidth="1.8" strokeLinecap="round" />
+      <path d="M9.6 19.3h4.8M10.4 21.5h3.2" stroke="#071d46" strokeWidth="1.8" strokeLinecap="round" />
     </svg>
   )
 }
@@ -2439,82 +2461,22 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
 
   return (
     <>
-      <section className="home-row-section comm-gym-section" id="communication-gym" aria-label="VERBORA Communication Gym">
-        <div className="comm-gym-card">
-          <div className="comm-gym-glow" aria-hidden="true" />
-          <div className="comm-gym-grid">
-            {/* Left Column: Badges, Hero Copy, 4 Feature Cards, Activities, CTA */}
-            <div className="comm-gym-left">
-              <div className="comm-gym-mobile-hero-top">
-                <div className="comm-gym-mobile-hero-copy">
-                  <div className="comm-gym-heading-block">
-                    <span className="comm-gym-brand-kicker">VERBORA</span>
-                    <h2 className="comm-gym-title">Communication Gym</h2>
-                    <p className="comm-gym-tagline">Speak. Debate. Role-play. Grow.</p>
-                  </div>
+      <section className="comm-gym-section" id="communication-gym" aria-label="VERBORA Communication Gym">
+        <div className="comm-gym-ambient" aria-hidden="true" />
+        <div className="comm-gym-shell">
+          <div className="comm-gym-card">
+            <div className="comm-gym-glow" aria-hidden="true" />
+
+            {/* Editorial Top Header Bar (Desktop) */}
+            <header className="comm-gym-header-bar">
+              <div className="comm-gym-header-copy">
+                <span className="comm-gym-brand-kicker">Flagship Program · Founding Batch Open</span>
+                <div className="comm-gym-heading-block">
+                  <h2 className="comm-gym-title">
+                    Communication <span>Gym</span>
+                  </h2>
+                  <p className="comm-gym-tagline">Speak. Debate. Role-play. Grow.</p>
                 </div>
-
-                {/* Compact square thumbnail visible on mobile beside heading */}
-                <div className="comm-gym-mobile-thumb" aria-hidden="true">
-                  <img
-                    src="https://res.cloudinary.com/mtjv4nu9/image/upload/v1796043940/WhatsApp_Image_2026-11-30_at_1.49.45_PM.jpg"
-                    alt=""
-                    loading="lazy"
-                  />
-                </div>
-              </div>
-
-              <p className="comm-gym-desc">
-                A practical communication community where you build fluency, confidence and public-speaking skills through real conversations, interactive activities and consistent practice.
-              </p>
-
-              <div className="comm-gym-highlights">
-                {GYM_HIGHLIGHTS.map(({ Icon, line1, line2 }) => (
-                  <div key={line2} className="comm-gym-highlight-card">
-                    <span className="comm-gym-highlight-icon">
-                      <Icon size={21} />
-                    </span>
-                    <div className="comm-gym-highlight-text">
-                      <span>{line1}</span>
-                      <strong>{line2}</strong>
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="comm-gym-activities-box">
-                <div className="comm-gym-activities-head">WHAT HAPPENS IN THE GYM?</div>
-                <div className="comm-gym-activities-grid">
-                  {GYM_ACTIVITIES.map(({ label, Icon }) => (
-                    <div key={label} className="comm-gym-activity-item">
-                      <span className="comm-gym-activity-icon">
-                        <Icon size={20} />
-                      </span>
-                      <span>{label}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* Mobile-only compact modal trigger + price & join bar */}
-              <button
-                type="button"
-                className="comm-gym-mobile-details-btn"
-                onClick={() => setDetailsOpen(true)}
-              >
-                <span>See Activities, How It Works &amp; Details</span>
-                <MoveRight size={14} />
-              </button>
-
-              <div className="comm-gym-mobile-bottom">
-                <div className="comm-gym-mobile-price">
-                  <strong>₹1,499<span>/mo</span></strong>
-                  <small>Founding Batch · Limited Seats</small>
-                </div>
-                <button type="button" className="comm-gym-mobile-join-btn" onClick={onJoinGym}>
-                  <span>Join Gym</span>
-                  <MoveRight size={14} />
-                </button>
               </div>
 
               <div className="comm-gym-cta-row">
@@ -2522,25 +2484,121 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
                   <span>Join the Communication Gym</span>
                   <MoveRight size={16} />
                 </button>
-                <span className="comm-gym-cta-divider" aria-hidden="true" />
                 <span className="comm-gym-batch-note">
                   <UsersRound size={15} />
                   <span>Limited to 8 members per batch</span>
                 </span>
               </div>
+            </header>
+
+            {/* Main Asymmetric Bento Showcase */}
+            <div className="comm-gym-grid">
+              {/* Left Column: Mobile Header, Description, 2x2 Bento Highlights, Activities */}
+              <div className="comm-gym-left">
+                <div className="comm-gym-mobile-hero-top">
+                  <div className="comm-gym-mobile-hero-copy">
+                    <div className="comm-gym-heading-block">
+                      <h2 className="comm-gym-title">
+                        Communication <span>Gym</span>
+                      </h2>
+                      <p className="comm-gym-tagline">Speak. Debate. Role-play. Grow.</p>
+                    </div>
+                  </div>
+
+                  {/* Compact square thumbnail visible on mobile beside heading */}
+                  <div className="comm-gym-mobile-thumb" aria-hidden="true">
+                    <img
+                      src="https://res.cloudinary.com/mtjv4nu9/image/upload/v1796043940/WhatsApp_Image_2026-11-30_at_1.49.45_PM.jpg"
+                      alt=""
+                      loading="lazy"
+                    />
+                  </div>
+                </div>
+
+                <p className="comm-gym-desc">
+                  A practical communication community where you build fluency, confidence and public-speaking skills through real conversations, interactive activities and consistent practice.
+                </p>
+
+                <div className="comm-gym-highlights">
+                  {GYM_HIGHLIGHTS.map(({ Icon, line1, line2 }) => (
+                    <div key={line2} className="comm-gym-highlight-card">
+                      <span className="comm-gym-highlight-icon">
+                        <Icon size={21} />
+                      </span>
+                      <div className="comm-gym-highlight-text">
+                        <span>{line1}</span>
+                        <strong>{line2}</strong>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="comm-gym-activities-box">
+                  <div className="comm-gym-activities-head">WHAT HAPPENS IN THE GYM?</div>
+                  <div className="comm-gym-activities-grid">
+                    {GYM_ACTIVITIES.map(({ label, Icon }) => (
+                      <div key={label} className="comm-gym-activity-item">
+                        <span className="comm-gym-activity-icon">
+                          <Icon size={19} />
+                        </span>
+                        <span>{label}</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+
+                {/* Mobile-only compact modal trigger + price & join bar */}
+                <button
+                  type="button"
+                  className="comm-gym-mobile-details-btn"
+                  onClick={() => setDetailsOpen(true)}
+                >
+                  <span>See Activities, How It Works &amp; Details</span>
+                  <MoveRight size={14} />
+                </button>
+
+                <div className="comm-gym-mobile-bottom">
+                  <div className="comm-gym-mobile-price">
+                    <strong>₹1,499<span>/mo</span></strong>
+                    <small>Founding Batch · Limited Seats</small>
+                  </div>
+                  <button type="button" className="comm-gym-mobile-join-btn" onClick={onJoinGym}>
+                    <span>Join Gym</span>
+                    <MoveRight size={14} />
+                  </button>
+                </div>
+              </div>
+
+              {/* Right Column: Prominent Live Photo + Floating Founding Membership Card */}
+              <div className="comm-gym-media-col">
+                <div className="comm-gym-photo-wrap">
+                  <img
+                    src="https://res.cloudinary.com/mtjv4nu9/image/upload/v1796043940/WhatsApp_Image_2026-11-30_at_1.49.45_PM.jpg"
+                    alt="VERBORA Communication Gym live group speaking practice session"
+                    className="comm-gym-photo"
+                    loading="eager"
+                  />
+                </div>
+
+                <div className="comm-gym-membership-card">
+                  <div className="comm-gym-membership-copy">
+                    <span className="comm-gym-membership-kicker">FOUNDING MEMBERSHIP</span>
+                    <div className="comm-gym-membership-price">
+                      <strong>₹1,499</strong>
+                      <span>/ month</span>
+                    </div>
+                    <p className="comm-gym-membership-meta">
+                      3 Days a week &nbsp;&bull;&nbsp; 6–8 Members per Batch
+                    </p>
+                  </div>
+                  <div className="comm-gym-membership-pill">
+                    A Practical Speaking Community for Life.
+                  </div>
+                </div>
+              </div>
             </div>
 
-            {/* Center Column: Session Photograph */}
-            <div className="comm-gym-photo-wrap">
-              <img
-                src="https://res.cloudinary.com/mtjv4nu9/image/upload/v1796043940/WhatsApp_Image_2026-11-30_at_1.49.45_PM.jpg"
-                alt="VERBORA Communication Gym live group speaking practice session"
-                className="comm-gym-photo"
-                loading="lazy"
-              />
-            </div>
-
-            {/* Right Column: How It Works + Founding Membership Price Card */}
+            {/* Bottom Horizontal How It Works Strip (Desktop & Tablet) */}
             <div className="comm-gym-right">
               <div className="comm-gym-how-card">
                 <div className="comm-gym-how-head">
@@ -2557,20 +2615,6 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
                       </div>
                     </div>
                   ))}
-                </div>
-              </div>
-
-              <div className="comm-gym-membership-card">
-                <span className="comm-gym-membership-kicker">FOUNDING MEMBERSHIP</span>
-                <div className="comm-gym-membership-price">
-                  <strong>₹1,499</strong>
-                  <span>/ month</span>
-                </div>
-                <p className="comm-gym-membership-meta">
-                  3 Days a week &nbsp;&bull;&nbsp; 6-8 Members per Batch
-                </p>
-                <div className="comm-gym-membership-pill">
-                  A Practical Speaking Community for Life.
                 </div>
               </div>
             </div>
@@ -2885,6 +2929,124 @@ function DemoModal({
   )
 }
 
+function HeroBottomTrustBar() {
+  const { data: uploadedRatingImages = [] } = useStudentRatingImagesQuery()
+  const [ratingAvatarOffset, setRatingAvatarOffset] = useState(0)
+
+  useEffect(() => {
+    if (uploadedRatingImages.length <= 4) {
+      setRatingAvatarOffset(0)
+      return
+    }
+    const timer = window.setInterval(() => {
+      setRatingAvatarOffset(prev => (prev + 1) % uploadedRatingImages.length)
+    }, 3000)
+    return () => window.clearInterval(timer)
+  }, [uploadedRatingImages.length])
+
+  const visibleRatingAvatars = useMemo(() => {
+    if (uploadedRatingImages.length === 0) {
+      return api.studentRating.DEFAULT_STUDENT_RATING_AVATARS
+    }
+    if (uploadedRatingImages.length <= 4) {
+      return uploadedRatingImages
+    }
+    return Array.from(
+      { length: 4 },
+      (_, idx) => uploadedRatingImages[(ratingAvatarOffset + idx) % uploadedRatingImages.length]
+    )
+  }, [uploadedRatingImages, ratingAvatarOffset])
+
+  return (
+    <div
+      className="hero-bottom-trust-bar"
+      aria-label={`Key pillars, Our Confidence Guarantee, and ${HERO_CONFIG.ratingScore} out of 5 student rating across ${HERO_CONFIG.studentCount} happy students`}
+    >
+      <div className="hero-trust-pillars">
+        {HERO_CONFIG.pillars.map((pillar, index) => {
+          const Icon = pillar.icon
+          return (
+            <div key={pillar.title} className="hero-trust-pillar-slot">
+              {index > 0 && <span className="hero-trust-sep" aria-hidden="true" />}
+              <div className="hero-trust-item">
+                <span className="hero-trust-icon" aria-hidden="true">
+                  <Icon size={21} strokeWidth={1.7} />
+                </span>
+                <span className="hero-trust-copy">
+                  <strong>{pillar.title}</strong>
+                  <small>{pillar.sub}</small>
+                </span>
+              </div>
+            </div>
+          )
+        })}
+      </div>
+
+      <span className="hero-trust-sep hero-trust-sep-guarantee" aria-hidden="true" />
+
+      <div
+        className="hero-trust-guarantee-group"
+        aria-label="Our Confidence Guarantee: Get 15% Course Fee Refund within 15 days"
+      >
+        <div className="hero-guarantee-laurel-wrap">
+          <HeroGuaranteeLaurel className="hero-guarantee-laurel is-left" />
+          <div className="hero-guarantee-laurel-title">
+            <span>Our Confidence</span>
+            <span>Guarantee</span>
+          </div>
+          <HeroGuaranteeLaurel className="hero-guarantee-laurel is-right" />
+        </div>
+        <span className="hero-guarantee-strip-sep" aria-hidden="true" />
+        <div className="hero-guarantee-strip-copy">
+          <strong>Get 15%</strong>
+          <span>Course Fee Refund</span>
+          <small>within 15 days</small>
+        </div>
+      </div>
+
+      <span className="hero-trust-sep hero-trust-sep-mid" aria-hidden="true" />
+
+      <div className="hero-trust-rating-group">
+        <div className="hero-trust-rating-label">
+          <strong>{HERO_CONFIG.ratingTitle}</strong>
+          <small>{HERO_CONFIG.ratingSub}</small>
+        </div>
+
+        <div className="hero-trust-score">
+          <div className="hero-trust-score-num">
+            {HERO_CONFIG.ratingScore}
+            <span> {HERO_CONFIG.ratingScale}</span>
+          </div>
+          <div className="hero-trust-stars" aria-hidden="true">
+            {Array.from({ length: 5 }).map((_, idx) => (
+              <Star key={idx} size={14} fill="#df9b26" color="#df9b26" strokeWidth={1.4} />
+            ))}
+          </div>
+        </div>
+
+        <span className="hero-trust-sep" aria-hidden="true" />
+
+        <div className="hero-trust-students">
+          <div className="hero-rating-avatars">
+            {visibleRatingAvatars.map((avatar, idx) => (
+              <img
+                key={avatar.id}
+                src={avatar.image_url}
+                alt={avatar.label?.trim() || `VERBORA learner ${idx + 1}`}
+                className={uploadedRatingImages.length > 4 ? 'is-rotating' : undefined}
+              />
+            ))}
+          </div>
+          <div className="hero-trust-count">
+            <strong>{HERO_CONFIG.studentCount}</strong>
+            <span>{HERO_CONFIG.studentLabel}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
 function LandingPage() {
   const [modalOpen, setModalOpen] = useState(false)
   const [modalMode, setModalMode] = useState<'demo' | 'comm-gym'>('demo')
@@ -2898,17 +3060,16 @@ function LandingPage() {
     setModalOpen(true)
   }
 
-  // Automatic popup on initial visit with 48 hours cooldown
+  // Defer auto-popup so the opening hero story settles cleanly without interruption
   useEffect(() => {
     if (isPopupOnCooldown()) return
 
-    // Gentle 1.2s delay for clean entrance after hero loads
     const timer = window.setTimeout(() => {
       if (!isPopupOnCooldown()) {
         setModalMode('demo')
         setModalOpen(true)
       }
-    }, 1200)
+    }, 16000)
 
     return () => window.clearTimeout(timer)
   }, [])
@@ -2937,11 +3098,11 @@ function LandingPage() {
         <div className="content-shell without-demo">
           <CoursesSection />
           <PlacementsSection />
-          <CommunicationGymSection onJoinGym={showJoinGym} />
           <WhySection onDemo={showDemo} />
           <HomeTrainerSection onDemo={showDemo} />
           <StoriesSection />
         </div>
+        <CommunicationGymSection onJoinGym={showJoinGym} />
       </main>
       <SiteFooter onDemo={showDemo} />
       <DemoModal open={modalOpen} onClose={handleCloseModal} mode={modalMode} />
@@ -10941,10 +11102,80 @@ function ExperienceRoutePage() {
   )
 }
 
+function HeroPreviewRoutePage() {
+  const [modalOpen, setModalOpen] = useState(false)
+
+  return (
+    <>
+      <main>
+        <HeroSection
+          header={<SiteHeader onDemo={() => setModalOpen(true)} />}
+          onBookDemo={() => setModalOpen(true)}
+          exploreHref="/#courses"
+          trustBar={<HeroBottomTrustBar />}
+        />
+      </main>
+      <DemoModal open={modalOpen} onClose={() => setModalOpen(false)} mode="demo" />
+    </>
+  )
+}
+
+function HeroMotionRoutePage() {
+  const [modalOpen, setModalOpen] = useState(false)
+  const [modalMode, setModalMode] = useState<'demo' | 'comm-gym'>('comm-gym')
+
+  const openDemo = () => {
+    setModalMode('demo')
+    setModalOpen(true)
+  }
+  const openJoinGym = () => {
+    setModalMode('comm-gym')
+    setModalOpen(true)
+  }
+
+  return (
+    <>
+      <HeroMotionStory
+        header={<SiteHeader onDemo={openDemo} />}
+        onJoinGym={openJoinGym}
+      />
+      <DemoModal open={modalOpen} onClose={() => setModalOpen(false)} mode={modalMode} />
+    </>
+  )
+}
+
+function HeroOtherRoutesPage() {
+  const [modalOpen, setModalOpen] = useState(false)
+  const [modalMode, setModalMode] = useState<'demo' | 'comm-gym'>('comm-gym')
+
+  const openDemo = () => {
+    setModalMode('demo')
+    setModalOpen(true)
+  }
+  const openJoinGym = () => {
+    setModalMode('comm-gym')
+    setModalOpen(true)
+  }
+
+  return (
+    <>
+      <HeroOtherRoutes
+        header={<SiteHeader onDemo={openDemo} />}
+        trustBar={<HeroBottomTrustBar />}
+        onJoinGym={openJoinGym}
+      />
+      <DemoModal open={modalOpen} onClose={() => setModalOpen(false)} mode={modalMode} />
+    </>
+  )
+}
+
 const rootRoute = createRootRoute({ component: RootLayout, notFoundComponent: NotFoundPage })
 const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: LandingPage })
 const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/home', component: LandingPage })
 const experienceRoute = createRoute({ getParentRoute: () => rootRoute, path: '/experience', component: ExperienceRoutePage })
+const heroPreviewRoute = createRoute({ getParentRoute: () => rootRoute, path: '/hero-preview', component: HeroPreviewRoutePage })
+const heroOtherRoutesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/hero-other-routes', component: HeroOtherRoutesPage })
+const heroMotionRoute = createRoute({ getParentRoute: () => rootRoute, path: '/hero-motion', component: HeroMotionRoutePage })
 const coursesIndexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/courses', component: CoursesPage })
 const courseRoute = createRoute({ getParentRoute: () => rootRoute, path: '/courses/$courseSlug', component: CourseDetail })
 const aboutRoute = createRoute({ getParentRoute: () => rootRoute, path: '/about', component: AboutPage })
@@ -11011,6 +11242,9 @@ const routeTree = rootRoute.addChildren([
   indexRoute,
   homeRoute,
   experienceRoute,
+  heroPreviewRoute,
+  heroOtherRoutesRoute,
+  heroMotionRoute,
   coursesIndexRoute,
   courseRoute,
   aboutRoute,

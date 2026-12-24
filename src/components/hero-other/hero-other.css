@@ -1,0 +1,1275 @@
+/* =========================================================================
+   /hero-other-routes — 4 Fresh Communication Gym Hero Concepts
+   Scoped (.hor-*) — light editorial palette, exact navbar width alignment.
+   ========================================================================= */
+
+.hor-root {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: linear-gradient(180deg, #f8fbff 0%, #f0f6fc 100%);
+  color: #101c30;
+  font-family: 'DM Sans', Manrope, -apple-system, BlinkMacSystemFont, sans-serif;
+  padding-top: 76px;
+  padding-bottom: 92px;
+  box-sizing: border-box;
+  overflow-x: clip;
+}
+
+.hor-stage {
+  min-height: calc(100vh - 168px);
+  min-height: calc(100dvh - 168px);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 28px 0 36px;
+  box-sizing: border-box;
+}
+
+/* Matches .site-header .header-inner (max-width: 1320px; padding: 0 36px;) */
+.hor-container {
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 0 36px;
+  box-sizing: border-box;
+}
+
+.hor-eyebrow {
+  margin: 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #075bb9;
+}
+
+.hor-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 22px;
+  border-radius: 999px;
+  border: 1px solid rgba(4, 168, 235, 0.35);
+  background: linear-gradient(108deg, #06265b 0%, #075bb9 62%, #04a8eb 100%);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  box-shadow: 0 10px 24px rgba(7, 91, 185, 0.22);
+  transition: transform 0.18s ease, filter 0.18s ease, box-shadow 0.18s ease;
+}
+
+.hor-btn-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.04);
+  box-shadow: 0 14px 28px rgba(7, 91, 185, 0.3);
+}
+
+.hor-btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 11px 19px;
+  border-radius: 999px;
+  border: 1px solid #d4e2f0;
+  background: #ffffff;
+  color: #101c30;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  text-decoration: none;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.hor-btn-secondary:hover {
+  border-color: #075bb9;
+  transform: translateY(-1px);
+}
+
+.hor-trust-wrap {
+  margin-top: 28px;
+}
+
+.hor-trust-wrap .hero-bottom-trust-bar {
+  margin-top: 0 !important;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* =========================================================================
+   DESIGN 1: Editorial Split + 3-Tile Bento Collage
+   ========================================================================= */
+.hor-d1-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.06fr);
+  gap: 44px;
+  align-items: center;
+}
+
+.hor-d1-h1 {
+  margin: 14px 0 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: clamp(34px, 3.8vw, 52px);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.032em;
+  color: #101c30;
+}
+
+.hor-d1-h1 span {
+  color: #075bb9;
+}
+
+.hor-d1-desc {
+  margin: 16px 0 0;
+  font-size: 15.5px;
+  line-height: 1.6;
+  color: #5b7088;
+  max-width: 470px;
+}
+
+.hor-d1-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.hor-d1-bento {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.hor-bento-photo {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 258px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid #d5e5f5;
+  background: #e6f2ff;
+  box-shadow: 0 20px 48px rgba(16, 28, 48, 0.1);
+}
+
+.hor-bento-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 78%;
+  display: block;
+}
+
+.hor-bento-scrim {
+  position: absolute;
+  inset: auto 0 0 0;
+  padding: 28px 20px 16px;
+  background: linear-gradient(180deg, transparent 0%, rgba(10, 26, 52, 0.72) 100%);
+  color: #ffffff;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.hor-bento-scrim strong {
+  display: block;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.hor-bento-scrim span {
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.hor-bento-tile {
+  border-radius: 18px;
+  background: #ffffff;
+  border: 1px solid #d8e5f2;
+  padding: 18px 20px;
+  box-shadow: 0 10px 26px rgba(16, 28, 48, 0.05);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.hor-bento-tile.is-accent {
+  background: linear-gradient(155deg, #f4f9ff 0%, #e9f3ff 100%);
+  border-color: rgba(7, 91, 185, 0.28);
+  cursor: pointer;
+  text-align: left;
+  transition: transform 0.18s ease, border-color 0.18s ease;
+}
+
+.hor-bento-tile.is-accent:hover {
+  transform: translateY(-2px);
+  border-color: #075bb9;
+}
+
+.hor-bento-kicker {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #075bb9;
+}
+
+.hor-bento-tile strong {
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 22px;
+  font-weight: 600;
+  color: #101c30;
+  line-height: 1.1;
+}
+
+.hor-bento-tile small {
+  font-size: 12.5px;
+  color: #5b7088;
+}
+
+.hor-bento-tile-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hor-bento-tile-row svg {
+  color: #075bb9;
+}
+
+/* =========================================================================
+   DESIGN 2: Centered Display Title + Wide Split Showcase Card
+   ========================================================================= */
+.hor-d2 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hor-d2-h1 {
+  margin: 10px 0 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: clamp(38px, 4.6vw, 60px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: #101c30;
+}
+
+.hor-d2-h1 span {
+  color: #075bb9;
+}
+
+.hor-d2-sub {
+  margin: 12px 0 0;
+  font-size: 16px;
+  color: #5b7088;
+  max-width: 560px;
+}
+
+.hor-d2-actions {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.hor-d2-card {
+  width: 100%;
+  margin-top: 28px;
+  border-radius: 24px;
+  background: #ffffff;
+  border: 1px solid #d5e5f5;
+  box-shadow: 0 24px 60px rgba(16, 28, 48, 0.08);
+  padding: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 24px;
+  align-items: center;
+  text-align: left;
+  box-sizing: border-box;
+}
+
+.hor-d2-photo {
+  height: 280px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #e6f2ff;
+}
+
+.hor-d2-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 78%;
+  display: block;
+}
+
+.hor-d2-details {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 8px 4px 0;
+}
+
+.hor-d2-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #eaf1f8;
+}
+
+.hor-d2-item:last-child {
+  padding-bottom: 0;
+  border-bottom: none;
+}
+
+.hor-d2-item-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: #edf5ff;
+  color: #075bb9;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.hor-d2-item strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #101c30;
+}
+
+.hor-d2-item small {
+  display: block;
+  font-size: 12px;
+  color: #5b7088;
+}
+
+/* =========================================================================
+   DESIGN 3: Panoramic Magazine Header + Wide Photo + 3-Col Strip
+   ========================================================================= */
+.hor-d3-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 36px;
+  align-items: end;
+  padding-bottom: 24px;
+}
+
+.hor-d3-h1 {
+  margin: 10px 0 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: clamp(36px, 4.4vw, 58px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: #101c30;
+}
+
+.hor-d3-h1 span {
+  color: #075bb9;
+}
+
+.hor-d3-right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+}
+
+.hor-d3-right p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.58;
+  color: #5b7088;
+}
+
+.hor-d3-frame {
+  border-radius: 24px;
+  overflow: hidden;
+  border: 1px solid #d5e5f5;
+  background: #ffffff;
+  box-shadow: 0 24px 56px rgba(16, 28, 48, 0.09);
+}
+
+.hor-d3-banner {
+  width: 100%;
+  height: 295px;
+  overflow: hidden;
+  background: #e6f2ff;
+}
+
+.hor-d3-banner img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 78%;
+  display: block;
+}
+
+.hor-d3-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  background: #ffffff;
+  border-top: 1px solid #e4edf6;
+}
+
+.hor-d3-cell {
+  padding: 20px 24px;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  border-right: 1px solid #e4edf6;
+}
+
+.hor-d3-cell:last-child {
+  border-right: none;
+}
+
+.hor-d3-num {
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 12px;
+  font-weight: 700;
+  color: #075bb9;
+  padding-top: 3px;
+}
+
+.hor-d3-cell strong {
+  display: block;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 15.5px;
+  font-weight: 600;
+  color: #101c30;
+}
+
+.hor-d3-cell small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  color: #5b7088;
+}
+
+/* =========================================================================
+   DESIGN 4: Dual-Path Choice Hero (Communication Gym vs Structured Courses)
+   ========================================================================= */
+.hor-d4-head {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.hor-d4-h1 {
+  margin: 10px 0 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: clamp(32px, 3.6vw, 48px);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: #101c30;
+}
+
+.hor-d4-h1 span {
+  color: #075bb9;
+}
+
+.hor-d4-sub {
+  margin: 10px auto 0;
+  font-size: 15px;
+  color: #5b7088;
+  max-width: 540px;
+}
+
+.hor-d4-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+.hor-d4-card {
+  border-radius: 24px;
+  background: #ffffff;
+  border: 1px solid #d5e5f5;
+  padding: 24px;
+  box-shadow: 0 14px 34px rgba(16, 28, 48, 0.055);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.hor-d4-card.is-featured {
+  background: linear-gradient(165deg, #ffffff 0%, #f1f7ff 100%);
+  border-color: rgba(7, 91, 185, 0.4);
+  box-shadow: 0 22px 50px rgba(7, 91, 185, 0.11);
+}
+
+.hor-d4-photo {
+  height: 190px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: #e6f2ff;
+}
+
+.hor-d4-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 78%;
+  display: block;
+}
+
+.hor-d4-card h2 {
+  margin: 8px 0 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  color: #101c30;
+}
+
+.hor-d4-card h2 span {
+  color: #075bb9;
+}
+
+.hor-d4-card p {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.55;
+  color: #5b7088;
+}
+
+.hor-d4-course-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.hor-d4-course-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 10px 14px;
+  border-radius: 12px;
+  background: #f6f9fd;
+  border: 1px solid #e4edf6;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: #101c30;
+  text-decoration: none;
+  transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.hor-d4-course-item:hover {
+  border-color: #075bb9;
+  background: #edf5ff;
+}
+
+.hor-d4-course-item svg {
+  color: #075bb9;
+}
+
+.hor-d4-meta-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(7, 91, 185, 0.14);
+}
+
+.hor-d4-price strong {
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 24px;
+  font-weight: 700;
+  color: #101c30;
+}
+
+.hor-d4-price span {
+  font-size: 12.5px;
+  color: #5b7088;
+  margin-left: 3px;
+}
+
+/* =========================================================================
+   Floating Bottom Design Switcher (1 / 2 / 3 / 4)
+   ========================================================================= */
+.hor-dock {
+  position: fixed;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px;
+  border-radius: 999px;
+  background: #ffffff;
+  border: 1px solid #d2e2f2;
+  box-shadow: 0 14px 36px rgba(16, 28, 48, 0.16);
+  max-width: calc(100vw - 24px);
+}
+
+.hor-dock-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: #46607d;
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.hor-dock-btn:hover {
+  background: #eef5fc;
+  color: #101c30;
+}
+
+.hor-dock-btn.is-active {
+  background: linear-gradient(108deg, #06265b 0%, #075bb9 62%, #04a8eb 100%);
+  color: #ffffff;
+}
+
+.hor-dock-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 8px 12px;
+  margin-left: 4px;
+  border-left: 1px solid #e1ebf5;
+  color: #46607d;
+  text-decoration: none;
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.hor-dock-back:hover {
+  color: #075bb9;
+}
+
+/* =========================================================================
+   Responsive
+   ========================================================================= */
+@media (max-width: 1024px) {
+  .hor-container {
+    padding: 0 18px;
+  }
+
+  .hor-d1-grid,
+  .hor-d2-card,
+  .hor-d3-top,
+  .hor-d4-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .hor-d3-strip {
+    grid-template-columns: 1fr;
+  }
+
+  .hor-d3-cell {
+    border-right: none;
+    border-bottom: 1px solid #e4edf6;
+  }
+
+  .hor-d3-cell:last-child {
+    border-bottom: none;
+  }
+}
+
+@media (max-width: 640px) {
+  .hor-container {
+    padding: 0 16px;
+  }
+
+  .hor-bento-photo {
+    height: 190px;
+  }
+
+  .hor-d1-bento {
+    grid-template-columns: 1fr;
+  }
+
+  .hor-d2-photo {
+    height: 190px;
+  }
+
+  .hor-d3-banner {
+    height: 185px;
+  }
+
+  .hor-dock {
+    left: 12px;
+    right: 78px;
+    transform: none;
+    justify-content: space-between;
+    padding: 5px;
+  }
+
+  .hor-dock-btn {
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+
+  .hor-dock-label {
+    display: none;
+  }
+}
+
+/* =========================================================================
+   DESIGN 5: Typographic Editorial + Interactive Pillar Matrix
+   ========================================================================= */
+.hor-d5 {
+  padding: 20px 0 8px;
+}
+
+.hor-d5-h1 {
+  margin: 14px 0 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: clamp(42px, 5.8vw, 76px);
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  color: #101c30;
+}
+
+.hor-d5-h1 span {
+  background: linear-gradient(108deg, #06265b 0%, #075bb9 55%, #04a8eb 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.hor-d5-rule {
+  width: 100%;
+  height: 1px;
+  background: #d6e4f2;
+  margin: 34px 0 30px;
+}
+
+.hor-d5-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+  gap: 44px;
+  align-items: start;
+}
+
+.hor-d5-desc {
+  margin: 0;
+  font-size: 16px;
+  line-height: 1.62;
+  color: #536982;
+  max-width: 460px;
+}
+
+.hor-d5-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.hor-d5-tab {
+  border: 1px solid #d4e2f0;
+  background: #ffffff;
+  color: #36506c;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 7px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease;
+}
+
+.hor-d5-tab:hover {
+  border-color: #075bb9;
+  color: #075bb9;
+}
+
+.hor-d5-tab.is-active {
+  background: #075bb9;
+  border-color: #075bb9;
+  color: #ffffff;
+}
+
+.hor-d5-tab-copy {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.58;
+  color: #1c3554;
+  min-height: 48px;
+}
+
+.hor-d5-col-stats {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding-left: 32px;
+  border-left: 1px solid #d6e4f2;
+}
+
+.hor-d5-stat strong {
+  display: block;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: #101c30;
+}
+
+.hor-d5-stat span {
+  font-size: 12px;
+  color: #5b7088;
+}
+
+/* =========================================================================
+   DESIGN 6: Weekly Rhythm Product Card
+   ========================================================================= */
+.hor-d6-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.hor-d6-h1 {
+  margin: 12px 0 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: clamp(38px, 4.4vw, 58px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: #101c30;
+}
+
+.hor-d6-h1 span {
+  color: #075bb9;
+}
+
+.hor-d6-tagline {
+  margin: 12px 0 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 18px;
+  font-weight: 500;
+  color: #243f5e;
+}
+
+.hor-d6-card {
+  border-radius: 26px;
+  background: #ffffff;
+  border: 1px solid #d4e3f2;
+  padding: 26px;
+  box-shadow: 0 24px 60px rgba(16, 28, 48, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.hor-d6-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e7eff7;
+}
+
+.hor-d6-card-head h3 {
+  margin: 4px 0 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 20px;
+  font-weight: 600;
+  color: #101c30;
+}
+
+.hor-d6-fee {
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  color: #075bb9;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #eef5ff;
+  border: 1px solid #cfe1f7;
+  white-space: nowrap;
+}
+
+.hor-d6-days {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.hor-d6-day-row {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 14px;
+  align-items: center;
+  padding: 13px 15px;
+  border-radius: 15px;
+  background: #f6faff;
+  border: 1px solid #e2ecf6;
+}
+
+.hor-d6-day-tag {
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  color: #075bb9;
+  background: #e5f0ff;
+  padding: 6px 0;
+  border-radius: 9px;
+  text-align: center;
+}
+
+.hor-d6-day-row strong {
+  display: block;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: #101c30;
+}
+
+.hor-d6-day-row small {
+  display: block;
+  font-size: 12.5px;
+  color: #5b7088;
+  margin-top: 2px;
+}
+
+.hor-d6-seats {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 14px;
+  border-top: 1px solid #e7eff7;
+  font-size: 13px;
+  color: #5b7088;
+}
+
+.hor-d6-seats strong {
+  color: #101c30;
+}
+
+.hor-d6-seat-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.hor-d6-seat-slot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid #b8cde3;
+  background: #ffffff;
+}
+
+.hor-d6-seat-slot.is-filled {
+  background: #075bb9;
+  border-color: #075bb9;
+}
+
+/* =========================================================================
+   DESIGN 7: Interactive Before / After Transformation Card
+   ========================================================================= */
+.hor-d7-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 48px;
+  align-items: center;
+}
+
+.hor-d7-h1 {
+  margin: 12px 0 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: clamp(38px, 4.4vw, 58px);
+  font-weight: 600;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  color: #101c30;
+}
+
+.hor-d7-h1 span {
+  color: #075bb9;
+}
+
+.hor-d7-card {
+  border-radius: 26px;
+  background: #ffffff;
+  border: 1px solid #d4e3f2;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(16, 28, 48, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.hor-d7-switch {
+  display: inline-grid;
+  grid-template-columns: auto auto;
+  padding: 4px;
+  border-radius: 999px;
+  background: #eef4fb;
+  border: 1px solid #d8e4f0;
+  width: fit-content;
+}
+
+.hor-d7-switch-btn {
+  border: none;
+  background: transparent;
+  color: #536982;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 18px;
+  border-radius: 999px;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.hor-d7-switch-btn.is-active {
+  background: #ffffff;
+  color: #101c30;
+  box-shadow: 0 4px 12px rgba(16, 28, 48, 0.09);
+}
+
+.hor-d7-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 188px;
+}
+
+.hor-d7-list li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 14px;
+  font-size: 14.5px;
+  line-height: 1.48;
+  border: 1px solid #e4edf6;
+}
+
+.hor-d7-list.is-before li {
+  background: #f8fafc;
+  color: #536982;
+}
+
+.hor-d7-list.is-after li {
+  background: #f2f8ff;
+  border-color: #cde0f6;
+  color: #101c30;
+}
+
+.hor-d7-marker {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-weight: 700;
+  font-size: 13px;
+}
+
+.hor-d7-list.is-before .hor-d7-marker {
+  background: #e9eff6;
+  color: #64748b;
+}
+
+.hor-d7-list.is-after .hor-d7-marker {
+  background: #075bb9;
+  color: #ffffff;
+}
+
+.hor-d7-card-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid #e7eff7;
+  font-size: 13px;
+  color: #5b7088;
+}
+
+.hor-d7-card-foot strong {
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  color: #101c30;
+}
+
+/* =========================================================================
+   DESIGN 8: Sculptural Calm Luxury Center
+   ========================================================================= */
+.hor-d8 {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.hor-d8-h1 {
+  margin: 8px 0 0;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: clamp(38px, 4.8vw, 62px);
+  font-weight: 600;
+  line-height: 1.03;
+  letter-spacing: -0.04em;
+  color: #101c30;
+}
+
+.hor-d8-h1 span {
+  color: #075bb9;
+}
+
+.hor-d8-sub {
+  margin: 8px 0 0;
+  font-size: 16px;
+  color: #5b7088;
+}
+
+.hor-d8-stage {
+  position: relative;
+  width: 100%;
+  display: grid;
+  grid-template-columns: 185px minmax(0, 1fr) 185px;
+  grid-template-rows: auto auto;
+  gap: 16px 28px;
+  align-items: center;
+  margin: 26px 0 24px;
+}
+
+.hor-d8-frame {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  height: 290px;
+  border-radius: 28px;
+  overflow: hidden;
+  border: 1px solid #cfe0f2;
+  background: #e6f2ff;
+  box-shadow: 0 26px 60px rgba(16, 28, 48, 0.11);
+}
+
+.hor-d8-frame img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 78%;
+  display: block;
+}
+
+.hor-d8-anchor {
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: #ffffff;
+  border: 1px solid #d9e6f3;
+  text-align: left;
+}
+
+.hor-d8-anchor.is-tl { grid-column: 1; grid-row: 1; }
+.hor-d8-anchor.is-bl { grid-column: 1; grid-row: 2; }
+.hor-d8-anchor.is-tr { grid-column: 3; grid-row: 1; }
+.hor-d8-anchor.is-br { grid-column: 3; grid-row: 2; }
+
+.hor-d8-anchor strong {
+  display: block;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  color: #101c30;
+}
+
+.hor-d8-anchor span {
+  display: block;
+  margin-top: 2px;
+  font-size: 12px;
+  color: #5b7088;
+}
+
+/* Scrollable compact switcher when showing 8 designs */
+.hor-dock {
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.hor-dock::-webkit-scrollbar {
+  display: none;
+}
+
+@media (max-width: 1024px) {
+  .hor-d5-grid,
+  .hor-d6-grid,
+  .hor-d7-grid {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .hor-d5-col-stats {
+    flex-direction: row;
+    flex-wrap: wrap;
+    gap: 28px;
+    padding-left: 0;
+    padding-top: 20px;
+    border-left: none;
+    border-top: 1px solid #d6e4f2;
+  }
+
+  .hor-d8-stage {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto auto auto;
+  }
+
+  .hor-d8-frame {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    height: 220px;
+  }
+
+  .hor-d8-anchor.is-tl { grid-column: 1; grid-row: 2; }
+  .hor-d8-anchor.is-tr { grid-column: 2; grid-row: 2; }
+  .hor-d8-anchor.is-bl { grid-column: 1; grid-row: 3; }
+  .hor-d8-anchor.is-br { grid-column: 2; grid-row: 3; }
+}
