@@ -357,7 +357,7 @@ export function HeroMotionStory({
 
                 <div className="hm-s5-actions">
                   <button type="button" className="hm-cta-primary" onClick={onJoinGym}>
-                    <span>Join Founding Batch — ₹1,499/mo</span>
+                    <span>Join Founding Batch — ₹1,999/mo</span>
                     <MoveRight size={17} />
                   </button>
                   {isHeroMode ? (
@@ -402,7 +402,7 @@ export function HeroMotionStory({
                 </div>
                 <div className="hm-s5-meta">
                   <div>
-                    <strong>₹1,499<span style={{ fontSize: 15, fontWeight: 500, color: '#466280' }}> /mo</span></strong>
+                    <strong>₹1,999<span style={{ fontSize: 15, fontWeight: 500, color: '#466280' }}> /mo</span></strong>
                     <small>Founding Membership · 3 Days a week</small>
                   </div>
                   <span className="hm-s5-guarantee">

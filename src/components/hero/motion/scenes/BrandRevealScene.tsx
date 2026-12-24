@@ -111,19 +111,10 @@ export function BrandRevealScene({
       </motion.div>
 
       <motion.p
-        className="vhm-brand-tagline"
-        initial={reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.5, delay: reducedMotion ? 0 : 0.75, ease: SMOOTH_EASE }}
-      >
-        {STAGE_COPY.brandTagline}
-      </motion.p>
-
-      <motion.p
         className="vhm-brand-final"
         initial={reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.58, delay: reducedMotion ? 0 : 1.05, ease: SMOOTH_EASE }}
+        transition={{ duration: 0.58, delay: reducedMotion ? 0 : 0.78, ease: SMOOTH_EASE }}
       >
         {STAGE_COPY.brandFinalLine}
       </motion.p>

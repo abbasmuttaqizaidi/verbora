@@ -1,7 +1,7 @@
 import { type ReactNode, useCallback, useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/react'
-import { ArrowRight, ChevronRight, Menu, X } from 'lucide-react'
+import { ArrowRight, ChevronRight, Menu, SkipForward, X } from 'lucide-react'
 import { HeroContent } from './HeroContent'
 import { HeroMotionStage } from './HeroMotionStage'
 import './hero.css'
@@ -21,6 +21,7 @@ const INTRO_NAV_LINKS = [
 
 export interface HeroSectionProps {
   onBookDemo: () => void
+  onHowItWorks?: () => void
   exploreHref?: string
   trustBar?: ReactNode
   /** Optional real SiteHeader to keep hidden during intro and animate in after all frames complete */
@@ -55,9 +56,9 @@ function IntroCornerControls({
         className="vhm-intro-skip-btn"
         onClick={onSkip}
         aria-label="Skip intro animation"
+        title="Skip intro"
       >
-        <span>Skip</span>
-        <ArrowRight size={13} strokeWidth={2.2} />
+        <SkipForward size={16} strokeWidth={2} />
       </button>
 
       <button
@@ -140,6 +141,7 @@ function IntroCornerControls({
 
 function HeroSectionInner({
   onBookDemo,
+  onHowItWorks,
   exploreHref = '/#courses',
   trustBar,
   header,
@@ -148,24 +150,36 @@ function HeroSectionInner({
   const [introComplete, setIntroComplete] = useState(reducedMotion)
   const [cameFromIntro, setCameFromIntro] = useState(false)
   const [mountStage, setMountStage] = useState(reducedMotion)
-  const [ribbonAnimating, setRibbonAnimating] = useState(false)
+  const [navRevealing, setNavRevealing] = useState(false)
 
   useEffect(() => {
     if (reducedMotion) {
       setIntroComplete(true)
       setMountStage(true)
-      setRibbonAnimating(false)
+      setNavRevealing(false)
     }
   }, [reducedMotion])
 
-  // Clear ribbon overlay class after the unfurl + melt sequence finishes
+  // Hide floating WhatsApp FAB during the clean full-page intro; restore smoothly once settled or unmounted
   useEffect(() => {
-    if (!ribbonAnimating) return
-    const timer = window.setTimeout(() => setRibbonAnimating(false), 1380)
-    return () => window.clearTimeout(timer)
-  }, [ribbonAnimating])
+    if (introComplete) {
+      document.body.classList.remove('vhm-intro-active')
+      return
+    }
+    document.body.classList.add('vhm-intro-active')
+    return () => {
+      document.body.classList.remove('vhm-intro-active')
+    }
+  }, [introComplete])
 
-  // Mount the right-side looping 4:3 stage slightly after the text glide begins
+  // Clear stagger reveal class once all navbar items have settled
+  useEffect(() => {
+    if (!navRevealing) return
+    const timer = window.setTimeout(() => setNavRevealing(false), 1150)
+    return () => window.clearTimeout(timer)
+  }, [navRevealing])
+
+  // Mount the right-side looping stage slightly after the text glide begins
   // so frame 1 of the sentence-by-sentence GPU glide stays 100% unobstructed.
   useEffect(() => {
     if (!introComplete || mountStage) return
@@ -177,25 +191,17 @@ function HeroSectionInner({
     setCameFromIntro(true)
     setIntroComplete(true)
     if (!reducedMotion) {
-      setRibbonAnimating(true)
+      setNavRevealing(true)
     }
   }, [reducedMotion])
 
   return (
     <>
-      {/* Real full navbar: hidden during intro (zero strip!), unfurls like a ribbon from the hamburger corner */}
+      {/* Real full navbar: hidden during intro (zero strip!), items stagger in left → right once complete */}
       {header && introComplete && (
         <div
-          className={`vhm-header-reveal ${ribbonAnimating ? 'is-ribbon-unfurling' : ''}`}
+          className={`vhm-header-reveal ${navRevealing ? 'is-stagger-revealing' : ''}`}
         >
-          {ribbonAnimating && (
-            <>
-              <span className="vhm-ribbon-surface" aria-hidden="true" />
-              <span className="vhm-ribbon-origin" aria-hidden="true">
-                <Menu size={18} strokeWidth={2} />
-              </span>
-            </>
-          )}
           <div className="vhm-header-content">
             {header}
           </div>
@@ -203,11 +209,12 @@ function HeroSectionInner({
       )}
 
       <section
+        id="home"
         className={`vhm-hero ${introComplete ? 'is-settled' : 'is-intro-phase'}`}
         aria-label="VERBORA Hero"
       >
         {!introComplete ? (
-          <div className="vhm-intro-shell" onClick={finishIntro}>
+          <div className="vhm-intro-shell">
             <IntroCornerControls onSkip={finishIntro} onBookDemo={onBookDemo} />
             <HeroMotionStage
               variant="intro"
@@ -221,6 +228,7 @@ function HeroSectionInner({
             <div className="vhm-container">
               <HeroContent
                 onBookDemo={onBookDemo}
+                onHowItWorks={onHowItWorks}
                 exploreHref={exploreHref}
                 glideFromCenter={cameFromIntro && !reducedMotion}
               />

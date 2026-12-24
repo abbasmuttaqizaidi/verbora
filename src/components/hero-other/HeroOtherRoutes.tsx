@@ -146,7 +146,7 @@ export function HeroOtherRoutes({ header, trustBar, onJoinGym }: HeroOtherRoutes
                   </p>
                   <div className="hor-d1-actions">
                     <button type="button" className="hor-btn-primary" onClick={onJoinGym}>
-                      <span>Join Founding Batch — ₹1,499/mo</span>
+                      <span>Join Founding Batch — ₹1,999/mo</span>
                       <ArrowRight size={15} />
                     </button>
                     <a href="/#courses" className="hor-btn-secondary">
@@ -217,7 +217,7 @@ export function HeroOtherRoutes({ header, trustBar, onJoinGym }: HeroOtherRoutes
                 </p>
                 <div className="hor-d1-actions">
                   <button type="button" className="hor-btn-primary" onClick={onJoinGym}>
-                    <span>Reserve Your Seat — ₹1,499/mo</span>
+                    <span>Reserve Your Seat — ₹1,999/mo</span>
                     <ArrowRight size={15} />
                   </button>
                   <a href="/#courses" className="hor-btn-secondary">
@@ -232,7 +232,7 @@ export function HeroOtherRoutes({ header, trustBar, onJoinGym }: HeroOtherRoutes
                     <span className="hor-bento-kicker">Weekly Session Rhythm</span>
                     <h3>How every batch trains</h3>
                   </div>
-                  <span className="hor-d6-fee">₹1,499/mo</span>
+                  <span className="hor-d6-fee">₹1,999/mo</span>
                 </div>
 
                 <div className="hor-d6-days">
@@ -328,7 +328,7 @@ export function HeroOtherRoutes({ header, trustBar, onJoinGym }: HeroOtherRoutes
 
                 <div className="hor-d7-card-foot">
                   <span>3 Days / Week · 6–8 Members / Batch</span>
-                  <strong>₹1,499 / month</strong>
+                  <strong>₹1,999 / month</strong>
                 </div>
               </div>
             </section>
@@ -361,7 +361,7 @@ export function HeroOtherRoutes({ header, trustBar, onJoinGym }: HeroOtherRoutes
                 </div>
 
                 <div className="hor-d8-anchor is-bl">
-                  <strong>₹1,499 / mo</strong>
+                  <strong>₹1,999 / mo</strong>
                   <span>Founding membership</span>
                 </div>
                 <div className="hor-d8-anchor is-br">
@@ -431,7 +431,7 @@ export function HeroOtherRoutes({ header, trustBar, onJoinGym }: HeroOtherRoutes
                 <button type="button" className="hor-bento-tile is-accent" onClick={onJoinGym}>
                   <span className="hor-bento-kicker">Founding Batch</span>
                   <div className="hor-bento-tile-row">
-                    <strong>₹1,499 / mo</strong>
+                    <strong>₹1,999 / mo</strong>
                     <ArrowUpRight size={20} />
                   </div>
                   <small>Reserve your seat today</small>
@@ -453,7 +453,7 @@ export function HeroOtherRoutes({ header, trustBar, onJoinGym }: HeroOtherRoutes
               </p>
               <div className="hor-d2-actions">
                 <button type="button" className="hor-btn-primary" onClick={onJoinGym}>
-                  <span>Reserve Your Seat — ₹1,499/mo</span>
+                  <span>Reserve Your Seat — ₹1,999/mo</span>
                   <ArrowRight size={15} />
                 </button>
                 <a href="/#courses" className="hor-btn-secondary">
@@ -554,7 +554,7 @@ export function HeroOtherRoutes({ header, trustBar, onJoinGym }: HeroOtherRoutes
                   <div className="hor-d3-cell">
                     <span className="hor-d3-num">03</span>
                     <div>
-                      <strong>₹1,499 / Month</strong>
+                      <strong>₹1,999 / Month</strong>
                       <small>Founding membership for a practical speaking community.</small>
                     </div>
                   </div>
@@ -597,7 +597,7 @@ export function HeroOtherRoutes({ header, trustBar, onJoinGym }: HeroOtherRoutes
 
                   <div className="hor-d4-meta-row">
                     <div className="hor-d4-price">
-                      <strong>₹1,499</strong>
+                      <strong>₹1,999</strong>
                       <span>/ month</span>
                     </div>
                     <button type="button" className="hor-btn-primary" onClick={onJoinGym}>

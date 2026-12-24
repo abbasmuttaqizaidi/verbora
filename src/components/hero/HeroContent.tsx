@@ -1,12 +1,14 @@
 import { useLayoutEffect, useRef, useState } from 'react'
+import { Link } from '@tanstack/react-router'
 import { motion } from 'motion/react'
-import { ArrowRight } from 'lucide-react'
-import { HERO_STATIC_COPY } from './motion/motion.config'
+import { ArrowRight, Play, Trophy } from 'lucide-react'
+import { HERO_STATIC_COPY, STAGE_COPY } from './motion/motion.config'
 
 const GLIDE_EASE = [0.16, 1, 0.3, 1] as const
 
 interface HeroContentProps {
   onBookDemo: () => void
+  onHowItWorks?: () => void
   exploreHref?: string
   /** Centered display when rendered as the final full-page intro frame */
   centered?: boolean
@@ -44,7 +46,7 @@ function useCenterShiftX(active: boolean) {
  * sentence-by-sentence shift from center → left column runs silky-smooth at 60–120fps.
  */
 export function HeroContent({
-  onBookDemo,
+  onHowItWorks,
   exploreHref = '/#courses',
   centered = false,
   glideFromCenter = false,
@@ -120,15 +122,47 @@ export function HeroContent({
         className="vhm-cta-row"
         {...getProps(3, 0.52, 0.24)}
       >
-        <button type="button" className="vhm-btn-primary" onClick={onBookDemo}>
+        <Link to="/contest" className="vhm-btn-primary">
+          <Trophy size={15} strokeWidth={2} />
           <span>{HERO_STATIC_COPY.primaryCta}</span>
           <ArrowRight size={16} strokeWidth={2.2} />
-        </button>
+        </Link>
 
         <a href={exploreHref} className="vhm-btn-secondary">
           <span>{HERO_STATIC_COPY.secondaryCta}</span>
         </a>
       </motion.div>
+
+      {!centered && (
+        <motion.div
+          className="vhm-meta-row"
+          initial={glideFromCenter ? { opacity: 0, y: 8 } : false}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.48, delay: glideFromCenter ? 0.46 : 0, ease: GLIDE_EASE }}
+        >
+          <a href="/#communication-gym" className="vhm-docked-price-caption">
+            <span className="vhm-caption-name">{STAGE_COPY.programsHeading}</span>
+            <span className="vhm-caption-sep" aria-hidden="true">·</span>
+            <strong className="vhm-caption-price">
+              {STAGE_COPY.gymPrice}
+              <span> {STAGE_COPY.gymPriceUnit}</span>
+            </strong>
+            <ArrowRight size={13} strokeWidth={2.2} className="vhm-caption-arrow" aria-hidden="true" />
+          </a>
+
+          {onHowItWorks && (
+            <button
+              type="button"
+              className="vhm-video-icon-btn"
+              onClick={onHowItWorks}
+              aria-label="How It Works — Watch video"
+              title="How It Works"
+            >
+              <Play size={13} fill="currentColor" strokeWidth={1.8} />
+            </button>
+          )}
+        </motion.div>
+      )}
     </div>
   )
 }

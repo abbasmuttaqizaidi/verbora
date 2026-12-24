@@ -48,7 +48,7 @@ function ExpressGlyph() {
             width="3"
             height={bar.h}
             rx="1.5"
-            fill="#2563EB"
+            fill="#075bb9"
             initial={{ scaleY: 0.2, opacity: 0.4 }}
             animate={{ scaleY: [0.3, 1, 0.72], opacity: 1 }}
             transition={{
@@ -71,7 +71,7 @@ function GrowGlyph() {
       <svg width="42" height="22" viewBox="0 0 42 22" fill="none">
         <motion.path
           d="M2 18L14 11L23 14L39 4"
-          stroke="#2563EB"
+          stroke="#075bb9"
           strokeWidth="2.4"
           strokeLinecap="round"
           strokeLinejoin="round"
@@ -109,8 +109,8 @@ export function PhilosophyCard({ item, index, isActive = false }: PhilosophyCard
         <motion.span
           key={`ripple-${item.id}`}
           className="vhm-philosophy-ripple"
-          initial={{ opacity: 0.55, scale: 0.88 }}
-          animate={{ opacity: 0, scale: 1.12 }}
+          initial={{ opacity: 0.55, scale: 0.94 }}
+          animate={{ opacity: 0, scale: 1.045 }}
           transition={{ duration: 0.55, ease: SMOOTH_EASE }}
           aria-hidden="true"
         />
@@ -121,8 +121,10 @@ export function PhilosophyCard({ item, index, isActive = false }: PhilosophyCard
         {item.id === 'express' && <ExpressGlyph />}
         {item.id === 'grow' && <GrowGlyph />}
       </div>
-      <h3>{item.title}</h3>
-      <p>{item.description}</p>
+      <div className="vhm-philosophy-card-copy">
+        <h3>{item.title}</h3>
+        <p>{item.description}</p>
+      </div>
     </motion.div>
   )
 }

@@ -29,7 +29,7 @@ export const HERO_STATIC_COPY = {
   headline: 'Your voice changes everything.',
   description:
     'Build the confidence to speak, express and grow with practical communication training designed for real life.',
-  primaryCta: 'Book a Free Demo',
+  primaryCta: 'Join Contest',
   secondaryCta: 'Explore Programs',
 } as const
 
@@ -46,6 +46,8 @@ export const STAGE_COPY = {
   programsHeading: 'Communication Gym',
   gymEyebrow: 'INTRODUCING',
   gymTagline: 'Speak. Debate. Role-play. Grow.',
+  gymPrice: '₹1,999',
+  gymPriceUnit: '/ month',
   brandTagline: 'SPEAK · EXPRESS · GROW',
   brandFinalLine: 'Your voice. Your possibilities.',
 } as const

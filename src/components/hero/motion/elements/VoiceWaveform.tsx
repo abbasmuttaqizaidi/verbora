@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { motion, useTransform, type MotionValue } from 'motion/react'
 
 interface VoiceWaveformProps {
@@ -34,16 +35,16 @@ function WaveBar({
 }: WaveBarProps) {
   const half = (total - 1) / 2
   const normDist = half > 0 ? Math.abs(index - half) / half : 0
-  // Smooth symmetrical bell envelope
-  const envelope = Math.pow(Math.max(0.14, Math.cos(normDist * Math.PI * 0.48)), 1.45)
+  // Smooth symmetrical bell envelope with more expressive center peak
+  const envelope = Math.pow(Math.max(0.12, Math.cos(normDist * Math.PI * 0.49)), 1.25)
 
   const scaleY = useTransform(elapsedMV, ms => {
-    const t = ms * 0.0046
+    const t = ms * 0.0048
     const wave =
-      0.5 +
-      0.32 * Math.sin(t + index * 0.52) +
-      0.18 * Math.cos(t * 0.72 - index * 0.34)
-    const minScale = 0.14
+      0.52 +
+      0.32 * Math.sin(t + index * 0.54) +
+      0.16 * Math.cos(t * 0.78 - index * 0.36)
+    const minScale = 0.1
     const target = minScale + envelope * Math.max(0.08, wave) * amplitude
     return Math.max(minScale, Math.min(1, target))
   })
@@ -77,16 +78,15 @@ export function VoiceWaveform({
   className,
   layoutId,
 }: VoiceWaveformProps) {
+  const gradId = `vhm-wave-${useId().replace(/:/g, '')}`
   const gap = 8
   const width = (bars - 1) * gap + 4
   const centerY = height / 2
-  const maxBarHeight = height - 8
-  const fill =
-    tone === 'bright'
-      ? '#60A5FA'
-      : tone === 'navy'
-        ? '#2563EB'
-        : '#A8D8FF'
+  const maxBarHeight = height - 6
+  const stopStart = tone === 'bright' ? '#04a8eb' : tone === 'navy' ? '#06265b' : '#7dd3fc'
+  const stopMid = tone === 'bright' ? '#38bdf8' : tone === 'navy' ? '#075bb9' : '#38bdf8'
+  const stopEnd = tone === 'bright' ? '#7dd3fc' : tone === 'navy' ? '#04a8eb' : '#93c5fd'
+  const fill = `url(#${gradId})`
 
   return (
     <motion.div
@@ -101,6 +101,13 @@ export function VoiceWaveform({
         fill="none"
         preserveAspectRatio="xMidYMid meet"
       >
+        <defs>
+          <linearGradient id={gradId} x1="0" y1="0" x2={width} y2="0" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor={stopStart} stopOpacity="0.72" />
+            <stop offset="50%" stopColor={stopMid} stopOpacity="1" />
+            <stop offset="100%" stopColor={stopEnd} stopOpacity="0.72" />
+          </linearGradient>
+        </defs>
         {Array.from({ length: bars }).map((_, index) => (
           <WaveBar
             key={index}

@@ -195,7 +195,7 @@ export function HeroVoiceSearchModal({
         id: 'action-comm-gym',
         kind: 'action',
         title: 'VERBORA Communication Gym',
-        subtitle: 'Live speaking community · 3 days a week · ₹1,499/month',
+        subtitle: 'Live speaking community · 3 days a week · ₹1,999/month',
         badge: 'Membership',
         Icon: Dumbbell,
         keywords: 'communication gym debate role play speaking club daily practice membership',

@@ -303,7 +303,7 @@ function DemoForm({
         time_slot: values.time_slot || undefined,
         source: isCommGymMode ? 'comm-gym' : (inModal ? 'popup-modal' : 'floating-card'),
         notes: isCommGymMode
-          ? 'Joined via Communication Gym section CTA (₹1,499/Month).'
+          ? 'Joined via Communication Gym section CTA (₹1,999/Month).'
           : undefined,
         status: 'new',
       })
@@ -341,7 +341,7 @@ function DemoForm({
         {isCommGymMode ? (
           <>
             <h2>Join the <span>Communication Gym</span></h2>
-            <p>₹1,499/Month · 3 days a week · Limited to 8 members per batch.</p>
+            <p>₹1,999/Month · 3 days a week · Limited to 8 members per batch.</p>
           </>
         ) : (
           <>
@@ -406,7 +406,7 @@ function DemoForm({
                   }}
                 >
                   <Dumbbell size={17} />
-                  <span>Communication Gym (₹1,499/mo)</span>
+                  <span>Communication Gym (₹1,999/mo)</span>
                 </div>
               </div>
             ) : (
@@ -2435,7 +2435,7 @@ function CommGymDetailsModal({
 
           <div className="comm-gym-modal-price-row">
             <div>
-              <strong>₹1,499 <span>/ month</span></strong>
+              <strong>₹1,999 <span>/ month</span></strong>
               <small>3 Days a week · 6-8 Members per Batch</small>
             </div>
             <button
@@ -2559,7 +2559,7 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
 
                 <div className="comm-gym-mobile-bottom">
                   <div className="comm-gym-mobile-price">
-                    <strong>₹1,499<span>/mo</span></strong>
+                    <strong>₹1,999<span>/mo</span></strong>
                     <small>Founding Batch · Limited Seats</small>
                   </div>
                   <button type="button" className="comm-gym-mobile-join-btn" onClick={onJoinGym}>
@@ -2584,7 +2584,7 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
                   <div className="comm-gym-membership-copy">
                     <span className="comm-gym-membership-kicker">FOUNDING MEMBERSHIP</span>
                     <div className="comm-gym-membership-price">
-                      <strong>₹1,499</strong>
+                      <strong>₹1,999</strong>
                       <span>/ month</span>
                     </div>
                     <p className="comm-gym-membership-meta">
@@ -3050,6 +3050,7 @@ function HeroBottomTrustBar() {
 function LandingPage() {
   const [modalOpen, setModalOpen] = useState(false)
   const [modalMode, setModalMode] = useState<'demo' | 'comm-gym'>('demo')
+  const [howItWorksOpen, setHowItWorksOpen] = useState(false)
 
   const showDemo = () => {
     setModalMode('demo')
@@ -3060,7 +3061,7 @@ function LandingPage() {
     setModalOpen(true)
   }
 
-  // Defer auto-popup so the opening hero story settles cleanly without interruption
+  // Defer auto-popup so the opening hero intro + transition settle cleanly without interruption
   useEffect(() => {
     if (isPopupOnCooldown()) return
 
@@ -3069,7 +3070,7 @@ function LandingPage() {
         setModalMode('demo')
         setModalOpen(true)
       }
-    }, 16000)
+    }, 22000)
 
     return () => window.clearTimeout(timer)
   }, [])
@@ -3081,20 +3082,14 @@ function LandingPage() {
 
   return (
     <>
-      <SiteHeader onDemo={showDemo} />
       <main>
-        <Hero />
-        {/* Book Free Demo floating card / button commented out as per instructions */}
-        {/*
-        {formOpen ? (
-          <div className="floating-demo" ref={formRef}>
-            <button className="floating-close" aria-label="Close free demo form" onClick={() => setFormOpen(false)}><X size={17} /></button>
-            <DemoForm />
-          </div>
-        ) : (
-          <button className="floating-reopen" onClick={showDemo}><CalendarDays size={18} />Book Free Demo</button>
-        )}
-        */}
+        <HeroSection
+          header={<SiteHeader onDemo={showDemo} />}
+          onBookDemo={showDemo}
+          onHowItWorks={() => setHowItWorksOpen(true)}
+          exploreHref="/#courses"
+          trustBar={<HeroBottomTrustBar />}
+        />
         <div className="content-shell without-demo">
           <CoursesSection />
           <PlacementsSection />
@@ -3106,6 +3101,7 @@ function LandingPage() {
       </main>
       <SiteFooter onDemo={showDemo} />
       <DemoModal open={modalOpen} onClose={handleCloseModal} mode={modalMode} />
+      <HowItWorksVideoModal open={howItWorksOpen} onClose={() => setHowItWorksOpen(false)} />
     </>
   )
 }
@@ -7904,7 +7900,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                       const waUrl = cleanPhone
                         ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
                             isGymLead
-                              ? `Hi ${lead.name}, thank you for applying to the VERBORA Communication Gym (₹1,499/Month)! When would be a good time to share batch timings and get you started?`
+                              ? `Hi ${lead.name}, thank you for applying to the VERBORA Communication Gym (₹1,999/Month)! When would be a good time to share batch timings and get you started?`
                               : isContest
                                 ? `Hi ${lead.name}, thank you for registering for the VERBORA Speaking Contest!${lead.time_slot ? ` Your preferred slot is ${lead.time_slot}.` : ''} We will share your round details shortly.`
                                 : lead.lead_type === 'demo-booking'
@@ -11104,6 +11100,7 @@ function ExperienceRoutePage() {
 
 function HeroPreviewRoutePage() {
   const [modalOpen, setModalOpen] = useState(false)
+  const [howItWorksOpen, setHowItWorksOpen] = useState(false)
 
   return (
     <>
@@ -11111,11 +11108,13 @@ function HeroPreviewRoutePage() {
         <HeroSection
           header={<SiteHeader onDemo={() => setModalOpen(true)} />}
           onBookDemo={() => setModalOpen(true)}
+          onHowItWorks={() => setHowItWorksOpen(true)}
           exploreHref="/#courses"
           trustBar={<HeroBottomTrustBar />}
         />
       </main>
       <DemoModal open={modalOpen} onClose={() => setModalOpen(false)} mode="demo" />
+      <HowItWorksVideoModal open={howItWorksOpen} onClose={() => setHowItWorksOpen(false)} />
     </>
   )
 }

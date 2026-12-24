@@ -87,7 +87,7 @@ export function ProgramsScene({ elapsedMV }: ProgramsSceneProps) {
               animate={{ opacity: 1, y: '0%' }}
               transition={{ duration: 0.46, delay: 0.08, ease: SMOOTH_EASE }}
             >
-              Communication&nbsp;
+              Communication
             </motion.span>
           </span>
           <motion.span
@@ -136,6 +136,16 @@ export function ProgramsScene({ elapsedMV }: ProgramsSceneProps) {
             </motion.span>
           ))}
         </p>
+
+        <motion.div
+          className="vhm-gym-price"
+          initial={{ opacity: 0, y: 10, scale: 0.94 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ ...SOFT_SPRING, delay: 0.62 }}
+        >
+          <strong>{STAGE_COPY.gymPrice}</strong>
+          <span>{STAGE_COPY.gymPriceUnit}</span>
+        </motion.div>
       </motion.div>
     </div>
   )

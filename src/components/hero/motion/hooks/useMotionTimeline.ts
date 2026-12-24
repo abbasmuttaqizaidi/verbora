@@ -7,6 +7,7 @@ import { usePageVisibility } from './usePageVisibility'
 interface UseMotionTimelineOptions {
   isInViewport: boolean
   reducedMotion: boolean
+  isHoverPaused?: boolean
   /** When set, fires once when the timeline reaches the end of Scene 06 instead of looping immediately */
   onSequenceComplete?: () => void
   completeAtMs?: number
@@ -37,6 +38,7 @@ export interface MotionTimelineController {
 export function useMotionTimeline({
   isInViewport,
   reducedMotion,
+  isHoverPaused = false,
   onSequenceComplete,
   completeAtMs = 19550,
 }: UseMotionTimelineOptions): MotionTimelineController {
@@ -61,6 +63,7 @@ export function useMotionTimeline({
 
   const shouldRun =
     !isUserPaused &&
+    !isHoverPaused &&
     isInViewport &&
     isTabVisible &&
     (!reducedMotion || hasStartedManualPlayback)

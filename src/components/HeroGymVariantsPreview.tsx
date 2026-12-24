@@ -229,7 +229,7 @@ export function HeroGymVariantsPreview({
                       <p>Speak. Debate. Role-play. Grow.</p>
                     </div>
                     <div className="hp-a-price-chip">
-                      <strong>₹1,499</strong>
+                      <strong>₹1,999</strong>
                       <small>/ month</small>
                     </div>
                   </div>
@@ -325,7 +325,7 @@ export function HeroGymVariantsPreview({
                     <small>3 Days/Week · 6–8 Members · Live Debates</small>
                   </div>
                   <div className="hp-b-mini-price">
-                    <strong>₹1,499</strong>
+                    <strong>₹1,999</strong>
                     <span>/month →</span>
                   </div>
                 </button>
@@ -378,7 +378,7 @@ export function HeroGymVariantsPreview({
 
                 <div className="hp-btn-row">
                   <button type="button" className="hp-btn-primary" onClick={onJoinGym}>
-                    <span>Join Founding Batch — ₹1,499/mo</span>
+                    <span>Join Founding Batch — ₹1,999/mo</span>
                     <MoveRight size={16} />
                   </button>
                   <a href="/#courses" className="hp-btn-secondary">
@@ -416,7 +416,7 @@ export function HeroGymVariantsPreview({
                       <strong>Founding Membership</strong>
                       <span>A Practical Speaking Community for Life</span>
                     </div>
-                    <strong style={{ fontSize: 22 }}>₹1,499/mo</strong>
+                    <strong style={{ fontSize: 22 }}>₹1,999/mo</strong>
                   </div>
                 </div>
 

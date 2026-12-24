@@ -49,12 +49,14 @@ export function MotionTimeline({
       {/* Continuous smooth background theme crossfade */}
       <motion.div
         className="vhm-stage-bg is-light"
+        initial={{ opacity: showNavyBg ? 0 : 1 }}
         animate={{ opacity: showNavyBg ? 0 : 1 }}
         transition={{ duration: 0.65, ease: SMOOTH_EASE }}
         aria-hidden="true"
       />
       <motion.div
         className="vhm-stage-bg is-navy"
+        initial={{ opacity: showNavyBg ? 1 : 0 }}
         animate={{ opacity: showNavyBg ? 1 : 0 }}
         transition={{ duration: 0.65, ease: SMOOTH_EASE }}
         aria-hidden="true"
