@@ -29,6 +29,8 @@ const STUDENT_RATING_COLUMNS =
 const SLOT_RULE_COLUMNS =
   'id,created_at,start_date,end_date,start_time,end_time,repeat_type,weekdays,label,is_active'
 const SLOT_EXCEPTION_COLUMNS = 'id,created_at,rule_id,exception_date'
+const OFFERS_COLUMNS =
+  'id,updated_at,is_active,offer_mode,global_discount_percent,selected_course_ids,single_course_id,custom_headline,comm_gym_offer_active,comm_gym_discount_percent,comm_gym_monthly_price,comm_gym_original_price,comm_gym_badge_text,comm_gym_title,comm_gym_subtitle'
 
 async function fetchSupabaseTable(pathAndQuery: string) {
   const response = await fetch(`${SUPABASE_URL}/rest/v1/${pathAndQuery}`, {
@@ -176,6 +178,17 @@ async function fetchSlotSchedule() {
   }
 }
 
+async function fetchOffersConfig() {
+  try {
+    const rows = await fetchSupabaseTable(
+      `offers_config?select=${OFFERS_COLUMNS}&id=eq.active-offers&limit=1`
+    )
+    return Array.isArray(rows) ? rows[0] || null : null
+  } catch {
+    return null
+  }
+}
+
 export default async function handler(req: any, res: any) {
   if (req.method !== 'GET') {
     return res.status(405).json({ error: 'Method Not Allowed' })
@@ -183,7 +196,7 @@ export default async function handler(req: any, res: any) {
 
   try {
     const fresh = req.query?.fresh === '1'
-    const [courses, testimonials, trainerProfile, contestConfig, studentRatingImages, slotSchedule] = await Promise.all([
+    const [courses, testimonials, trainerProfile, contestConfig, studentRatingImages, slotSchedule, offersConfig] = await Promise.all([
       fetchVisibleCourses(),
       fetchSupabaseTable(
         `testimonials?select=${TESTIMONIAL_COLUMNS}&is_active=eq.true&order=display_order.asc,created_at.desc`
@@ -192,13 +205,14 @@ export default async function handler(req: any, res: any) {
       fetchContestConfig(),
       fetchStudentRatingImages(),
       fetchSlotSchedule(),
+      fetchOffersConfig(),
     ])
 
     res.setHeader(
       'Cache-Control',
       fresh ? 'no-store' : 'public, s-maxage=60, stale-while-revalidate=300'
     )
-    return res.status(200).json({ courses, testimonials, trainerProfile, contestConfig, studentRatingImages, slotSchedule })
+    return res.status(200).json({ courses, testimonials, trainerProfile, contestConfig, studentRatingImages, slotSchedule, offersConfig })
   } catch (error: any) {
     console.error('Error in /api/home-data:', error)
     return res.status(500).json({ error: error?.message || 'Failed to load home data' })

@@ -4,9 +4,14 @@ import { AnimatePresence, motion, MotionConfig, useReducedMotion } from 'motion/
 import { ArrowRight, ChevronRight, Menu, SkipForward, X } from 'lucide-react'
 import { HeroContent } from './HeroContent'
 import { HeroMotionStage } from './HeroMotionStage'
+import { HeroOfferBrief, type OfferCourseSummary } from '../OffersSection'
+import type { OffersConfig } from '../../types/database'
 import './hero.css'
 
 const GLIDE_EASE = [0.16, 1, 0.3, 1] as const
+
+// Resets on full browser reload; stays true across SPA navigation within the same page load.
+let hasVisitedHomeIntroOnLoad = false
 
 const INTRO_NAV_LINKS = [
   { label: 'Home', to: '/' },
@@ -26,6 +31,9 @@ export interface HeroSectionProps {
   trustBar?: ReactNode
   /** Optional real SiteHeader to keep hidden during intro and animate in after all frames complete */
   header?: ReactNode
+  courses?: OfferCourseSummary[]
+  offersConfig?: OffersConfig
+  onOpenOffers?: () => void
 }
 
 function IntroCornerControls({
@@ -145,12 +153,28 @@ function HeroSectionInner({
   exploreHref = '/#courses',
   trustBar,
   header,
+  courses = [],
+  offersConfig,
+  onOpenOffers,
 }: HeroSectionProps) {
   const reducedMotion = Boolean(useReducedMotion())
-  const [introComplete, setIntroComplete] = useState(reducedMotion)
+  const skipIntroInitially = reducedMotion || hasVisitedHomeIntroOnLoad
+  const [introComplete, setIntroComplete] = useState(skipIntroInitially)
   const [cameFromIntro, setCameFromIntro] = useState(false)
-  const [mountStage, setMountStage] = useState(reducedMotion)
+  const [mountStage, setMountStage] = useState(skipIntroInitially)
   const [navRevealing, setNavRevealing] = useState(false)
+
+  useEffect(() => {
+    const mountedAt = Date.now()
+    return () => {
+      const path = typeof window !== 'undefined' ? window.location.pathname : '/'
+      const isHomePath = path === '/' || path === '/home'
+      // Avoid flipping on React StrictMode's synchronous initial double-mount on Home
+      if (!isHomePath || Date.now() - mountedAt > 120) {
+        hasVisitedHomeIntroOnLoad = true
+      }
+    }
+  }, [])
 
   useEffect(() => {
     if (reducedMotion) {
@@ -188,6 +212,7 @@ function HeroSectionInner({
   }, [introComplete, mountStage])
 
   const finishIntro = useCallback(() => {
+    hasVisitedHomeIntroOnLoad = true
     setCameFromIntro(true)
     setIntroComplete(true)
     if (!reducedMotion) {
@@ -225,6 +250,14 @@ function HeroSectionInner({
           </div>
         ) : (
           <div className="vhm-settled-shell">
+            {onOpenOffers && (
+              <HeroOfferBrief
+                courses={courses}
+                offersConfig={offersConfig}
+                onOpenOffers={onOpenOffers}
+              />
+            )}
+
             <div className="vhm-container">
               <HeroContent
                 onBookDemo={onBookDemo}
@@ -237,7 +270,7 @@ function HeroSectionInner({
                 {mountStage && (
                   <motion.div
                     className="vhm-docked-stage-wrap"
-                    initial={{ opacity: 0, x: 32, scale: 0.97 }}
+                    initial={cameFromIntro && !reducedMotion ? { opacity: 0, x: 32, scale: 0.97 } : false}
                     animate={{ opacity: 1, x: 0, scale: 1 }}
                     transition={{ duration: 0.72, ease: GLIDE_EASE }}
                   >

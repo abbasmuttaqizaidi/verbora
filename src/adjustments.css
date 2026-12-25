@@ -934,6 +934,44 @@ footer.site-footer .brand.brand-compact .brand-copy small {
   box-shadow: 0 4px 12px rgba(6, 38, 86, 0.12);
 }
 
+.course-card-offer-badge {
+  position: absolute;
+  top: 11px;
+  right: 11px;
+  z-index: 3;
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #ffffff;
+  background: linear-gradient(135deg, #075bb9 0%, #0284c7 100%);
+  border: 1px solid rgba(255, 255, 255, 0.25);
+  box-shadow: 0 4px 12px rgba(7, 91, 185, 0.28);
+}
+
+.course-card-footer-price {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.course-card-footer-price strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #071d46;
+}
+
+.course-card-footer-price del {
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  text-decoration: line-through;
+}
+
 /* Clean bright white card body */
 .course-card-body {
   padding: 13px 14px 14px;
@@ -13683,6 +13721,41 @@ section.comm-gym-section {
   box-sizing: border-box;
 }
 
+.comm-gym-offer-ribbon {
+  position: absolute;
+  top: 24px;
+  left: -46px;
+  z-index: 4;
+  width: 172px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transform: rotate(-45deg);
+  background: linear-gradient(135deg, #dc2626 0%, #ef4444 50%, #b91c1c 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.35);
+  border-bottom: 1px solid rgba(127, 29, 29, 0.45);
+  box-shadow: 0 8px 20px rgba(185, 28, 28, 0.34);
+  pointer-events: none;
+}
+
+.comm-gym-offer-ribbon span {
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #ffffff;
+  white-space: nowrap;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+}
+
+@media (max-width: 1460px) {
+  section.comm-gym-section.has-offer .comm-gym-header-copy {
+    padding-left: 42px;
+  }
+}
+
 .comm-gym-ambient {
   position: absolute;
   inset: 0;
@@ -14094,6 +14167,14 @@ section.comm-gym-section {
   color: #3b5878;
 }
 
+.comm-gym-price-strike {
+  margin-left: 6px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #94a3b8;
+  text-decoration: line-through;
+}
+
 .comm-gym-membership-meta {
   margin: 2px 0 0;
   font-size: 11.5px;
@@ -14228,6 +14309,22 @@ section.comm-gym-section {
   section.comm-gym-section {
     padding: 22px 14px 26px;
     scroll-margin-top: 74px;
+  }
+
+  .comm-gym-offer-ribbon {
+    top: 15px;
+    left: -38px;
+    width: 136px;
+    height: 24px;
+  }
+
+  .comm-gym-offer-ribbon span {
+    font-size: 9px;
+    letter-spacing: 0.06em;
+  }
+
+  section.comm-gym-section.has-offer .comm-gym-mobile-hero-copy {
+    padding-left: 24px;
   }
 
   .comm-gym-card {

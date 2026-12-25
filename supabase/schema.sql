@@ -560,7 +560,47 @@ BEGIN
   END IF;
 END $$;
 
--- 9. Schema-level grants for anon and authenticated roles
+-- 9. Create Offers Config Table (single-row admin-managed offers configuration)
+CREATE TABLE IF NOT EXISTS public.offers_config (
+  id TEXT PRIMARY KEY DEFAULT 'active-offers',
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT timezone('utc'::text, now()),
+  is_active BOOLEAN NOT NULL DEFAULT true,
+  offer_mode TEXT NOT NULL DEFAULT 'auto' CHECK (offer_mode IN ('auto', 'all-courses', 'selected-courses', 'single-course', 'comm-gym')),
+  global_discount_percent NUMERIC NOT NULL DEFAULT 20,
+  selected_course_ids JSONB NOT NULL DEFAULT '[]'::jsonb,
+  single_course_id TEXT NOT NULL DEFAULT 'spoken-english',
+  custom_headline TEXT NOT NULL DEFAULT '',
+  comm_gym_offer_active BOOLEAN NOT NULL DEFAULT false,
+  comm_gym_discount_percent NUMERIC NOT NULL DEFAULT 0,
+  comm_gym_monthly_price NUMERIC NOT NULL DEFAULT 1999,
+  comm_gym_original_price NUMERIC NOT NULL DEFAULT 0,
+  comm_gym_badge_text TEXT NOT NULL DEFAULT 'Founding Offer',
+  comm_gym_title TEXT NOT NULL DEFAULT 'Communication Gym Membership',
+  comm_gym_subtitle TEXT NOT NULL DEFAULT 'Role-plays, debates & live feedback 3 days/week in small 8-member cohorts.'
+);
+
+ALTER TABLE public.offers_config ENABLE ROW LEVEL SECURITY;
+
+DROP POLICY IF EXISTS "Allow public read offers_config" ON public.offers_config;
+CREATE POLICY "Allow public read offers_config"
+  ON public.offers_config
+  FOR SELECT
+  TO anon, authenticated
+  USING (true);
+
+DROP POLICY IF EXISTS "Allow anon and auth manage offers_config" ON public.offers_config;
+CREATE POLICY "Allow anon and auth manage offers_config"
+  ON public.offers_config
+  FOR ALL
+  TO anon, authenticated
+  USING (true)
+  WITH CHECK (true);
+
+INSERT INTO public.offers_config (id)
+VALUES ('active-offers')
+ON CONFLICT (id) DO NOTHING;
+
+-- 10. Schema-level grants for anon and authenticated roles
 GRANT USAGE ON SCHEMA public TO anon, authenticated;
 GRANT ALL ON TABLE public.leads TO anon, authenticated;
 GRANT ALL ON TABLE public.testimonials TO anon, authenticated;
@@ -571,6 +611,7 @@ GRANT ALL ON TABLE public.contest_entries TO anon, authenticated, service_role;
 GRANT ALL ON TABLE public.student_rating_images TO anon, authenticated, service_role;
 GRANT ALL ON TABLE public.slot_rules TO anon, authenticated, service_role;
 GRANT ALL ON TABLE public.slot_exceptions TO anon, authenticated, service_role;
+GRANT ALL ON TABLE public.offers_config TO anon, authenticated, service_role;
 GRANT ALL ON ALL SEQUENCES IN SCHEMA public TO anon, authenticated;
 
 -- 10. Reload PostgREST schema cache

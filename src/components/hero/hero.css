@@ -590,6 +590,10 @@ body.vhm-intro-active .whatsapp-floating-wrap {
   max-width: 460px;
 }
 
+.vhm-desc-mobile {
+  display: none;
+}
+
 .vhm-cta-row {
   display: flex;
   align-items: center;
@@ -1577,43 +1581,71 @@ body.vhm-intro-active .whatsapp-floating-wrap {
   }
 }
 
-@media (max-width: 540px) {
+@media (max-width: 640px) {
   .vhm-header-reveal {
     height: 78px;
   }
 
   .vhm-hero.is-settled {
-    padding: 86px 0 96px;
+    padding: 84px 0 36px;
   }
 
   .vhm-settled-shell {
-    gap: 20px;
+    gap: 14px;
   }
 
   .vhm-container {
     padding: 0 16px;
-    gap: 16px;
+    gap: 12px;
   }
 
   .vhm-trust-container {
     padding: 0 16px;
   }
 
-  .vhm-eyebrow {
-    font-size: 11px;
-    letter-spacing: 0.12em;
+  .vhm-hero.is-settled .vhm-content {
+    display: contents;
+  }
+
+  .vhm-hero.is-settled .vhm-eyebrow {
+    display: none;
   }
 
   .vhm-headline {
     margin-top: 10px;
-    font-size: clamp(29px, 8vw, 36px);
+    font-size: clamp(27px, 7.6vw, 34px);
     line-height: 1.08;
+  }
+
+  .vhm-hero.is-settled .vhm-headline {
+    order: 1;
+    margin-top: 2px;
   }
 
   .vhm-description {
     margin-top: 12px;
     font-size: 14px;
-    line-height: 1.55;
+    line-height: 1.5;
+  }
+
+  .vhm-hero.is-settled .vhm-description {
+    order: 2;
+    margin-top: -2px;
+    font-size: clamp(12.5px, 3.4vw, 13.5px);
+    line-height: 1.44;
+    text-wrap: balance;
+  }
+
+  .vhm-hero.is-settled .vhm-desc-desktop {
+    display: none;
+  }
+
+  .vhm-hero.is-settled .vhm-desc-mobile {
+    display: inline;
+  }
+
+  .vhm-hero.is-settled .vhm-docked-stage-slot {
+    order: 3;
   }
 
   .vhm-cta-row {
@@ -1622,6 +1654,11 @@ body.vhm-intro-active .whatsapp-floating-wrap {
     gap: 8px;
     width: 100%;
     margin-top: 18px;
+  }
+
+  .vhm-hero.is-settled .vhm-cta-row {
+    order: 4;
+    margin-top: 2px;
   }
 
   .vhm-btn-primary,
@@ -1640,6 +1677,11 @@ body.vhm-intro-active .whatsapp-floating-wrap {
     justify-content: flex-start;
   }
 
+  .vhm-hero.is-settled .vhm-meta-row {
+    order: 5;
+    margin-top: -2px;
+  }
+
   .vhm-video-icon-btn {
     width: 32px;
     height: 32px;
@@ -1654,12 +1696,12 @@ body.vhm-intro-active .whatsapp-floating-wrap {
   .vhm-docked-stage-slot,
   .vhm-stage.is-docked {
     aspect-ratio: auto;
-    min-height: 300px;
+    min-height: 235px;
     border-radius: 20px;
   }
 
   .vhm-stage.is-docked .vhm-scene-slot {
-    padding: 16px 6px 16px;
+    padding: 12px 6px;
   }
 
   .vhm-scene-slot {

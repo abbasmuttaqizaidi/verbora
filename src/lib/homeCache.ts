@@ -1,7 +1,8 @@
-import { Course, Testimonial, TrainerProfile, ContestConfig } from '../types/database'
+import { Course, Testimonial, TrainerProfile, ContestConfig, OffersConfig } from '../types/database'
 
 const TESTIMONIALS_CACHE_KEY = 'verbora_cache_testimonials_v1'
 const CONTEST_CACHE_KEY = 'verbora_cache_contest_v1'
+const OFFERS_CACHE_KEY = 'verbora_cache_offers_v1'
 const CACHE_TTL_MS = 1000 * 60 * 60 * 12 // 12 hours max client snapshot age
 
 interface CachedEnvelope<T> {
@@ -106,6 +107,14 @@ export function readCachedContestConfig(): ContestConfig | undefined {
 
 export function writeCachedContestConfig(config: ContestConfig): void {
   writeObjectCache(CONTEST_CACHE_KEY, config)
+}
+
+export function readCachedOffersConfig(): OffersConfig | undefined {
+  return readObjectCache<OffersConfig>(OFFERS_CACHE_KEY)
+}
+
+export function writeCachedOffersConfig(config: OffersConfig): void {
+  writeObjectCache(OFFERS_CACHE_KEY, config)
 }
 
 export function clearHomeCache(): void {

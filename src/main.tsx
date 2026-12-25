@@ -26,7 +26,7 @@ import {
   Quote, HeartHandshake, Target, Award, BadgeCheck, ShieldCheck,
   MapPin, Send, Lock, KeyRound, RefreshCw, Trash2, Download, LogOut,
   Eye, EyeOff, Database, Inbox, Calendar, AlertCircle, FileText,
-  Plus, Edit3, Image, Upload, Video, ExternalLink, ArrowLeft, HardDrive, BookOpen, UserCheck, Trophy, GripVertical, Dumbbell, Layers, ArrowUpRight, Play, MessageSquareMore,
+  Plus, Edit3, Image, Upload, Video, ExternalLink, ArrowLeft, HardDrive, BookOpen, UserCheck, Trophy, GripVertical, Dumbbell, Layers, ArrowUpRight, Play, MessageSquareMore, Tag,
 } from 'lucide-react'
 import './styles.css'
 import './adjustments.css'
@@ -49,15 +49,18 @@ import {
   SlotScheduleData,
   CreateSlotRuleInput,
   UpdateSlotRuleInput,
+  OffersConfig,
 } from './types/database'
 import { sanitizeRichHtml, stripHtmlToText } from './lib/richText'
 import { useScrollReveal } from './lib/useScrollReveal'
 import { TrainerListEditor } from './components/TrainerListEditor'
 import { AdminSlotsSection } from './components/AdminSlotsSection'
+import { AdminOffersSection } from './components/AdminOffersSection'
 import { SlotPickerField } from './components/SlotPickerField'
 // Temporarily disabled from admin panel — see cloudfare_storage.md
 // import { PortalCoursesSection } from './components/PortalCoursesSection'
 import { HeroSection } from './components/hero/HeroSection'
+import { OffersModal, applyOffersConfig } from './components/OffersSection'
 import {
   BannerCropModal,
   COURSE_BANNER_HEIGHT,
@@ -70,6 +73,8 @@ import {
   writeCachedTrainerProfile,
   readCachedContestConfig,
   writeCachedContestConfig,
+  readCachedOffersConfig,
+  writeCachedOffersConfig,
   clearHomeCache,
 } from './lib/homeCache'
 
@@ -250,6 +255,9 @@ function DemoForm({
 }) {
   const isCommGymMode = mode === 'comm-gym'
   const { courses: dynamicCourses } = useMergedCourses()
+  const { data: offersConfig } = useOffersConfigQuery()
+  const gymPricing = resolveLiveCommGymPricing(offersConfig)
+  const formattedGymPrice = gymPricing.monthlyPrice.toLocaleString('en-IN')
   const { data: slotSchedule = { rules: [], exceptions: [] } } = useSlotScheduleQuery()
   const [values, setValues] = useState<DemoValues>(() => ({
     name: '',
@@ -300,7 +308,7 @@ function DemoForm({
         time_slot: values.time_slot || undefined,
         source: isCommGymMode ? 'comm-gym' : (inModal ? 'popup-modal' : 'floating-card'),
         notes: isCommGymMode
-          ? 'Joined via Communication Gym section CTA (₹1,999/Month).'
+          ? `Joined via Communication Gym section CTA (₹${formattedGymPrice}/Month).`
           : undefined,
         status: 'new',
       })
@@ -338,7 +346,7 @@ function DemoForm({
         {isCommGymMode ? (
           <>
             <h2>Join the <span>Communication Gym</span></h2>
-            <p>₹1,999/Month · 3 days a week · Limited to 8 members per batch.</p>
+            <p>₹{formattedGymPrice}/Month · 3 days a week · Limited to 8 members per batch.</p>
           </>
         ) : (
           <>
@@ -403,7 +411,7 @@ function DemoForm({
                   }}
                 >
                   <Dumbbell size={17} />
-                  <span>Communication Gym (₹1,999/mo)</span>
+                  <span>Communication Gym (₹{formattedGymPrice}/mo)</span>
                 </div>
               </div>
             ) : (
@@ -855,6 +863,11 @@ function HowItWorksVideoModal({ open, onClose }: { open: boolean; onClose: () =>
 function CourseGridCard({ course }: { course: ReturnType<typeof useMergedCourses>['courses'][number] }) {
   const localCoverFallback = `/assets/courses-cover/${course.id}.png`
   const coverSrc = course.cover || (course.is_upcoming ? localCoverFallback : '')
+  const discountPct = !course.is_upcoming ? Math.round(course.discount_percent || 0) : 0
+  const hasOffer = discountPct > 0
+  const discountedFee = hasOffer
+    ? Math.round(course.fee_amount * (1 - discountPct / 100))
+    : course.fee_amount
 
   const cardBody = (
     <>
@@ -877,12 +890,22 @@ function CourseGridCard({ course }: { course: ReturnType<typeof useMergedCourses
         {course.is_upcoming && (
           <span className="course-card-upcoming-badge">Coming Soon</span>
         )}
+        {hasOffer && (
+          <span className="course-card-offer-badge">{discountPct}% OFF</span>
+        )}
       </div>
       <div className="course-card-body">
         <strong className="course-card-heading">{course.title}</strong>
         <span className="course-card-subheading">{course.short}</span>
         <div className="course-card-footer">
-          <span>{course.is_upcoming ? 'Launching Soon' : 'Explore Program'}</span>
+          {hasOffer ? (
+            <span className="course-card-footer-price">
+              <strong>₹{discountedFee.toLocaleString('en-IN')}</strong>
+              <del>₹{course.fee_amount.toLocaleString('en-IN')}</del>
+            </span>
+          ) : (
+            <span>{course.is_upcoming ? 'Launching Soon' : 'Explore Program'}</span>
+          )}
           {!course.is_upcoming && <MoveRight size={14} className="course-card-arrow" />}
         </div>
       </div>
@@ -2025,6 +2048,39 @@ export function useContestConfigQuery(liveRefresh = false) {
   })
 }
 
+export function useOffersConfigQuery() {
+  return useQuery({
+    queryKey: ['offers-config'],
+    initialData: () => readCachedOffersConfig(),
+    initialDataUpdatedAt: 0,
+    staleTime: 0,
+    refetchOnMount: 'always',
+    refetchOnWindowFocus: true,
+    queryFn: async () => {
+      const data = await api.home.getPublicHomeData(true)
+      writeCachedOffersConfig(data.offersConfig)
+      return data.offersConfig
+    },
+  })
+}
+
+function resolveLiveCommGymPricing(offersConfig?: OffersConfig) {
+  const isGymOfferActive = Boolean(
+    offersConfig?.is_active &&
+      (offersConfig.offer_mode === 'comm-gym' || offersConfig.comm_gym_offer_active)
+  )
+  if (!isGymOfferActive || !offersConfig) {
+    return { hasOffer: false, monthlyPrice: 1999, originalPrice: 0, discountPct: 0 }
+  }
+  const monthlyPrice = Math.max(0, Math.round(offersConfig.comm_gym_monthly_price || 1999))
+  const originalPrice = Math.max(0, Math.round(offersConfig.comm_gym_original_price || 0))
+  const discountPct =
+    originalPrice > monthlyPrice && originalPrice > 0
+      ? Math.round(((originalPrice - monthlyPrice) / originalPrice) * 100)
+      : Math.round(offersConfig.comm_gym_discount_percent || 0)
+  return { hasOffer: true, monthlyPrice, originalPrice, discountPct }
+}
+
 const GYM_HIGHLIGHTS = [
   { Icon: UsersRound, line1: 'Only', line2: '8 Members' },
   { Icon: Calendar, line1: '3 Days', line2: 'a Week' },
@@ -2110,6 +2166,8 @@ function CommGymDetailsModal({
   onClose: () => void
   onJoinGym: () => void
 }) {
+  const { data: offersConfig } = useOffersConfigQuery()
+  const gymPricing = resolveLiveCommGymPricing(offersConfig)
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -2183,7 +2241,14 @@ function CommGymDetailsModal({
 
           <div className="comm-gym-modal-price-row">
             <div>
-              <strong>₹1,999 <span>/ month</span></strong>
+              <strong>
+                ₹{gymPricing.monthlyPrice.toLocaleString('en-IN')} <span>/ month</span>
+                {gymPricing.originalPrice > gymPricing.monthlyPrice && (
+                  <del className="comm-gym-price-strike">
+                    ₹{gymPricing.originalPrice.toLocaleString('en-IN')}
+                  </del>
+                )}
+              </strong>
               <small>3 Days a week · 6-8 Members per Batch</small>
             </div>
             <button
@@ -2206,10 +2271,25 @@ function CommGymDetailsModal({
 
 function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
   const [detailsOpen, setDetailsOpen] = useState(false)
+  const { data: offersConfig } = useOffersConfigQuery()
+  const gymPricing = resolveLiveCommGymPricing(offersConfig)
+  const offerRibbonLabel =
+    gymPricing.discountPct > 0
+      ? `${gymPricing.discountPct}% OFF`
+      : offersConfig?.comm_gym_badge_text?.trim() || 'SPECIAL OFFER'
 
   return (
     <>
-      <section className="comm-gym-section" id="communication-gym" aria-label="VERBORA Communication Gym">
+      <section
+        className={`comm-gym-section ${gymPricing.hasOffer ? 'has-offer' : ''}`}
+        id="communication-gym"
+        aria-label="VERBORA Communication Gym"
+      >
+        {gymPricing.hasOffer && (
+          <div className="comm-gym-offer-ribbon" aria-label={`Communication Gym ${offerRibbonLabel}`}>
+            <span>{offerRibbonLabel}</span>
+          </div>
+        )}
         <div className="comm-gym-ambient" aria-hidden="true" />
         <div className="comm-gym-shell">
           <div className="comm-gym-card">
@@ -2307,8 +2387,19 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
 
                 <div className="comm-gym-mobile-bottom">
                   <div className="comm-gym-mobile-price">
-                    <strong>₹1,999<span>/mo</span></strong>
-                    <small>Founding Batch · Limited Seats</small>
+                    <strong>
+                      ₹{gymPricing.monthlyPrice.toLocaleString('en-IN')}<span>/mo</span>
+                      {gymPricing.originalPrice > gymPricing.monthlyPrice && (
+                        <del className="comm-gym-price-strike">
+                          ₹{gymPricing.originalPrice.toLocaleString('en-IN')}
+                        </del>
+                      )}
+                    </strong>
+                    <small>
+                      {gymPricing.discountPct > 0
+                        ? `${gymPricing.discountPct}% OFF · Limited Seats`
+                        : 'Founding Batch · Limited Seats'}
+                    </small>
                   </div>
                   <button type="button" className="comm-gym-mobile-join-btn" onClick={onJoinGym}>
                     <span>Join Gym</span>
@@ -2330,10 +2421,19 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
 
                 <div className="comm-gym-membership-card">
                   <div className="comm-gym-membership-copy">
-                    <span className="comm-gym-membership-kicker">FOUNDING MEMBERSHIP</span>
+                    <span className="comm-gym-membership-kicker">
+                      {gymPricing.discountPct > 0
+                        ? `SPECIAL OFFER · ${gymPricing.discountPct}% OFF`
+                        : 'FOUNDING MEMBERSHIP'}
+                    </span>
                     <div className="comm-gym-membership-price">
-                      <strong>₹1,999</strong>
+                      <strong>₹{gymPricing.monthlyPrice.toLocaleString('en-IN')}</strong>
                       <span>/ month</span>
+                      {gymPricing.originalPrice > gymPricing.monthlyPrice && (
+                        <del className="comm-gym-price-strike">
+                          ₹{gymPricing.originalPrice.toLocaleString('en-IN')}
+                        </del>
+                      )}
                     </div>
                     <p className="comm-gym-membership-meta">
                       3 Days a week &nbsp;&bull;&nbsp; 6–8 Members per Batch
@@ -2381,45 +2481,52 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
 
 export function useMergedCourses() {
   const query = useCoursesQuery()
+  const { data: offersConfig } = useOffersConfigQuery()
   const merged = useMemo(() => {
-    if (Array.isArray(query.data)) {
-      return [...query.data]
-        .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
-        .filter(dynamic => dynamic.is_visible !== false)
-        .map(dynamic => {
-          const staticCourse = courses.find(c => c.id === dynamic.id)
-          return {
-            id: dynamic.id,
-            title: dynamic.title || staticCourse?.title || dynamic.id,
-            summary: dynamic.summary || staticCourse?.summary || '',
-            tagline: dynamic.tagline || staticCourse?.tagline || '',
-            short: dynamic.short || staticCourse?.short || '',
-            icon: staticCourse?.icon || courseIconMap[dynamic.id] || BookOpen,
-            iconClass: staticCourse?.iconClass || dynamic.iconClass || 'aqua',
-            cover: dynamic.cover === undefined ? (staticCourse?.cover || '') : (dynamic.cover || ''),
-            banner: (dynamic as { banner?: string | null }).banner?.trim() || '',
-            video: dynamic.video && dynamic.video.trim() ? dynamic.video.trim() : '',
-            topics: staticCourse?.topics || dynamic.topics || [],
-            fee_amount: dynamic.fee_amount ?? 4999,
-            discount_percent: dynamic.discount_percent ?? 0,
-            display_order: dynamic.display_order ?? 0,
-            is_visible: dynamic.is_visible !== false,
-            is_upcoming: Boolean(dynamic.is_upcoming),
-          }
-        })
-    }
+    const base = Array.isArray(query.data)
+      ? [...query.data]
+          .sort((a, b) => (a.display_order ?? 0) - (b.display_order ?? 0))
+          .filter(dynamic => dynamic.is_visible !== false)
+          .map(dynamic => {
+            const staticCourse = courses.find(c => c.id === dynamic.id)
+            return {
+              id: dynamic.id,
+              title: dynamic.title || staticCourse?.title || dynamic.id,
+              summary: dynamic.summary || staticCourse?.summary || '',
+              tagline: dynamic.tagline || staticCourse?.tagline || '',
+              short: dynamic.short || staticCourse?.short || '',
+              icon: staticCourse?.icon || courseIconMap[dynamic.id] || BookOpen,
+              iconClass: staticCourse?.iconClass || dynamic.iconClass || 'aqua',
+              cover: dynamic.cover === undefined ? (staticCourse?.cover || '') : (dynamic.cover || ''),
+              banner: (dynamic as { banner?: string | null }).banner?.trim() || '',
+              video: dynamic.video && dynamic.video.trim() ? dynamic.video.trim() : '',
+              topics: staticCourse?.topics || dynamic.topics || [],
+              fee_amount: dynamic.fee_amount ?? 4999,
+              discount_percent: dynamic.discount_percent ?? 0,
+              display_order: dynamic.display_order ?? 0,
+              is_visible: dynamic.is_visible !== false,
+              is_upcoming: Boolean(dynamic.is_upcoming),
+            }
+          })
+      : courses.map((staticCourse, index) => ({
+          ...staticCourse,
+          banner: '',
+          video: '',
+          fee_amount: 4999,
+          discount_percent: 0,
+          display_order: index + 1,
+          is_visible: true,
+          is_upcoming: false,
+        }))
 
-    return courses.map((staticCourse, index) => ({
-      ...staticCourse,
-      banner: '',
-      video: '',
-      fee_amount: 4999,
-      discount_percent: 0,
-      display_order: index + 1,
-      is_visible: true,
-      is_upcoming: false,
+    if (!offersConfig) return base
+    const { effectiveCourses } = applyOffersConfig(base, offersConfig)
+    const discountById = new Map(effectiveCourses.map(c => [c.id, c.discount_percent]))
+    return base.map(c => ({
+      ...c,
+      discount_percent: discountById.get(c.id) ?? 0,
     }))
-  }, [query.data])
+  }, [query.data, offersConfig])
 
   return { ...query, courses: merged }
 }
@@ -2799,6 +2906,9 @@ function LandingPage() {
   const [modalOpen, setModalOpen] = useState(false)
   const [modalMode, setModalMode] = useState<'demo' | 'comm-gym'>('demo')
   const [howItWorksOpen, setHowItWorksOpen] = useState(false)
+  const [offersModalOpen, setOffersModalOpen] = useState(false)
+  const { courses: mergedCourses } = useMergedCourses()
+  const { data: offersConfig } = useOffersConfigQuery()
 
   const showDemo = () => {
     setModalMode('demo')
@@ -2837,6 +2947,9 @@ function LandingPage() {
           onHowItWorks={() => setHowItWorksOpen(true)}
           exploreHref="/#courses"
           trustBar={<HeroBottomTrustBar />}
+          courses={mergedCourses}
+          offersConfig={offersConfig}
+          onOpenOffers={() => setOffersModalOpen(true)}
         />
         <div className="content-shell without-demo">
           <CoursesSection />
@@ -2850,6 +2963,14 @@ function LandingPage() {
       <SiteFooter onDemo={showDemo} />
       <DemoModal open={modalOpen} onClose={handleCloseModal} mode={modalMode} />
       <HowItWorksVideoModal open={howItWorksOpen} onClose={() => setHowItWorksOpen(false)} />
+      <OffersModal
+        open={offersModalOpen}
+        onClose={() => setOffersModalOpen(false)}
+        onBookDemo={showDemo}
+        onJoinGym={showJoinGym}
+        courses={mergedCourses}
+        offersConfig={offersConfig}
+      />
     </>
   )
 }
@@ -5008,7 +5129,7 @@ function ContestPage() {
   )
 }
 
-function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testimonials' | 'testimonials-add' | 'courses' | 'portal-courses' | 'trainer' | 'contest' | 'student-rating' | 'slots' }) {
+function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testimonials' | 'testimonials-add' | 'courses' | 'portal-courses' | 'trainer' | 'contest' | 'student-rating' | 'slots' | 'offers' }) {
   const navigate = useNavigate()
   const pathname = useRouterState({ select: state => state.location.pathname })
   const editIdMatch = pathname.match(/\/testimonials\/edit\/([^/?#]+)/)
@@ -5029,6 +5150,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
   const isTestimonialsEditRoute = (pathname.includes('/testimonials/edit/') || (pathname.includes('/testimonials') && !!editId))
   const isTestimonialsFormRoute = isTestimonialsAddRoute || isTestimonialsEditRoute
 
+  const isOffersRoute = pathname.includes('/offers') || defaultRoute === 'offers'
   const isSlotsRoute = pathname.includes('/slots') || defaultRoute === 'slots'
   const isStudentRatingRoute = pathname.includes('/student-rating') || defaultRoute === 'student-rating'
   const isContestRoute = pathname.includes('/contest') || defaultRoute === 'contest'
@@ -5036,21 +5158,23 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
   const isPortalCoursesRoute = pathname.includes('/portal-courses') || defaultRoute === 'portal-courses'
   const isCoursesRoute = !isPortalCoursesRoute && (pathname.includes('/courses') || defaultRoute === 'courses')
   const isTestimonialsRoute = isTestimonialsFormRoute || pathname.includes('/testimonials') || defaultRoute === 'testimonials'
-  const activeSection: 'leads' | 'testimonials' | 'courses' | 'portal-courses' | 'trainer' | 'contest' | 'student-rating' | 'slots' = isSlotsRoute
-    ? 'slots'
-    : isStudentRatingRoute
-      ? 'student-rating'
-      : isContestRoute
-        ? 'contest'
-        : isTrainerRoute
-          ? 'trainer'
-          : isPortalCoursesRoute
-            ? 'portal-courses'
-            : isCoursesRoute
-              ? 'courses'
-              : isTestimonialsRoute
-                ? 'testimonials'
-                : 'leads'
+  const activeSection: 'leads' | 'testimonials' | 'courses' | 'portal-courses' | 'trainer' | 'contest' | 'student-rating' | 'slots' | 'offers' = isOffersRoute
+    ? 'offers'
+    : isSlotsRoute
+      ? 'slots'
+      : isStudentRatingRoute
+        ? 'student-rating'
+        : isContestRoute
+          ? 'contest'
+          : isTrainerRoute
+            ? 'trainer'
+            : isPortalCoursesRoute
+              ? 'portal-courses'
+              : isCoursesRoute
+                ? 'courses'
+                : isTestimonialsRoute
+                  ? 'testimonials'
+                  : 'leads'
 
   // Determine base admin path (/verbora-edu-admin, /shivam-admin, /admin)
   const baseAdminPath = pathname.startsWith('/shivam-admin')
@@ -5068,6 +5192,7 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
   const contestRoutePath = `${baseAdminPath}/contest`
   const studentRatingRoutePath = `${baseAdminPath}/student-rating`
   const slotsRoutePath = `${baseAdminPath}/slots`
+  const offersRoutePath = `${baseAdminPath}/offers`
 
   // Mobile sidebar state
   const [sidebarOpen, setSidebarOpen] = useState(false)
@@ -5171,6 +5296,10 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
   const [slotsDbError, setSlotsDbError] = useState<string | null>(() =>
     api.slots.getSlotsDbError()
   )
+  const [offersDbError, setOffersDbError] = useState<string | null>(() =>
+    api.offers.getOffersDbError()
+  )
+  const [savingOffers, setSavingOffers] = useState(false)
   const [leadsDbError, setLeadsDbError] = useState<string | null>(null)
   const [editingCourse, setEditingCourse] = useState<Course | null>(null)
   const [courseForm, setCourseForm] = useState<{
@@ -5421,6 +5550,18 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
     },
   })
 
+  const adminOffersQuery = useQuery({
+    queryKey: ['admin-offers-config'],
+    enabled: isAuthenticated,
+    staleTime: 5 * 60_000,
+    gcTime: 30 * 60_000,
+    queryFn: async () => {
+      const res = await api.offers.getOffersConfig()
+      setOffersDbError(api.offers.getOffersDbError())
+      return res.data || api.offers.DEFAULT_OFFERS_CONFIG
+    },
+  })
+
   /* Temporarily disabled from admin panel — see cloudfare_storage.md
   const adminPortalCoursesQuery = useQuery({
     queryKey: ['admin-portal-courses'],
@@ -5618,6 +5759,8 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
         queryClient.invalidateQueries({ queryKey: ['student-rating-images'] }),
         queryClient.invalidateQueries({ queryKey: ['admin-slot-schedule'] }),
         queryClient.invalidateQueries({ queryKey: ['slot-schedule'] }),
+        queryClient.invalidateQueries({ queryKey: ['admin-offers-config'] }),
+        queryClient.invalidateQueries({ queryKey: ['offers-config'] }),
         // queryClient.invalidateQueries({ queryKey: ['admin-portal-courses'] }),
       ])
     } catch (err) {
@@ -5636,7 +5779,74 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
       queryClient.setQueryData(['contest-config'], fresh.contestConfig)
       queryClient.setQueryData(['student-rating-images'], fresh.studentRatingImages)
       queryClient.setQueryData(['slot-schedule'], fresh.slotSchedule)
+      queryClient.setQueryData(['offers-config'], fresh.offersConfig)
     })
+  }
+
+  const handleSaveOffersConfig = async ({
+    config,
+    courseDiscounts,
+  }: {
+    config: OffersConfig
+    courseDiscounts?: Record<string, number>
+  }) => {
+    const previousOffersConfig = queryClient.getQueryData<OffersConfig>(['admin-offers-config'])
+    setSavingOffers(true)
+    queryClient.setQueryData(['admin-offers-config'], config)
+    queryClient.setQueryData(['offers-config'], config)
+    try {
+      if (courseDiscounts) {
+        const currentList =
+          adminCourses.length > 0 ? adminCourses : api.courses.DEFAULT_INITIAL_COURSES
+        const updates = Object.entries(courseDiscounts).filter(([id, pct]) => {
+          const existing = currentList.find(c => c.id === id)
+          return !existing || Number(existing.discount_percent || 0) !== Number(pct || 0)
+        })
+
+        if (updates.length > 0) {
+          const results = await Promise.all(
+            updates.map(([id, pct]) =>
+              api.courses.updateCourse(id as CourseId, { discount_percent: pct })
+            )
+          )
+          setCoursesDbError(api.courses.getCoursesDbError())
+          const nextCoursesList = currentList.map(c => {
+            const matched = results.find(r => r.success && r.data?.id === c.id)
+            return matched?.data ? matched.data : c
+          })
+          setAdminCourses(nextCoursesList)
+          queryClient.setQueryData(['admin-courses'], nextCoursesList)
+          queryClient.setQueryData(
+            ['courses'],
+            nextCoursesList.filter(c => c.is_visible !== false)
+          )
+        }
+      }
+
+      const res = await api.offers.saveOffersConfig(config)
+      setOffersDbError(api.offers.getOffersDbError())
+      if (res.success && res.data) {
+        queryClient.setQueryData(['admin-offers-config'], res.data)
+        queryClient.setQueryData(['offers-config'], res.data)
+        writeCachedOffersConfig(res.data)
+        syncPublicHomeCache()
+        showToast('Offers & Hero spotlight settings saved!')
+      } else {
+        if (previousOffersConfig) {
+          queryClient.setQueryData(['admin-offers-config'], previousOffersConfig)
+          queryClient.setQueryData(['offers-config'], previousOffersConfig)
+        }
+        alert(`Error saving offers: ${res.error || 'Could not save offers configuration.'}`)
+      }
+    } catch (err: any) {
+      if (previousOffersConfig) {
+        queryClient.setQueryData(['admin-offers-config'], previousOffersConfig)
+        queryClient.setQueryData(['offers-config'], previousOffersConfig)
+      }
+      alert(`Error saving offers: ${err?.message || 'Unknown error'}`)
+    } finally {
+      setSavingOffers(false)
+    }
   }
 
   const persistReorderedCourses = async (reordered: Course[], previousCourses: Course[]) => {
@@ -7321,6 +7531,18 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                 {activeSlotRulesCount}
               </span>
             </Link>
+
+            <Link
+              to={offersRoutePath}
+              className={`admin-sidebar-link ${activeSection === 'offers' ? 'active' : ''}`}
+              onClick={() => setSidebarOpen(false)}
+            >
+              <Tag size={18} />
+              <span className="admin-sidebar-link-text">Offers</span>
+              <span className="admin-sidebar-pill admin-sidebar-pill-secondary">
+                {(adminOffersQuery.data ?? api.offers.DEFAULT_OFFERS_CONFIG).is_active ? 'Live' : 'Off'}
+              </span>
+            </Link>
           </nav>
 
           <div className="admin-sidebar-footer">
@@ -7384,7 +7606,9 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                               ? 'Student Rating'
                               : activeSection === 'slots'
                                 ? 'Demo & Call Time Slots'
-                                : 'Home Testimonials'}
+                                : activeSection === 'offers'
+                                  ? 'Offers & Hero Spotlight'
+                                  : 'Home Testimonials'}
                   </span>
                 )}
               </div>
@@ -9667,6 +9891,17 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
               />
             )}
 
+            {activeSection === 'offers' && (
+              <AdminOffersSection
+                offersConfig={adminOffersQuery.data || api.offers.DEFAULT_OFFERS_CONFIG}
+                courses={adminCourses.length > 0 ? adminCourses : api.courses.DEFAULT_INITIAL_COURSES}
+                isLoading={adminOffersQuery.isLoading}
+                isSaving={savingOffers}
+                dbError={offersDbError}
+                onSave={handleSaveOffersConfig}
+              />
+            )}
+
             {/* Temporarily commented out — see cloudfare_storage.md
             {activeSection === 'portal-courses' && (
               <PortalCoursesSection
@@ -10877,6 +11112,7 @@ const verboraEduAdminTrainerRoute = createRoute({ getParentRoute: () => rootRout
 const verboraEduAdminContestRoute = createRoute({ getParentRoute: () => rootRoute, path: '/verbora-edu-admin/contest', component: () => <VerboraEduAdminPage defaultRoute="contest" /> })
 const verboraEduAdminStudentRatingRoute = createRoute({ getParentRoute: () => rootRoute, path: '/verbora-edu-admin/student-rating', component: () => <VerboraEduAdminPage defaultRoute="student-rating" /> })
 const verboraEduAdminSlotsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/verbora-edu-admin/slots', component: () => <VerboraEduAdminPage defaultRoute="slots" /> })
+const verboraEduAdminOffersRoute = createRoute({ getParentRoute: () => rootRoute, path: '/verbora-edu-admin/offers', component: () => <VerboraEduAdminPage defaultRoute="offers" /> })
 
 // Shivam-admin Aliases
 const shivamAdminRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin', component: () => <VerboraEduAdminPage defaultRoute="leads" /> })
@@ -10894,6 +11130,7 @@ const shivamAdminTrainerRoute = createRoute({ getParentRoute: () => rootRoute, p
 const shivamAdminContestRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin/contest', component: () => <VerboraEduAdminPage defaultRoute="contest" /> })
 const shivamAdminStudentRatingRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin/student-rating', component: () => <VerboraEduAdminPage defaultRoute="student-rating" /> })
 const shivamAdminSlotsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin/slots', component: () => <VerboraEduAdminPage defaultRoute="slots" /> })
+const shivamAdminOffersRoute = createRoute({ getParentRoute: () => rootRoute, path: '/shivam-admin/offers', component: () => <VerboraEduAdminPage defaultRoute="offers" /> })
 
 // General admin Aliases
 const adminRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin', component: () => <VerboraEduAdminPage defaultRoute="leads" /> })
@@ -10911,6 +11148,7 @@ const adminTrainerRoute = createRoute({ getParentRoute: () => rootRoute, path: '
 const adminContestRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin/contest', component: () => <VerboraEduAdminPage defaultRoute="contest" /> })
 const adminStudentRatingRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin/student-rating', component: () => <VerboraEduAdminPage defaultRoute="student-rating" /> })
 const adminSlotsRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin/slots', component: () => <VerboraEduAdminPage defaultRoute="slots" /> })
+const adminOffersRoute = createRoute({ getParentRoute: () => rootRoute, path: '/admin/offers', component: () => <VerboraEduAdminPage defaultRoute="offers" /> })
 
 const routeTree = rootRoute.addChildren([
   indexRoute,
@@ -10937,6 +11175,7 @@ const routeTree = rootRoute.addChildren([
   verboraEduAdminContestRoute,
   verboraEduAdminStudentRatingRoute,
   verboraEduAdminSlotsRoute,
+  verboraEduAdminOffersRoute,
   shivamAdminRoute,
   shivamAdminLeadsRoute,
   shivamAdminTestimonialsRoute,
@@ -10948,6 +11187,7 @@ const routeTree = rootRoute.addChildren([
   shivamAdminContestRoute,
   shivamAdminStudentRatingRoute,
   shivamAdminSlotsRoute,
+  shivamAdminOffersRoute,
   adminRoute,
   adminLeadsRoute,
   adminTestimonialsRoute,
@@ -10959,6 +11199,7 @@ const routeTree = rootRoute.addChildren([
   adminContestRoute,
   adminStudentRatingRoute,
   adminSlotsRoute,
+  adminOffersRoute,
 ])
 const router = createRouter({ routeTree })
 
@@ -11012,6 +11253,13 @@ if (!isInitialAdminPath) {
     queryFn: async () => {
       const res = await api.slots.getActiveSlotSchedule()
       return res.data || { rules: [], exceptions: [] }
+    },
+  })
+  void queryClient.prefetchQuery({
+    queryKey: ['offers-config'],
+    queryFn: async () => {
+      const data = await api.home.getPublicHomeData(true)
+      return data.offersConfig
     },
   })
 }

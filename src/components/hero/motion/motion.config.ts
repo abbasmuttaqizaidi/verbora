@@ -35,6 +35,8 @@ export const HERO_STATIC_COPY = {
   headline: 'Your voice changes everything.',
   description:
     'Build the confidence to speak, express and grow with practical communication training designed for real life.',
+  mobileDescription:
+    'Build the confidence to speak, express and grow with practical real-life training.',
   primaryCta: 'Join Contest',
   secondaryCta: 'Explore Programs',
 } as const

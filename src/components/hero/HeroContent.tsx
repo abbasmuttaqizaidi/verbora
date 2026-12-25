@@ -113,7 +113,8 @@ export function HeroContent({
         className="vhm-description"
         {...getProps(2, 0.12, 0.16)}
       >
-        {HERO_STATIC_COPY.description}
+        <span className="vhm-desc-desktop">{HERO_STATIC_COPY.description}</span>
+        <span className="vhm-desc-mobile">{HERO_STATIC_COPY.mobileDescription}</span>
       </motion.p>
 
       <motion.div

@@ -1,4 +1,4 @@
-import { ContestConfig, Course, SlotScheduleData, StudentRatingImage, Testimonial, TrainerProfile } from '../types/database'
+import { ContestConfig, Course, OffersConfig, SlotScheduleData, StudentRatingImage, Testimonial, TrainerProfile } from '../types/database'
 import { mergeVisibleCourseRows, getVisibleCourses } from './courses'
 import { getActiveTestimonials } from './testimonials'
 import {
@@ -22,8 +22,14 @@ import {
   mapSlotRuleRow,
 } from './slots'
 import {
+  DEFAULT_OFFERS_CONFIG,
+  getOffersConfig,
+  mapOffersRow,
+} from './offers'
+import {
   writeCachedContestConfig,
   writeCachedCourses,
+  writeCachedOffersConfig,
   writeCachedTestimonials,
   writeCachedTrainerProfile,
 } from '../lib/homeCache'
@@ -35,6 +41,7 @@ export interface PublicHomeData {
   contestConfig: ContestConfig
   studentRatingImages: StudentRatingImage[]
   slotSchedule: SlotScheduleData
+  offersConfig: OffersConfig
 }
 
 let inflightHomeRequest: Promise<PublicHomeData> | null = null
@@ -108,12 +115,21 @@ export async function getPublicHomeData(bypassCache = false): Promise<PublicHome
             slotSchedule = directSchedule?.data || { rules: [], exceptions: [] }
           }
 
+          let offersConfig: OffersConfig
+          if (json?.offersConfig) {
+            offersConfig = mapOffersRow(json.offersConfig)
+          } else {
+            const directOffers = await getOffersConfig().catch(() => null)
+            offersConfig = directOffers?.data || { ...DEFAULT_OFFERS_CONFIG }
+          }
+
           writeCachedCourses(visibleCourses)
           if (rawTestimonials.length > 0) {
             writeCachedTestimonials(rawTestimonials)
           }
           writeCachedTrainerProfile(trainerProfile)
           writeCachedContestConfig(contestConfig)
+          writeCachedOffersConfig(offersConfig)
 
           return {
             courses: visibleCourses,
@@ -122,6 +138,7 @@ export async function getPublicHomeData(bypassCache = false): Promise<PublicHome
             contestConfig,
             studentRatingImages,
             slotSchedule,
+            offersConfig,
           }
         }
       }
@@ -129,13 +146,14 @@ export async function getPublicHomeData(bypassCache = false): Promise<PublicHome
       // Fallback to direct Supabase queries below
     }
 
-    const [coursesRes, testiRes, trainerRes, contestRes, ratingImagesRes, slotScheduleRes] = await Promise.all([
+    const [coursesRes, testiRes, trainerRes, contestRes, ratingImagesRes, slotScheduleRes, offersRes] = await Promise.all([
       getVisibleCourses(),
       getActiveTestimonials(),
       getTrainerProfile(),
       getContestConfig(),
       getStudentRatingImages(),
       getActiveSlotSchedule(),
+      getOffersConfig(),
     ])
 
     const courses = coursesRes.data || []
@@ -144,13 +162,15 @@ export async function getPublicHomeData(bypassCache = false): Promise<PublicHome
     const contestConfig = contestRes.data || { ...DEFAULT_CONTEST_CONFIG }
     const studentRatingImages = ratingImagesRes.data || []
     const slotSchedule = slotScheduleRes.data || { rules: [], exceptions: [] }
+    const offersConfig = offersRes.data || { ...DEFAULT_OFFERS_CONFIG }
 
     writeCachedCourses(courses)
     if (testimonials.length > 0) writeCachedTestimonials(testimonials)
     writeCachedTrainerProfile(trainerProfile)
     writeCachedContestConfig(contestConfig)
+    writeCachedOffersConfig(offersConfig)
 
-    return { courses, testimonials, trainerProfile, contestConfig, studentRatingImages, slotSchedule }
+    return { courses, testimonials, trainerProfile, contestConfig, studentRatingImages, slotSchedule, offersConfig }
   }
 
   const promise = run().finally(() => {

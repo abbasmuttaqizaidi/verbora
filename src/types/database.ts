@@ -342,3 +342,34 @@ export interface ExpandedBookingSlot {
   end_time: string
   label?: string | null
 }
+
+// -------------------------------------------------------------------------
+// Admin-Managed Offers Configuration (stored in public.offers_config)
+// -------------------------------------------------------------------------
+
+export type AdminOfferMode =
+  | 'auto'
+  | 'all-courses'
+  | 'selected-courses'
+  | 'single-course'
+  | 'comm-gym'
+
+export interface OffersConfig {
+  id: string
+  updated_at?: string
+  is_active: boolean
+  offer_mode: AdminOfferMode
+  global_discount_percent: number
+  selected_course_ids: string[]
+  single_course_id: string
+  custom_headline: string
+  comm_gym_offer_active: boolean
+  comm_gym_discount_percent: number
+  comm_gym_monthly_price: number
+  comm_gym_original_price: number
+  comm_gym_badge_text: string
+  comm_gym_title: string
+  comm_gym_subtitle: string
+}
+
+export type UpdateOffersConfigInput = Partial<Omit<OffersConfig, 'id' | 'updated_at'>>
