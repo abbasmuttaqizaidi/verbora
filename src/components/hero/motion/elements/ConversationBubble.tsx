@@ -50,8 +50,8 @@ export function ConversationBubble({
       exit={{ opacity: 0, scale: 0.9 }}
       transition={
         converging
-          ? { duration: 0.28, ease: SMOOTH_EASE }
-          : { duration: 0.46, delay: index * 0.08, ease: SMOOTH_EASE }
+          ? { duration: 0.24, ease: SMOOTH_EASE }
+          : { duration: 0.32, delay: index * 0.05, ease: SMOOTH_EASE }
       }
       aria-hidden="true"
     >

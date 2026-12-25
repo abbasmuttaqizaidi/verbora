@@ -1,8 +1,6 @@
 export type SceneId =
   | 'search'
   | 'struggle'
-  | 'realization'
-  | 'philosophy'
   | 'programs'
   | 'brand'
 
@@ -29,10 +27,4 @@ export interface ProgramItem {
   icon: 'messages' | 'briefcase' | 'mic' | 'users' | 'calendar'
   subtitle?: string
   featured?: boolean
-}
-
-export interface PhilosophyItem {
-  id: 'speak' | 'express' | 'grow'
-  title: string
-  description: string
 }

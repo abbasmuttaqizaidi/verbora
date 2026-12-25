@@ -1,11 +1,9 @@
 import { useState } from 'react'
 import { AnimatePresence, motion, useMotionValueEvent } from 'motion/react'
-import { SCENES, SMOOTH_EASE } from './motion.config'
+import { INTRO_COMPLETE_AT_MS, SCENES, SMOOTH_EASE } from './motion.config'
 import type { MotionTimelineController } from './hooks/useMotionTimeline'
 import { SearchScene } from './scenes/SearchScene'
 import { StruggleScene } from './scenes/StruggleScene'
-import { RealizationScene } from './scenes/RealizationScene'
-import { PhilosophyScene } from './scenes/PhilosophyScene'
 import { ProgramsScene } from './scenes/ProgramsScene'
 import { BrandRevealScene } from './scenes/BrandRevealScene'
 
@@ -33,7 +31,7 @@ export function MotionTimeline({
   const [closingToLight, setClosingToLight] = useState(false)
 
   useMotionValueEvent(elapsedMV, 'change', ms => {
-    const shouldClose = ms >= 16250
+    const shouldClose = ms >= INTRO_COMPLETE_AT_MS
     if (shouldClose !== closingToLight) setClosingToLight(shouldClose)
   })
 
@@ -96,32 +94,6 @@ export function MotionTimeline({
               transition={{ duration: 0.24, ease: SMOOTH_EASE }}
             >
               <StruggleScene elapsedMV={elapsedMV} />
-            </motion.div>
-          )}
-
-          {activeScene === 'realization' && (
-            <motion.div
-              key="scene-realization"
-              className="vhm-scene-slot"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.24, ease: SMOOTH_EASE }}
-            >
-              <RealizationScene elapsedMV={elapsedMV} />
-            </motion.div>
-          )}
-
-          {activeScene === 'philosophy' && (
-            <motion.div
-              key="scene-philosophy"
-              className="vhm-scene-slot"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.24, ease: SMOOTH_EASE }}
-            >
-              <PhilosophyScene elapsedMV={elapsedMV} />
             </motion.div>
           )}
 

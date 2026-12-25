@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMotionValueEvent, type MotionValue } from 'motion/react'
-import { STAGE_COPY } from '../motion.config'
+import { getSceneBounds, STAGE_COPY } from '../motion.config'
 import { AnimatedSearchInput } from '../elements/AnimatedSearchInput'
 import { ConversationBubble } from '../elements/ConversationBubble'
 
@@ -10,9 +10,10 @@ interface StruggleSceneProps {
 
 export function StruggleScene({ elapsedMV }: StruggleSceneProps) {
   const [converging, setConverging] = useState(false)
+  const { end } = getSceneBounds('struggle')
 
   useMotionValueEvent(elapsedMV, 'change', ms => {
-    const next = ms >= 4920
+    const next = ms >= end - 240
     if (next !== converging) setConverging(next)
   })
 

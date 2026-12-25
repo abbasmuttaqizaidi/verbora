@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion, useMotionValueEvent, type MotionValue } from 'motion/react'
-import { SMOOTH_EASE, SOFT_SPRING, STAGE_COPY } from '../motion.config'
+import { getSceneBounds, SMOOTH_EASE, SOFT_SPRING, STAGE_COPY } from '../motion.config'
 
 interface ProgramsSceneProps {
   elapsedMV: MotionValue<number>
@@ -9,15 +9,16 @@ interface ProgramsSceneProps {
 const TAGLINE_WORDS = ['Speak.', 'Debate.', 'Role-play.', 'Grow.'] as const
 
 /**
- * Scene 03 — Smooth, GPU-only cinematic introduction of Communication Gym (2.5s).
+ * Scene 03 — Smooth, GPU-only cinematic introduction of Communication Gym (1.75s).
  * Strictly animates `transform` and `opacity` (zero animated blur filters) for 60–120fps polish.
  */
 export function ProgramsScene({ elapsedMV }: ProgramsSceneProps) {
   const [exiting, setExiting] = useState(false)
+  const { end } = getSceneBounds('programs')
 
-  // Frame 3: 5200ms → 7700ms (2.5s total). Begin zoom-out exit at 7400ms.
+  // Begin zoom-out exit 250ms before the scene ends.
   useMotionValueEvent(elapsedMV, 'change', ms => {
-    const next = ms >= 7400
+    const next = ms >= end - 250
     if (next !== exiting) setExiting(next)
   })
 
@@ -32,7 +33,7 @@ export function ProgramsScene({ elapsedMV }: ProgramsSceneProps) {
             ? { opacity: 0, scale: 1.3 }
             : { opacity: [0, 1, 0.86], scale: [0.72, 1.06, 1.12] }
         }
-        transition={{ duration: exiting ? 0.34 : 2.15, ease: SMOOTH_EASE }}
+        transition={{ duration: exiting ? 0.25 : 1.45, ease: SMOOTH_EASE }}
         aria-hidden="true"
       />
 
@@ -41,14 +42,14 @@ export function ProgramsScene({ elapsedMV }: ProgramsSceneProps) {
         className="vhm-gym-ring"
         initial={{ opacity: 0, scale: 0.62 }}
         animate={exiting ? { opacity: 0, scale: 1.48 } : { opacity: [0, 0.42, 0], scale: [0.62, 1.24, 1.48] }}
-        transition={{ duration: exiting ? 0.3 : 1.75, delay: 0.08, ease: SMOOTH_EASE }}
+        transition={{ duration: exiting ? 0.24 : 1.25, delay: 0.06, ease: SMOOTH_EASE }}
         aria-hidden="true"
       />
       <motion.span
         className="vhm-gym-ring is-secondary"
         initial={{ opacity: 0, scale: 0.54 }}
         animate={exiting ? { opacity: 0, scale: 1.42 } : { opacity: [0, 0.3, 0], scale: [0.54, 1.12, 1.38] }}
-        transition={{ duration: exiting ? 0.3 : 1.75, delay: 0.34, ease: SMOOTH_EASE }}
+        transition={{ duration: exiting ? 0.24 : 1.25, delay: 0.22, ease: SMOOTH_EASE }}
         aria-hidden="true"
       />
 
@@ -63,10 +64,10 @@ export function ProgramsScene({ elapsedMV }: ProgramsSceneProps) {
         }
         transition={
           exiting
-            ? { duration: 0.32, ease: SMOOTH_EASE }
+            ? { duration: 0.25, ease: SMOOTH_EASE }
             : {
-                opacity: { duration: 0.38, ease: SMOOTH_EASE },
-                scale: { duration: 2.2, times: [0, 0.36, 1], ease: SMOOTH_EASE },
+                opacity: { duration: 0.3, ease: SMOOTH_EASE },
+                scale: { duration: 1.45, times: [0, 0.36, 1], ease: SMOOTH_EASE },
               }
         }
       >
@@ -74,7 +75,7 @@ export function ProgramsScene({ elapsedMV }: ProgramsSceneProps) {
           className="vhm-gym-intro-eyebrow"
           initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.36, delay: 0.04, ease: SMOOTH_EASE }}
+          transition={{ duration: 0.3, delay: 0.03, ease: SMOOTH_EASE }}
         >
           {STAGE_COPY.gymEyebrow}
         </motion.p>
@@ -85,7 +86,7 @@ export function ProgramsScene({ elapsedMV }: ProgramsSceneProps) {
               className="vhm-gym-word-main"
               initial={{ opacity: 0, y: '105%' }}
               animate={{ opacity: 1, y: '0%' }}
-              transition={{ duration: 0.46, delay: 0.08, ease: SMOOTH_EASE }}
+              transition={{ duration: 0.38, delay: 0.06, ease: SMOOTH_EASE }}
             >
               Communication
             </motion.span>
@@ -94,14 +95,14 @@ export function ProgramsScene({ elapsedMV }: ProgramsSceneProps) {
             className="vhm-gym-word-accent"
             initial={{ opacity: 0, scale: 0.84, y: 10 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            transition={{ ...SOFT_SPRING, delay: 0.22 }}
+            transition={{ ...SOFT_SPRING, delay: 0.16 }}
           >
             Gym
             <motion.span
               className="vhm-gym-accent-sheen"
               initial={{ x: '-140%', opacity: 0 }}
               animate={{ x: '160%', opacity: [0, 0.75, 0] }}
-              transition={{ duration: 0.78, delay: 0.56, ease: SMOOTH_EASE }}
+              transition={{ duration: 0.62, delay: 0.42, ease: SMOOTH_EASE }}
               aria-hidden="true"
             />
           </motion.span>
@@ -111,7 +112,7 @@ export function ProgramsScene({ elapsedMV }: ProgramsSceneProps) {
           className="vhm-gym-intro-divider"
           initial={{ opacity: 0, scaleX: 0 }}
           animate={{ opacity: 1, scaleX: 1 }}
-          transition={{ duration: 0.48, delay: 0.34, ease: SMOOTH_EASE }}
+          transition={{ duration: 0.38, delay: 0.24, ease: SMOOTH_EASE }}
           aria-hidden="true"
         >
           <span className="vhm-gym-divider-dot" />
@@ -127,8 +128,8 @@ export function ProgramsScene({ elapsedMV }: ProgramsSceneProps) {
               initial={{ opacity: 0, y: 9 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
-                duration: 0.34,
-                delay: 0.42 + idx * 0.1,
+                duration: 0.28,
+                delay: 0.3 + idx * 0.08,
                 ease: SMOOTH_EASE,
               }}
             >
@@ -141,7 +142,7 @@ export function ProgramsScene({ elapsedMV }: ProgramsSceneProps) {
           className="vhm-gym-price"
           initial={{ opacity: 0, y: 10, scale: 0.94 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ ...SOFT_SPRING, delay: 0.62 }}
+          transition={{ ...SOFT_SPRING, delay: 0.46 }}
         >
           <strong>{STAGE_COPY.gymPrice}</strong>
           <span>{STAGE_COPY.gymPriceUnit}</span>

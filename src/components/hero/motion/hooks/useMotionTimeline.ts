@@ -1,6 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useMotionValue, type MotionValue } from 'motion/react'
-import { getSceneAtTime, SCENES, TOTAL_DURATION } from '../motion.config'
+import {
+  getSceneAtTime,
+  getSceneBounds,
+  INTRO_COMPLETE_AT_MS,
+  SCENES,
+  TOTAL_DURATION,
+} from '../motion.config'
 import type { SceneId } from '../motion.types'
 import { usePageVisibility } from './usePageVisibility'
 
@@ -40,23 +46,26 @@ export function useMotionTimeline({
   reducedMotion,
   isHoverPaused = false,
   onSequenceComplete,
-  completeAtMs = 19550,
+  completeAtMs = INTRO_COMPLETE_AT_MS,
 }: UseMotionTimelineOptions): MotionTimelineController {
   const isTabVisible = usePageVisibility()
   const completedRef = useRef(false)
   const onCompleteRef = useRef(onSequenceComplete)
   onCompleteRef.current = onSequenceComplete
 
+  const brandBounds = getSceneBounds('brand')
+  const reducedRestingMs = brandBounds.start + Math.round((brandBounds.end - brandBounds.start) / 2)
+
   const [activeScene, setActiveScene] = useState<SceneId>(reducedMotion ? 'brand' : 'search')
   const [activeIndex, setActiveIndex] = useState<number>(reducedMotion ? SCENES.length - 1 : 0)
   const [isUserPaused, setIsUserPaused] = useState<boolean>(reducedMotion)
   const [hasStartedManualPlayback, setHasStartedManualPlayback] = useState(false)
 
-  const elapsedMV = useMotionValue(reducedMotion ? 15200 : 0)
-  const progressMV = useMotionValue(reducedMotion ? 15200 / TOTAL_DURATION : 0)
+  const elapsedMV = useMotionValue(reducedMotion ? reducedRestingMs : 0)
+  const progressMV = useMotionValue(reducedMotion ? reducedRestingMs / TOTAL_DURATION : 0)
   const sceneProgressMV = useMotionValue(reducedMotion ? 0.5 : 0)
 
-  const elapsedRef = useRef<number>(reducedMotion ? 15200 : 0)
+  const elapsedRef = useRef<number>(reducedMotion ? reducedRestingMs : 0)
   const activeSceneRef = useRef<SceneId>(reducedMotion ? 'brand' : 'search')
   const lastFrameTsRef = useRef<number | null>(null)
   const rafRef = useRef<number | null>(null)
@@ -72,16 +81,15 @@ export function useMotionTimeline({
   useEffect(() => {
     if (reducedMotion && !hasStartedManualPlayback) {
       setIsUserPaused(true)
-      const restingMs = 15200
-      elapsedRef.current = restingMs
-      elapsedMV.set(restingMs)
-      progressMV.set(restingMs / TOTAL_DURATION)
-      sceneProgressMV.set(0.54)
+      elapsedRef.current = reducedRestingMs
+      elapsedMV.set(reducedRestingMs)
+      progressMV.set(reducedRestingMs / TOTAL_DURATION)
+      sceneProgressMV.set(0.5)
       activeSceneRef.current = 'brand'
       setActiveScene('brand')
       setActiveIndex(SCENES.length - 1)
     }
-  }, [reducedMotion, hasStartedManualPlayback, elapsedMV, progressMV, sceneProgressMV])
+  }, [reducedMotion, hasStartedManualPlayback, reducedRestingMs, elapsedMV, progressMV, sceneProgressMV])
 
   const syncFromElapsed = useCallback(
     (ms: number) => {

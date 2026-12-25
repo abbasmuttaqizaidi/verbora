@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useMotionValueEvent, type MotionValue } from 'motion/react'
-import { STAGE_COPY, TYPING_SCHEDULE } from '../motion.config'
+import { getSceneBounds, STAGE_COPY, TYPING_SCHEDULE } from '../motion.config'
 import { AnimatedSearchInput } from '../elements/AnimatedSearchInput'
 
 interface SearchSceneProps {
@@ -11,6 +11,8 @@ export function SearchScene({ elapsedMV }: SearchSceneProps) {
   const [typedCount, setTypedCount] = useState(0)
   const [isClicked, setIsClicked] = useState(false)
 
+  const { end } = getSceneBounds('search')
+
   useMotionValueEvent(elapsedMV, 'change', ms => {
     let count = 0
     for (let i = 0; i < TYPING_SCHEDULE.length; i++) {
@@ -18,7 +20,7 @@ export function SearchScene({ elapsedMV }: SearchSceneProps) {
       else break
     }
     if (count !== typedCount) setTypedCount(count)
-    const clickedNow = ms >= 2800 && ms < 3200
+    const clickedNow = ms >= end - 360 && ms < end
     if (clickedNow !== isClicked) setIsClicked(clickedNow)
   })
 

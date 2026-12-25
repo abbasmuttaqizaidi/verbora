@@ -3,7 +3,7 @@ import { AnimatePresence, motion, useInView, useReducedMotion } from 'motion/rea
 import { ArrowRight } from 'lucide-react'
 import { useMotionTimeline } from './motion/hooks/useMotionTimeline'
 import { MotionTimeline } from './motion/MotionTimeline'
-import { SMOOTH_EASE } from './motion/motion.config'
+import { INTRO_COMPLETE_AT_MS, SMOOTH_EASE } from './motion/motion.config'
 
 interface HeroMotionStageProps {
   /** 'intro' = full-page borderless experience; 'stage' = docked frameless looping canvas (no controls) */
@@ -37,7 +37,7 @@ export function HeroMotionStage({
     reducedMotion,
     isHoverPaused: !isIntro && isHovered,
     onSequenceComplete: isIntro ? onIntroComplete : undefined,
-    completeAtMs: 16250,
+    completeAtMs: INTRO_COMPLETE_AT_MS,
   })
 
   return (

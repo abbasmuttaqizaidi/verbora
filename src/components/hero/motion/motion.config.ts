@@ -1,19 +1,25 @@
-import type { PhilosophyItem, SceneDefinition, SceneId } from './motion.types'
+import type { SceneDefinition, SceneId } from './motion.types'
 
 /**
- * Centralized master timeline configuration (20s seamless loop).
+ * Centralized master timeline configuration (6.0s seamless loop).
  * Edit scene boundaries, copy, and easing curves here without touching scene logic.
  */
 export const SCENES: readonly SceneDefinition[] = [
-  { id: 'search', start: 0, end: 3200, theme: 'light', label: 'The question' },
-  { id: 'struggle', start: 3200, end: 5200, theme: 'light', label: 'The struggle' },
-  { id: 'programs', start: 5200, end: 7700, theme: 'light', label: 'Communication Gym' },
-  { id: 'realization', start: 7700, end: 10700, theme: 'light', label: 'The realization' },
-  { id: 'philosophy', start: 10700, end: 13700, theme: 'light', label: 'Speak. Express. Grow.' },
-  { id: 'brand', start: 13700, end: 16700, theme: 'light', label: 'VERBORA' },
+  { id: 'search', start: 0, end: 2000, theme: 'light', label: 'The question' },
+  { id: 'struggle', start: 2000, end: 3250, theme: 'light', label: 'The struggle' },
+  { id: 'programs', start: 3250, end: 5000, theme: 'light', label: 'Communication Gym' },
+  { id: 'brand', start: 5000, end: 6000, theme: 'light', label: 'VERBORA' },
 ] as const
 
-export const TOTAL_DURATION = 16700
+export const TOTAL_DURATION = SCENES[SCENES.length - 1].end
+
+export function getSceneBounds(id: SceneId): { start: number; end: number } {
+  const def = SCENES.find(s => s.id === id)
+  return def ? { start: def.start, end: def.end } : { start: 0, end: TOTAL_DURATION }
+}
+
+/** Intro completes 200ms before the final brand scene ends for a seamless Phase 2 handoff. */
+export const INTRO_COMPLETE_AT_MS = getSceneBounds('brand').end - 200
 
 export const SMOOTH_EASE = [0.22, 1, 0.36, 1] as const
 
@@ -40,9 +46,6 @@ export const STAGE_COPY = {
     'I know English, but I hesitate.',
     'How do I become confident?',
   ] as const,
-  realizationLine1: "Fluency isn't just about knowing English.",
-  realizationLine2Prefix: "It's about speaking with",
-  realizationLine2Accent: 'confidence.',
   programsHeading: 'Communication Gym',
   gymEyebrow: 'INTRODUCING',
   gymTagline: 'Speak. Debate. Role-play. Grow.',
@@ -52,14 +55,8 @@ export const STAGE_COPY = {
   brandFinalLine: 'Your voice. Your possibilities.',
 } as const
 
-export const PHILOSOPHY_ITEMS: readonly PhilosophyItem[] = [
-  { id: 'speak', title: 'Speak', description: 'Find your fluency.' },
-  { id: 'express', title: 'Express', description: 'Communicate with clarity.' },
-  { id: 'grow', title: 'Grow', description: 'Build lasting confidence.' },
-] as const
-
-/** Precomputed deterministic human-like typing schedule (500ms → 2500ms). */
-export function buildTypingSchedule(text: string, startMs = 500, endMs = 2500): number[] {
+/** Precomputed deterministic human-like typing schedule (320ms → 1360ms). */
+export function buildTypingSchedule(text: string, startMs = 320, endMs = 1360): number[] {
   const weights = text.split('').map((ch, idx) => {
     if (ch === ' ') return 1.55
     if (ch === '?') return 1.8

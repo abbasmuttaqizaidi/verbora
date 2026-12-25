@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion, useMotionValueEvent, type MotionValue } from 'motion/react'
-import { SMOOTH_EASE, STAGE_COPY } from '../motion.config'
+import { getSceneBounds, SMOOTH_EASE, STAGE_COPY } from '../motion.config'
 import { VoiceWaveform } from '../elements/VoiceWaveform'
 import { HeroContent } from '../../HeroContent'
 
@@ -26,14 +26,15 @@ export function BrandRevealScene({
 }: BrandRevealSceneProps) {
   const [settling, setSettling] = useState(reducedMotion)
   const [loopOut, setLoopOut] = useState(false)
+  const { start, end } = getSceneBounds('brand')
 
   useMotionValueEvent(elapsedMV, 'change', ms => {
     if (reducedMotion) return
-    const nextSettle = ms >= 14550
+    const nextSettle = ms >= start + 350
     if (nextSettle !== settling) setSettling(nextSettle)
     // In intro finale we hand off straight to Phase 2 via smooth GPU cascade (no fade-to-blank)
     if (!showHeroCopy) {
-      const nextLoop = ms >= 16420
+      const nextLoop = ms >= end - 220
       if (nextLoop !== loopOut) setLoopOut(nextLoop)
     }
   })
@@ -77,7 +78,7 @@ export function BrandRevealScene({
     <motion.div
       className="vhm-scene vhm-scene-brand"
       animate={loopOut ? { opacity: 0 } : { opacity: 1 }}
-      transition={{ duration: 0.55, ease: SMOOTH_EASE }}
+      transition={{ duration: 0.22, ease: SMOOTH_EASE }}
     >
       <div className="vhm-radial-light" aria-hidden="true" />
 
@@ -101,7 +102,7 @@ export function BrandRevealScene({
         className="vhm-brand-logo-wrap"
         initial={reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12, scale: 0.96 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.65, delay: reducedMotion ? 0 : 0.45, ease: SMOOTH_EASE }}
+        transition={{ duration: 0.36, delay: reducedMotion ? 0 : 0.12, ease: SMOOTH_EASE }}
       >
         <img
           src="/assets/verbora-navbar-logo.png"
@@ -114,7 +115,7 @@ export function BrandRevealScene({
         className="vhm-brand-final"
         initial={reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.58, delay: reducedMotion ? 0 : 0.78, ease: SMOOTH_EASE }}
+        transition={{ duration: 0.34, delay: reducedMotion ? 0 : 0.24, ease: SMOOTH_EASE }}
       >
         {STAGE_COPY.brandFinalLine}
       </motion.p>

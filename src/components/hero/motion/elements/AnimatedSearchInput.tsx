@@ -32,7 +32,7 @@ export function AnimatedSearchInput({
         y: 0,
       }}
       exit={{ opacity: 0, scale: 0.92, y: -14 }}
-      transition={{ duration: 0.55, ease: SMOOTH_EASE }}
+      transition={{ duration: 0.42, ease: SMOOTH_EASE }}
       aria-hidden="true"
     >
       <span className="vhm-search-icon">

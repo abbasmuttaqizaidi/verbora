@@ -58,7 +58,7 @@ export function HeroContent({
       return {
         initial: { opacity: 0, y: 14 },
         animate: { opacity: 1, y: 0 },
-        transition: { duration: 0.5, delay: introDelay, ease: GLIDE_EASE },
+        transition: { duration: 0.3, delay: introDelay, ease: GLIDE_EASE },
       }
     }
     if (glideFromCenter && deltas) {
@@ -93,7 +93,7 @@ export function HeroContent({
         key={`eyebrow-${animKey}`}
         data-glide-item="0"
         className="vhm-eyebrow"
-        {...getProps(0, 0.12, 0)}
+        {...getProps(0, 0.02, 0)}
       >
         {HERO_STATIC_COPY.eyebrow}
       </motion.p>
@@ -102,7 +102,7 @@ export function HeroContent({
         key={`headline-${animKey}`}
         data-glide-item="1"
         className="vhm-headline"
-        {...getProps(1, 0.24, 0.08)}
+        {...getProps(1, 0.07, 0.08)}
       >
         {HERO_STATIC_COPY.headline}
       </motion.h1>
@@ -111,7 +111,7 @@ export function HeroContent({
         key={`desc-${animKey}`}
         data-glide-item="2"
         className="vhm-description"
-        {...getProps(2, 0.38, 0.16)}
+        {...getProps(2, 0.12, 0.16)}
       >
         {HERO_STATIC_COPY.description}
       </motion.p>
@@ -120,7 +120,7 @@ export function HeroContent({
         key={`cta-${animKey}`}
         data-glide-item="3"
         className="vhm-cta-row"
-        {...getProps(3, 0.52, 0.24)}
+        {...getProps(3, 0.17, 0.24)}
       >
         <Link to="/contest" className="vhm-btn-primary">
           <Trophy size={15} strokeWidth={2} />
