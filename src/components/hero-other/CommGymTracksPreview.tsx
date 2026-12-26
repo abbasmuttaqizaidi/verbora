@@ -190,7 +190,6 @@ export function CommGymTracksPreview({ header, trustBar }: CommGymTracksPreviewP
                         className={`cgp-seg-btn ${track === id ? 'is-active' : ''}`}
                         onClick={() => setTrack(id)}
                       >
-                        {id === 'students' ? <GraduationCap size={14} /> : <BriefcaseBusiness size={14} />}
                         <span>{TRACKS[id].pill}</span>
                         <span className="cgp-seg-price">₹{TRACKS[id].price.toLocaleString('en-IN')}</span>
                       </button>
@@ -353,7 +352,6 @@ export function CommGymTracksPreview({ header, trustBar }: CommGymTracksPreviewP
                         className={`cgp-seg-btn ${track === id ? 'is-active' : ''}`}
                         onClick={() => setTrack(id)}
                       >
-                        {id === 'students' ? <GraduationCap size={15} /> : <BriefcaseBusiness size={15} />}
                         <span>{TRACKS[id].pill}</span>
                         <span className="cgp-seg-price">₹{TRACKS[id].price.toLocaleString('en-IN')}/mo</span>
                       </button>

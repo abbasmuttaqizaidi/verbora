@@ -2311,7 +2311,6 @@ function CommunicationGymSection({
             className={`cg-track-btn ${isSelected ? 'is-active' : ''}`}
             onClick={() => onTrackChange(id)}
           >
-            {id === 'students' ? <GraduationCap size={14} /> : <BriefcaseBusiness size={14} />}
             <span>{COMM_GYM_TRACKS[id].pill}</span>
             <span className="cg-track-price">₹{info.finalPrice.toLocaleString('en-IN')}</span>
           </button>
@@ -7630,11 +7629,6 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
           </nav>
 
           <div className="admin-sidebar-footer">
-            <div className="admin-live-indicator" title="Connected to Database & Storage">
-              <span className="admin-live-dot" />
-              <span>Database Live</span>
-            </div>
-
             <a
               href="/"
               target="_blank"
@@ -7723,11 +7717,6 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                 >
                   Upgrade
                 </button>
-              </div>
-
-              <div className="admin-live-indicator-desktop" title="Supabase PostgreSQL">
-                <span className="admin-live-dot" />
-                <span>Supabase Live</span>
               </div>
 
               <button

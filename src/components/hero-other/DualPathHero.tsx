@@ -1,6 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
-import { ArrowRight, ArrowUpRight, BriefcaseBusiness, GraduationCap } from 'lucide-react'
+import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { HeroOfferBrief, type OfferCourseSummary } from '../OffersSection'
 import {
   COMM_GYM_STATEMENT,
@@ -43,10 +43,33 @@ export function DualPathHero({
   onOpenOffers,
 }: DualPathHeroProps) {
   const [internalTrack, setInternalTrack] = useState<CommGymTrackId>('students')
+  const [activeMobileCard, setActiveMobileCard] = useState<0 | 1>(0)
+  const sliderRef = useRef<HTMLDivElement | null>(null)
   const activeTrack = selectedTrack ?? internalTrack
   const handleSelectTrack = (next: CommGymTrackId) => {
     setInternalTrack(next)
     onTrackChange?.(next)
+  }
+
+  const handleSliderScroll = () => {
+    const el = sliderRef.current
+    if (!el) return
+    const threshold = el.clientWidth * 0.35
+    setActiveMobileCard(el.scrollLeft > threshold ? 1 : 0)
+  }
+
+  const scrollToCard = (index: 0 | 1) => {
+    const el = sliderRef.current
+    if (!el) return
+    const cards = el.querySelectorAll<HTMLElement>('.hor-d4-card')
+    const target = cards[index]
+    if (!target) return
+    const paddingLeft = Number.parseFloat(window.getComputedStyle(el).paddingLeft || '0') || 0
+    el.scrollTo({
+      left: Math.max(0, target.offsetLeft - paddingLeft),
+      behavior: 'smooth',
+    })
+    setActiveMobileCard(index)
   }
 
   const trackPricing = resolveCommGymTrackPricing(activeTrack, offersConfig)
@@ -79,7 +102,11 @@ export function DualPathHero({
         </h1>
       </div>
 
-      <div className="hor-d4-grid">
+      <div
+        ref={sliderRef}
+        className="hor-d4-grid"
+        onScroll={handleSliderScroll}
+      >
         <article className="hor-d4-card is-featured">
           <div>
             <div className="hor-d4-photo">
@@ -107,11 +134,6 @@ export function DualPathHero({
                     className={`cg-track-btn ${isSelected ? 'is-active' : ''}`}
                     onClick={() => handleSelectTrack(id)}
                   >
-                    {id === 'students' ? (
-                      <GraduationCap size={14} />
-                    ) : (
-                      <BriefcaseBusiness size={14} />
-                    )}
                     <span>{COMM_GYM_TRACKS[id].pill}</span>
                     <span className="cg-track-price">
                       ₹{info.finalPrice.toLocaleString('en-IN')}
@@ -209,6 +231,23 @@ export function DualPathHero({
             <ArrowRight size={15} />
           </a>
         </article>
+      </div>
+
+      <div className="hor-d4-mobile-dots" aria-label="Switch hero cards">
+        <button
+          type="button"
+          className={`hor-d4-mobile-dot ${activeMobileCard === 0 ? 'is-active' : ''}`}
+          onClick={() => scrollToCard(0)}
+        >
+          Communication Gym
+        </button>
+        <button
+          type="button"
+          className={`hor-d4-mobile-dot ${activeMobileCard === 1 ? 'is-active' : ''}`}
+          onClick={() => scrollToCard(1)}
+        >
+          Structured Programs
+        </button>
       </div>
     </div>
   )

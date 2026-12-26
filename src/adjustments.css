@@ -7012,33 +7012,6 @@ footer.site-footer::before {
   gap: 12px;
 }
 
-.admin-live-indicator {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #475569;
-  background: #f1f5f9;
-  border: 1px solid #e2e8f0;
-  padding: 6px 12px;
-  border-radius: 20px;
-}
-
-.admin-live-dot {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: #0f172a;
-  box-shadow: 0 0 4px rgba(15, 23, 42, 0.4);
-  animation: adminPulse 2s infinite;
-}
-
-@keyframes adminPulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.4; transform: scale(0.85); }
-}
-
 .admin-icon-btn {
   background: #ffffff;
   border: 1px solid #cbd5e1;
@@ -8476,20 +8449,6 @@ footer.site-footer::before {
   border-color: #334155;
 }
 
-.admin-live-indicator-desktop {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12px;
-  font-weight: 600;
-  color: #0f172a;
-  background: #f1f5f9;
-  border: 1px solid #cbd5e1;
-  padding: 4px 10px;
-  border-radius: 6px;
-  margin-right: 4px;
-}
-
 /* Cloudinary banner */
 .admin-cloud-banner {
   display: flex;
@@ -9190,10 +9149,6 @@ footer.site-footer::before {
 
   .admin-sidebar-toggle-btn {
     display: inline-flex;
-  }
-
-  .admin-live-indicator-desktop {
-    display: none;
   }
 
   .admin-topbar {
