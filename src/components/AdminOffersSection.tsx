@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { AlertCircle, Check } from 'lucide-react'
+import { COMM_GYM_TRACKS } from '../lib/commGymTracks'
 import { AdminOfferMode, Course, OffersConfig } from '../types/database'
 
 interface AdminOffersSectionProps {
@@ -37,8 +38,22 @@ export function AdminOffersSection({
     offersConfig.is_active &&
       (offersConfig.offer_mode === 'comm-gym' || offersConfig.comm_gym_offer_active)
   )
-  const [gymMonthly, setGymMonthly] = useState<number>(offersConfig.comm_gym_monthly_price)
-  const [gymOriginal, setGymOriginal] = useState<number>(offersConfig.comm_gym_original_price)
+  const [gymDiscountPercent, setGymDiscountPercent] = useState<number>(() => {
+    if (offersConfig.comm_gym_discount_percent > 0) {
+      return offersConfig.comm_gym_discount_percent
+    }
+    if (
+      offersConfig.comm_gym_original_price > offersConfig.comm_gym_monthly_price &&
+      offersConfig.comm_gym_original_price > 0
+    ) {
+      return Math.round(
+        ((offersConfig.comm_gym_original_price - offersConfig.comm_gym_monthly_price) /
+          offersConfig.comm_gym_original_price) *
+          100
+      )
+    }
+    return 20
+  })
 
   useEffect(() => {
     setIsActive(offersConfig.is_active)
@@ -48,8 +63,20 @@ export function AdminOffersSection({
     const discounted = activeCourses.filter(c => (Number(c.discount_percent) || 0) > 0)
     const fallbackPct = offersConfig.global_discount_percent || 20
 
-    setGymMonthly(offersConfig.comm_gym_monthly_price)
-    setGymOriginal(offersConfig.comm_gym_original_price)
+    if (offersConfig.comm_gym_discount_percent > 0) {
+      setGymDiscountPercent(offersConfig.comm_gym_discount_percent)
+    } else if (
+      offersConfig.comm_gym_original_price > offersConfig.comm_gym_monthly_price &&
+      offersConfig.comm_gym_original_price > 0
+    ) {
+      setGymDiscountPercent(
+        Math.round(
+          ((offersConfig.comm_gym_original_price - offersConfig.comm_gym_monthly_price) /
+            offersConfig.comm_gym_original_price) *
+            100
+        )
+      )
+    }
 
     const nextPercents: Record<string, number> = {}
     for (const c of activeCourses) {
@@ -163,10 +190,14 @@ export function AdminOffersSection({
       nextMode = 'comm-gym'
     }
 
-    const gymDiscountPct =
-      gymOriginal > gymMonthly && gymOriginal > 0
-        ? Math.round(((gymOriginal - gymMonthly) / gymOriginal) * 100)
-        : 0
+    const cleanGymPct = gymChecked
+      ? Math.min(95, Math.max(0, Math.round(gymDiscountPercent || 0)))
+      : 0
+    const studentsRegular = COMM_GYM_TRACKS.students.regularPrice
+    const studentsDiscounted =
+      cleanGymPct > 0
+        ? Math.round(studentsRegular * (1 - cleanGymPct / 100))
+        : studentsRegular
 
     return {
       config: {
@@ -178,10 +209,10 @@ export function AdminOffersSection({
         single_course_id: chosenCourses[0]?.id || offersConfig.single_course_id,
         custom_headline: '',
         comm_gym_offer_active: gymChecked,
-        comm_gym_discount_percent: gymDiscountPct,
-        comm_gym_monthly_price: Math.max(0, Math.round(gymMonthly)),
-        comm_gym_original_price: Math.max(0, Math.round(gymOriginal)),
-        comm_gym_badge_text: gymDiscountPct > 0 ? `${gymDiscountPct}% OFF` : 'Founding Offer',
+        comm_gym_discount_percent: cleanGymPct,
+        comm_gym_monthly_price: studentsDiscounted,
+        comm_gym_original_price: cleanGymPct > 0 ? studentsRegular : 0,
+        comm_gym_badge_text: cleanGymPct > 0 ? `${cleanGymPct}% OFF` : 'Founding Offer',
       },
       courseDiscounts: discountMap,
     }
@@ -208,10 +239,13 @@ export function AdminOffersSection({
     await onSave(buildSavePayload(nextActive))
   }
 
-  const gymDiscountPreview =
-    gymOriginal > gymMonthly && gymOriginal > 0
-      ? Math.round(((gymOriginal - gymMonthly) / gymOriginal) * 100)
-      : 0
+  const cleanGymPctPreview = Math.min(95, Math.max(0, Math.round(gymDiscountPercent || 0)))
+  const studentGymOfferPrice = Math.round(
+    COMM_GYM_TRACKS.students.regularPrice * (1 - cleanGymPctPreview / 100)
+  )
+  const proGymOfferPrice = Math.round(
+    COMM_GYM_TRACKS.professionals.regularPrice * (1 - cleanGymPctPreview / 100)
+  )
 
   return (
     <>
@@ -336,36 +370,25 @@ export function AdminOffersSection({
                   <strong>Communication Gym Offer</strong>
                   <small>
                     {gymChecked
-                      ? `₹${gymMonthly.toLocaleString('en-IN')}/mo${
-                          gymOriginal > gymMonthly
-                            ? ` (was ₹${gymOriginal.toLocaleString('en-IN')}/mo · ${gymDiscountPreview}% OFF)`
-                            : ' · Founding Offer'
-                        }`
-                      : 'Check to apply an offer on Communication Gym'}
+                      ? `Students ₹${studentGymOfferPrice.toLocaleString('en-IN')} (was ₹${COMM_GYM_TRACKS.students.regularPrice.toLocaleString('en-IN')}) · Professionals ₹${proGymOfferPrice.toLocaleString('en-IN')} (was ₹${COMM_GYM_TRACKS.professionals.regularPrice.toLocaleString('en-IN')})`
+                      : `Students ₹${COMM_GYM_TRACKS.students.regularPrice.toLocaleString('en-IN')}/mo · Professionals ₹${COMM_GYM_TRACKS.professionals.regularPrice.toLocaleString('en-IN')}/mo`}
                   </small>
                 </span>
               </label>
 
               {gymChecked && (
-                <div className="admin-offers-gym-inputs">
-                  <label className="admin-offers-inline-num">
-                    <span>Offer ₹</span>
-                    <input
-                      type="number"
-                      min={0}
-                      value={gymMonthly}
-                      onChange={e => setGymMonthly(Math.max(0, Number(e.target.value) || 0))}
-                    />
-                  </label>
-                  <label className="admin-offers-inline-num">
-                    <span>Regular ₹</span>
-                    <input
-                      type="number"
-                      min={0}
-                      value={gymOriginal}
-                      onChange={e => setGymOriginal(Math.max(0, Number(e.target.value) || 0))}
-                    />
-                  </label>
+                <div className="admin-offers-card-pct">
+                  <input
+                    type="number"
+                    min={1}
+                    max={95}
+                    aria-label="Communication Gym discount percent"
+                    value={cleanGymPctPreview}
+                    onChange={e =>
+                      setGymDiscountPercent(Math.min(95, Math.max(0, Number(e.target.value) || 0)))
+                    }
+                  />
+                  <span>%</span>
                 </div>
               )}
             </div>

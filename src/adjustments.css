@@ -13806,6 +13806,65 @@ section.comm-gym-section {
   min-width: 0;
 }
 
+.comm-gym-header-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+
+.cg-track-toggle.is-section-desktop {
+  margin-top: 0;
+  min-width: 340px;
+}
+
+.comm-gym-mobile-track-wrap {
+  display: none;
+}
+
+.cg-modal-track-switch {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.cg-modal-track-pill {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 8px 11px;
+  border-radius: 10px;
+  border: 1px solid #cbd5e1;
+  background: #f8fafc;
+  color: #0f172a;
+  font-family: inherit;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.cg-modal-track-pill span {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #475569;
+}
+
+.cg-modal-track-pill strong {
+  font-size: 13.5px;
+  font-weight: 800;
+  color: #071d46;
+}
+
+.cg-modal-track-pill.is-active {
+  border-color: #0284c7;
+  background: #eff6ff;
+  box-shadow: 0 0 0 1px rgba(2, 132, 199, 0.16);
+}
+
+.cg-modal-track-pill.is-active span {
+  color: #075bb9;
+}
+
 .comm-gym-top-pills {
   display: flex;
   align-items: center;
@@ -13955,10 +14014,35 @@ section.comm-gym-section {
 
 .comm-gym-desc {
   margin: 0;
-  font-size: 15px;
-  line-height: 1.56;
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.5;
   color: #334e6f;
   max-width: 620px;
+}
+
+.comm-gym-statement-highlight {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 15px;
+  border-radius: 14px;
+  border-left: 4px solid #075bb9;
+  background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
+  border-top: 1px solid #bae6fd;
+  border-right: 1px solid #bae6fd;
+  border-bottom: 1px solid #bae6fd;
+  color: #071d46;
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 15px;
+  font-weight: 800;
+  line-height: 1.38;
+  box-shadow: 0 8px 20px rgba(7, 91, 185, 0.08);
+}
+
+.comm-gym-statement-highlight svg {
+  color: #0284c7;
+  flex-shrink: 0;
 }
 
 .comm-gym-highlights {
@@ -14090,7 +14174,7 @@ section.comm-gym-section {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 78%;
+  object-position: center 52%;
   display: block;
 }
 
@@ -14333,6 +14417,14 @@ section.comm-gym-section {
 
   .comm-gym-header-bar {
     display: none;
+  }
+
+  .comm-gym-mobile-track-wrap {
+    display: block;
+  }
+
+  .comm-gym-mobile-track-wrap .cg-track-toggle.is-section-mobile {
+    margin-top: 0;
   }
 
   .comm-gym-title {

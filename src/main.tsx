@@ -52,6 +52,13 @@ import {
   OffersConfig,
 } from './types/database'
 import { sanitizeRichHtml, stripHtmlToText } from './lib/richText'
+import {
+  COMM_GYM_STATEMENT,
+  COMM_GYM_TRACKS,
+  type CommGymActivityIconKey,
+  type CommGymTrackId,
+  resolveCommGymTrackPricing,
+} from './lib/commGymTracks'
 import { useScrollReveal } from './lib/useScrollReveal'
 import { TrainerListEditor } from './components/TrainerListEditor'
 import { AdminSlotsSection } from './components/AdminSlotsSection'
@@ -59,7 +66,10 @@ import { AdminOffersSection } from './components/AdminOffersSection'
 import { SlotPickerField } from './components/SlotPickerField'
 // Temporarily disabled from admin panel — see cloudfare_storage.md
 // import { PortalCoursesSection } from './components/PortalCoursesSection'
-import { HeroSection } from './components/hero/HeroSection'
+import { DualPathHero } from './components/hero-other/DualPathHero'
+import { HeroOtherRoutes } from './components/hero-other/HeroOtherRoutes'
+import { HeroGymVariantsPreview } from './components/HeroGymVariantsPreview'
+import { CommGymTracksPreview } from './components/hero-other/CommGymTracksPreview'
 import { OffersModal, applyOffersConfig } from './components/OffersSection'
 import {
   BannerCropModal,
@@ -248,16 +258,22 @@ function DemoForm({
   inModal = false,
   defaultCourse,
   mode = 'demo',
+  defaultGymTrack = 'students',
 }: {
   inModal?: boolean
   defaultCourse?: CourseId
   mode?: 'demo' | 'comm-gym'
+  defaultGymTrack?: CommGymTrackId
 }) {
   const isCommGymMode = mode === 'comm-gym'
   const { courses: dynamicCourses } = useMergedCourses()
   const { data: offersConfig } = useOffersConfigQuery()
-  const gymPricing = resolveLiveCommGymPricing(offersConfig)
-  const formattedGymPrice = gymPricing.monthlyPrice.toLocaleString('en-IN')
+  const [selectedGymTrack, setSelectedGymTrack] = useState<CommGymTrackId>(defaultGymTrack)
+  useEffect(() => {
+    setSelectedGymTrack(defaultGymTrack)
+  }, [defaultGymTrack])
+  const gymPricing = resolveCommGymTrackPricing(selectedGymTrack, offersConfig)
+  const formattedGymPrice = gymPricing.finalPrice.toLocaleString('en-IN')
   const { data: slotSchedule = { rules: [], exceptions: [] } } = useSlotScheduleQuery()
   const [values, setValues] = useState<DemoValues>(() => ({
     name: '',
@@ -293,7 +309,7 @@ function DemoForm({
     }
 
     const selectedCourse = isCommGymMode
-      ? 'Communication Gym'
+      ? `Communication Gym (${gymPricing.meta.pill})`
       : dynamicCourses.find(c => c.id === values.course)?.title || values.course
     setSubmitting(true)
     setError('')
@@ -308,7 +324,7 @@ function DemoForm({
         time_slot: values.time_slot || undefined,
         source: isCommGymMode ? 'comm-gym' : (inModal ? 'popup-modal' : 'floating-card'),
         notes: isCommGymMode
-          ? `Joined via Communication Gym section CTA (₹${formattedGymPrice}/Month).`
+          ? `Joined via Communication Gym (${gymPricing.meta.pill} · ₹${formattedGymPrice}/Month).`
           : undefined,
         status: 'new',
       })
@@ -346,7 +362,9 @@ function DemoForm({
         {isCommGymMode ? (
           <>
             <h2>Join the <span>Communication Gym</span></h2>
-            <p>₹{formattedGymPrice}/Month · 3 days a week · Limited to 8 members per batch.</p>
+            <p>
+              {gymPricing.meta.pill} · ₹{formattedGymPrice}/Month · {gymPricing.meta.batchSize}.
+            </p>
           </>
         ) : (
           <>
@@ -400,18 +418,25 @@ function DemoForm({
 
             {isCommGymMode ? (
               <div className="form-field-group">
-                <label className="field-label">Membership Plan <span className="req">*</span></label>
-                <div
-                  className="modern-input-field"
-                  style={{
-                    background: '#f0f9ff',
-                    borderColor: '#bae6fd',
-                    color: '#0c4a6e',
-                    fontWeight: 600,
-                  }}
-                >
-                  <Dumbbell size={17} />
-                  <span>Communication Gym (₹{formattedGymPrice}/mo)</span>
+                <label className="field-label">Choose Batch Track <span className="req">*</span></label>
+                <div className="cg-modal-track-switch" role="tablist" aria-label="Batch track">
+                  {(['students', 'professionals'] as const).map(id => {
+                    const info = resolveCommGymTrackPricing(id, offersConfig)
+                    const active = selectedGymTrack === id
+                    return (
+                      <button
+                        key={id}
+                        type="button"
+                        role="tab"
+                        aria-selected={active}
+                        className={`cg-modal-track-pill ${active ? 'is-active' : ''}`}
+                        onClick={() => setSelectedGymTrack(id)}
+                      >
+                        <span>{info.meta.pill}</span>
+                        <strong>₹{info.finalPrice.toLocaleString('en-IN')}/mo</strong>
+                      </button>
+                    )
+                  })}
                 </div>
               </div>
             ) : (
@@ -2064,49 +2089,24 @@ export function useOffersConfigQuery() {
   })
 }
 
-function resolveLiveCommGymPricing(offersConfig?: OffersConfig) {
-  const isGymOfferActive = Boolean(
-    offersConfig?.is_active &&
-      (offersConfig.offer_mode === 'comm-gym' || offersConfig.comm_gym_offer_active)
-  )
-  if (!isGymOfferActive || !offersConfig) {
-    return { hasOffer: false, monthlyPrice: 1999, originalPrice: 0, discountPct: 0 }
+function renderGymActivityIcon(iconKey: CommGymActivityIconKey, size = 19) {
+  switch (iconKey) {
+    case 'users':
+      return <UsersRound size={size} />
+    case 'mic':
+      return <Mic2 size={size} />
+    case 'sparkles':
+      return <Sparkles size={size} />
+    case 'briefcase':
+      return <BriefcaseBusiness size={size} />
+    case 'book':
+      return <BookOpen size={size} />
+    case 'target':
+      return <Target size={size} />
+    case 'message':
+    default:
+      return <MessageCircle size={size} />
   }
-  const monthlyPrice = Math.max(0, Math.round(offersConfig.comm_gym_monthly_price || 1999))
-  const originalPrice = Math.max(0, Math.round(offersConfig.comm_gym_original_price || 0))
-  const discountPct =
-    originalPrice > monthlyPrice && originalPrice > 0
-      ? Math.round(((originalPrice - monthlyPrice) / originalPrice) * 100)
-      : Math.round(offersConfig.comm_gym_discount_percent || 0)
-  return { hasOffer: true, monthlyPrice, originalPrice, discountPct }
-}
-
-const GYM_HIGHLIGHTS = [
-  { Icon: UsersRound, line1: 'Only', line2: '8 Members' },
-  { Icon: Calendar, line1: '3 Days', line2: 'a Week' },
-  { Icon: Star, line1: 'Interactive', line2: 'Sessions' },
-  { Icon: Rocket, line1: 'Confidence', line2: 'for Life' },
-]
-
-function TheaterMasksIcon() {
-  return (
-    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <path
-        d="M3 4.5c0-.6.4-1 1-1h8c.6 0 1 .4 1 1v5.2c0 3.1-2.2 5.5-5 5.5s-5-2.4-5-5.5V4.5Z"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-      <path d="M5.7 7.8h1.5M8.8 7.8h1.5M6.2 10.9c1.1 1.1 2.5 1.1 3.6 0" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-      <path
-        d="M11 8.5h9c.6 0 1 .4 1 1v4.8c0 3-2.2 5.4-5 5.4-2.1 0-3.9-1.3-4.6-3.3"
-        stroke="currentColor"
-        strokeWidth="1.8"
-        strokeLinejoin="round"
-      />
-      <path d="M13.8 12.2h1.4M17 12.2h1.4M14.2 15.8c1-.9 2.5-.9 3.6 0" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" />
-    </svg>
-  )
 }
 
 function GymBulbIcon() {
@@ -2131,29 +2131,21 @@ function GymBulbIcon() {
   )
 }
 
-const GYM_ACTIVITIES = [
-  { label: 'Group Discussions', Icon: MessageCircle },
-  { label: 'Debates & Role Plays', Icon: UsersRound },
-  { label: 'Extempore Speaking', Icon: Mic2 },
-  { label: 'English Learning', Icon: BookOpen },
-  { label: 'Storytelling & More!', Icon: TheaterMasksIcon },
-]
-
 const GYM_STEPS = [
   {
     step: '01',
     title: 'Join a Small Group',
-    desc: 'Learn in a close-knit batch of 6–8 enthusiastic learners from different walks of life.',
+    desc: 'Learn in a close-knit batch of passionate peers matched to your stage.',
   },
   {
     step: '02',
-    title: 'Train Three Days a Week',
-    desc: 'Participate in debates, role plays, impromptu speaking and English practice.',
+    title: 'Attend Monthly Live Sessions',
+    desc: '12 sessions/month for Students and 10 sessions/month for Professionals — real discussions, debates, and feedback.',
   },
   {
     step: '03',
     title: 'Build Confidence',
-    desc: 'Get personalised feedback and see your progress.',
+    desc: 'Get personalised feedback and see your speaking strength grow every session.',
   },
 ]
 
@@ -2161,13 +2153,15 @@ function CommGymDetailsModal({
   open,
   onClose,
   onJoinGym,
+  selectedTrack = 'students',
 }: {
   open: boolean
   onClose: () => void
   onJoinGym: () => void
+  selectedTrack?: CommGymTrackId
 }) {
   const { data: offersConfig } = useOffersConfigQuery()
-  const gymPricing = resolveLiveCommGymPricing(offersConfig)
+  const gymPricing = resolveCommGymTrackPricing(selectedTrack, offersConfig)
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -2194,7 +2188,7 @@ function CommGymDetailsModal({
       >
         <div className="comm-gym-modal-header">
           <div>
-            <span className="comm-gym-modal-kicker">VERBORA · FOUNDING MEMBERSHIP</span>
+            <span className="comm-gym-modal-kicker">VERBORA · {gymPricing.meta.badge}</span>
             <h3 className="comm-gym-modal-title">Communication Gym</h3>
           </div>
           <button
@@ -2208,16 +2202,18 @@ function CommGymDetailsModal({
         </div>
 
         <div className="comm-gym-modal-body">
-          <p className="comm-gym-modal-desc">
-            A practical communication community where you build fluency, confidence and public-speaking skills through real conversations, interactive activities and consistent practice.
-          </p>
+          <div className="comm-gym-statement-highlight">
+            <Sparkles size={15} />
+            <span>{COMM_GYM_STATEMENT}</span>
+          </div>
+          <p className="comm-gym-modal-desc">{gymPricing.meta.sectionDesc}</p>
 
           <div className="comm-gym-modal-block">
             <div className="comm-gym-modal-block-head">WHAT HAPPENS IN THE GYM?</div>
             <div className="comm-gym-modal-chips">
-              {GYM_ACTIVITIES.map(({ label, Icon }) => (
+              {gymPricing.meta.activities.map(({ label, iconKey }) => (
                 <div key={label} className="comm-gym-modal-chip">
-                  <Icon size={15} />
+                  {renderGymActivityIcon(iconKey, 15)}
                   <span>{label}</span>
                 </div>
               ))}
@@ -2242,14 +2238,14 @@ function CommGymDetailsModal({
           <div className="comm-gym-modal-price-row">
             <div>
               <strong>
-                ₹{gymPricing.monthlyPrice.toLocaleString('en-IN')} <span>/ month</span>
-                {gymPricing.originalPrice > gymPricing.monthlyPrice && (
+                ₹{gymPricing.finalPrice.toLocaleString('en-IN')} <span>/ month</span>
+                {gymPricing.hasOffer && gymPricing.discountPct > 0 && (
                   <del className="comm-gym-price-strike">
-                    ₹{gymPricing.originalPrice.toLocaleString('en-IN')}
+                    ₹{gymPricing.regularPrice.toLocaleString('en-IN')}
                   </del>
                 )}
               </strong>
-              <small>3 Days a week · 6-8 Members per Batch</small>
+              <small>{gymPricing.meta.schedule} · {gymPricing.meta.batchSize}</small>
             </div>
             <button
               type="button"
@@ -2259,7 +2255,7 @@ function CommGymDetailsModal({
                 onJoinGym()
               }}
             >
-              <span>Join Now</span>
+              <span>{gymPricing.meta.ctaLabel}</span>
               <MoveRight size={15} />
             </button>
           </div>
@@ -2269,14 +2265,60 @@ function CommGymDetailsModal({
   )
 }
 
-function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
+function CommunicationGymSection({
+  onJoinGym,
+  selectedTrack,
+  onTrackChange,
+}: {
+  onJoinGym: (track?: CommGymTrackId) => void
+  selectedTrack: CommGymTrackId
+  onTrackChange: (track: CommGymTrackId) => void
+}) {
   const [detailsOpen, setDetailsOpen] = useState(false)
   const { data: offersConfig } = useOffersConfigQuery()
-  const gymPricing = resolveLiveCommGymPricing(offersConfig)
+  const gymPricing = resolveCommGymTrackPricing(selectedTrack, offersConfig)
   const offerRibbonLabel =
     gymPricing.discountPct > 0
       ? `${gymPricing.discountPct}% OFF`
       : offersConfig?.comm_gym_badge_text?.trim() || 'SPECIAL OFFER'
+
+  const trackHighlights = [
+    {
+      Icon: Calendar,
+      line1: `${gymPricing.meta.sessionsPerMonth} Sessions`,
+      line2: 'per Month',
+    },
+    {
+      Icon: UsersRound,
+      line1: selectedTrack === 'students' ? 'College &' : 'Working',
+      line2: selectedTrack === 'students' ? 'Graduates' : 'Professionals',
+    },
+    { Icon: Star, line1: 'Interactive', line2: 'Sessions' },
+    { Icon: Rocket, line1: 'Confidence', line2: 'for Life' },
+  ]
+
+  const renderTrackToggle = (extraClass = '') => (
+    <div className={`cg-track-toggle ${extraClass}`} role="tablist" aria-label="Choose Communication Gym track">
+      {(['students', 'professionals'] as const).map(id => {
+        const info = resolveCommGymTrackPricing(id, offersConfig)
+        const isSelected = selectedTrack === id
+        return (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={isSelected}
+            className={`cg-track-btn ${isSelected ? 'is-active' : ''}`}
+            onClick={() => onTrackChange(id)}
+          >
+            {id === 'students' ? <GraduationCap size={14} /> : <BriefcaseBusiness size={14} />}
+            <span>{COMM_GYM_TRACKS[id].pill}</span>
+            <span className="cg-track-price">₹{info.finalPrice.toLocaleString('en-IN')}</span>
+          </button>
+        )
+      })}
+    </div>
+  )
 
   return (
     <>
@@ -2298,7 +2340,9 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
             {/* Editorial Top Header Bar (Desktop) */}
             <header className="comm-gym-header-bar">
               <div className="comm-gym-header-copy">
-                <span className="comm-gym-brand-kicker">Flagship Program · Founding Batch Open</span>
+                <span className="comm-gym-brand-kicker">
+                  Separate Curated Batches · Students &amp; Professionals
+                </span>
                 <div className="comm-gym-heading-block">
                   <h2 className="comm-gym-title">
                     Communication <span>Gym</span>
@@ -2307,21 +2351,24 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
                 </div>
               </div>
 
-              <div className="comm-gym-cta-row">
-                <button type="button" className="comm-gym-cta-btn" onClick={onJoinGym}>
-                  <span>Join the Communication Gym</span>
-                  <MoveRight size={16} />
-                </button>
-                <span className="comm-gym-batch-note">
-                  <UsersRound size={15} />
-                  <span>Limited to 8 members per batch</span>
-                </span>
+              <div className="comm-gym-header-right">
+                {renderTrackToggle('is-section-desktop')}
+                <div className="comm-gym-cta-row">
+                  <button
+                    type="button"
+                    className="comm-gym-cta-btn"
+                    onClick={() => onJoinGym(selectedTrack)}
+                  >
+                    <span>{gymPricing.meta.ctaLabel}</span>
+                    <MoveRight size={16} />
+                  </button>
+                </div>
               </div>
             </header>
 
             {/* Main Asymmetric Bento Showcase */}
             <div className="comm-gym-grid">
-              {/* Left Column: Mobile Header, Description, 2x2 Bento Highlights, Activities */}
+              {/* Left Column: Mobile Header, Track Toggle, Description, Highlights, Activities */}
               <div className="comm-gym-left">
                 <div className="comm-gym-mobile-hero-top">
                   <div className="comm-gym-mobile-hero-copy">
@@ -2336,20 +2383,27 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
                   {/* Compact square thumbnail visible on mobile beside heading */}
                   <div className="comm-gym-mobile-thumb" aria-hidden="true">
                     <img
-                      src="https://res.cloudinary.com/mtjv4nu9/image/upload/v1796043940/WhatsApp_Image_2026-11-30_at_1.49.45_PM.jpg"
+                      src="/assets/comm-gym-circle.jpg"
                       alt=""
                       loading="lazy"
                     />
                   </div>
                 </div>
 
-                <p className="comm-gym-desc">
-                  A practical communication community where you build fluency, confidence and public-speaking skills through real conversations, interactive activities and consistent practice.
-                </p>
+                <div className="comm-gym-mobile-track-wrap">
+                  {renderTrackToggle('is-section-mobile')}
+                </div>
+
+                <div className="comm-gym-statement-highlight">
+                  <Sparkles size={16} />
+                  <span>{COMM_GYM_STATEMENT}</span>
+                </div>
+
+                <p className="comm-gym-desc">{gymPricing.meta.audienceLine}</p>
 
                 <div className="comm-gym-highlights">
-                  {GYM_HIGHLIGHTS.map(({ Icon, line1, line2 }) => (
-                    <div key={line2} className="comm-gym-highlight-card">
+                  {trackHighlights.map(({ Icon, line1, line2 }) => (
+                    <div key={`${line1}-${line2}`} className="comm-gym-highlight-card">
                       <span className="comm-gym-highlight-icon">
                         <Icon size={21} />
                       </span>
@@ -2362,12 +2416,14 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
                 </div>
 
                 <div className="comm-gym-activities-box">
-                  <div className="comm-gym-activities-head">WHAT HAPPENS IN THE GYM?</div>
+                  <div className="comm-gym-activities-head">
+                    {gymPricing.meta.badge} · {gymPricing.meta.schedule.toUpperCase()}
+                  </div>
                   <div className="comm-gym-activities-grid">
-                    {GYM_ACTIVITIES.map(({ label, Icon }) => (
+                    {gymPricing.meta.activities.map(({ label, iconKey }) => (
                       <div key={label} className="comm-gym-activity-item">
                         <span className="comm-gym-activity-icon">
-                          <Icon size={19} />
+                          {renderGymActivityIcon(iconKey, 19)}
                         </span>
                         <span>{label}</span>
                       </div>
@@ -2388,31 +2444,35 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
                 <div className="comm-gym-mobile-bottom">
                   <div className="comm-gym-mobile-price">
                     <strong>
-                      ₹{gymPricing.monthlyPrice.toLocaleString('en-IN')}<span>/mo</span>
-                      {gymPricing.originalPrice > gymPricing.monthlyPrice && (
+                      ₹{gymPricing.finalPrice.toLocaleString('en-IN')}<span>/mo</span>
+                      {gymPricing.hasOffer && gymPricing.discountPct > 0 && (
                         <del className="comm-gym-price-strike">
-                          ₹{gymPricing.originalPrice.toLocaleString('en-IN')}
+                          ₹{gymPricing.regularPrice.toLocaleString('en-IN')}
                         </del>
                       )}
                     </strong>
                     <small>
                       {gymPricing.discountPct > 0
-                        ? `${gymPricing.discountPct}% OFF · Limited Seats`
-                        : 'Founding Batch · Limited Seats'}
+                        ? `${gymPricing.discountPct}% OFF · ${gymPricing.meta.schedule}`
+                        : `${gymPricing.meta.pill} · ${gymPricing.meta.schedule}`}
                     </small>
                   </div>
-                  <button type="button" className="comm-gym-mobile-join-btn" onClick={onJoinGym}>
+                  <button
+                    type="button"
+                    className="comm-gym-mobile-join-btn"
+                    onClick={() => onJoinGym(selectedTrack)}
+                  >
                     <span>Join Gym</span>
                     <MoveRight size={14} />
                   </button>
                 </div>
               </div>
 
-              {/* Right Column: Prominent Live Photo + Floating Founding Membership Card */}
+              {/* Right Column: Prominent Live Photo + Floating Membership Card */}
               <div className="comm-gym-media-col">
                 <div className="comm-gym-photo-wrap">
                   <img
-                    src="https://res.cloudinary.com/mtjv4nu9/image/upload/v1796043940/WhatsApp_Image_2026-11-30_at_1.49.45_PM.jpg"
+                    src="/assets/comm-gym-circle.jpg"
                     alt="VERBORA Communication Gym live group speaking practice session"
                     className="comm-gym-photo"
                     loading="eager"
@@ -2423,20 +2483,20 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
                   <div className="comm-gym-membership-copy">
                     <span className="comm-gym-membership-kicker">
                       {gymPricing.discountPct > 0
-                        ? `SPECIAL OFFER · ${gymPricing.discountPct}% OFF`
-                        : 'FOUNDING MEMBERSHIP'}
+                        ? `${gymPricing.meta.pill.toUpperCase()} · ${gymPricing.discountPct}% OFF`
+                        : gymPricing.meta.badge}
                     </span>
                     <div className="comm-gym-membership-price">
-                      <strong>₹{gymPricing.monthlyPrice.toLocaleString('en-IN')}</strong>
+                      <strong>₹{gymPricing.finalPrice.toLocaleString('en-IN')}</strong>
                       <span>/ month</span>
-                      {gymPricing.originalPrice > gymPricing.monthlyPrice && (
+                      {gymPricing.hasOffer && gymPricing.discountPct > 0 && (
                         <del className="comm-gym-price-strike">
-                          ₹{gymPricing.originalPrice.toLocaleString('en-IN')}
+                          ₹{gymPricing.regularPrice.toLocaleString('en-IN')}
                         </del>
                       )}
                     </div>
                     <p className="comm-gym-membership-meta">
-                      3 Days a week &nbsp;&bull;&nbsp; 6–8 Members per Batch
+                      {gymPricing.meta.schedule} &nbsp;&bull;&nbsp; {gymPricing.meta.batchSize}
                     </p>
                   </div>
                   <div className="comm-gym-membership-pill">
@@ -2473,7 +2533,8 @@ function CommunicationGymSection({ onJoinGym }: { onJoinGym: () => void }) {
       <CommGymDetailsModal
         open={detailsOpen}
         onClose={() => setDetailsOpen(false)}
-        onJoinGym={onJoinGym}
+        onJoinGym={() => onJoinGym(selectedTrack)}
+        selectedTrack={selectedTrack}
       />
     </>
   )
@@ -2744,11 +2805,13 @@ function DemoModal({
   onClose,
   defaultCourse,
   mode = 'demo',
+  defaultGymTrack = 'students',
 }: {
   open: boolean
   onClose: () => void
   defaultCourse?: CourseId
   mode?: 'demo' | 'comm-gym'
+  defaultGymTrack?: CommGymTrackId
 }) {
   useEffect(() => {
     if (!open) return
@@ -2778,7 +2841,13 @@ function DemoModal({
         >
           <X size={18} />
         </button>
-        <DemoForm key={mode} inModal defaultCourse={defaultCourse} mode={mode} />
+        <DemoForm
+          key={mode}
+          inModal
+          defaultCourse={defaultCourse}
+          mode={mode}
+          defaultGymTrack={defaultGymTrack}
+        />
       </div>
     </div>
   )
@@ -2905,7 +2974,7 @@ function HeroBottomTrustBar() {
 function LandingPage() {
   const [modalOpen, setModalOpen] = useState(false)
   const [modalMode, setModalMode] = useState<'demo' | 'comm-gym'>('demo')
-  const [howItWorksOpen, setHowItWorksOpen] = useState(false)
+  const [gymTrack, setGymTrack] = useState<CommGymTrackId>('students')
   const [offersModalOpen, setOffersModalOpen] = useState(false)
   const { courses: mergedCourses } = useMergedCourses()
   const { data: offersConfig } = useOffersConfigQuery()
@@ -2914,7 +2983,8 @@ function LandingPage() {
     setModalMode('demo')
     setModalOpen(true)
   }
-  const showJoinGym = () => {
+  const showJoinGym = (track?: CommGymTrackId) => {
+    if (track) setGymTrack(track)
     setModalMode('comm-gym')
     setModalOpen(true)
   }
@@ -2940,17 +3010,23 @@ function LandingPage() {
 
   return (
     <>
+      <SiteHeader onDemo={showDemo} />
       <main>
-        <HeroSection
-          header={<SiteHeader onDemo={showDemo} />}
-          onBookDemo={showDemo}
-          onHowItWorks={() => setHowItWorksOpen(true)}
-          exploreHref="/#courses"
-          trustBar={<HeroBottomTrustBar />}
-          courses={mergedCourses}
-          offersConfig={offersConfig}
-          onOpenOffers={() => setOffersModalOpen(true)}
-        />
+        <section id="home" className="hor-home-hero" aria-label="VERBORA Hero">
+          <div className="hor-container">
+            <DualPathHero
+              courses={mergedCourses}
+              offersConfig={offersConfig}
+              selectedTrack={gymTrack}
+              onTrackChange={setGymTrack}
+              onJoinGym={showJoinGym}
+              onOpenOffers={() => setOffersModalOpen(true)}
+            />
+            <div className="hor-trust-wrap">
+              <HeroBottomTrustBar />
+            </div>
+          </div>
+        </section>
         <div className="content-shell without-demo">
           <CoursesSection />
           <PlacementsSection />
@@ -2958,11 +3034,19 @@ function LandingPage() {
           <HomeTrainerSection onDemo={showDemo} />
           <StoriesSection />
         </div>
-        <CommunicationGymSection onJoinGym={showJoinGym} />
+        <CommunicationGymSection
+          selectedTrack={gymTrack}
+          onTrackChange={setGymTrack}
+          onJoinGym={showJoinGym}
+        />
       </main>
       <SiteFooter onDemo={showDemo} />
-      <DemoModal open={modalOpen} onClose={handleCloseModal} mode={modalMode} />
-      <HowItWorksVideoModal open={howItWorksOpen} onClose={() => setHowItWorksOpen(false)} />
+      <DemoModal
+        open={modalOpen}
+        onClose={handleCloseModal}
+        mode={modalMode}
+        defaultGymTrack={gymTrack}
+      />
       <OffersModal
         open={offersModalOpen}
         onClose={() => setOffersModalOpen(false)}
@@ -10987,6 +11071,18 @@ const STATIC_ROUTE_SEO: Record<string, { title: string; description: string }> =
     title: 'Contact & Book Free Demo | VERBORA',
     description: 'Book a free 1-on-1 diagnostic call or reach out to VERBORA admissions for batch schedules and coaching details.',
   },
+  '/hero-preview': {
+    title: 'Hero Static Designs Preview | VERBORA',
+    description: 'Compare static hero design concepts for VERBORA.',
+  },
+  '/hero-other-routes': {
+    title: 'Hero Alternative Designs Preview | VERBORA',
+    description: 'Compare static hero design concepts for VERBORA.',
+  },
+  '/comm-gym-preview': {
+    title: 'Communication Gym Tracks Preview | VERBORA',
+    description: 'Compare Students and Professionals track UX options for VERBORA Communication Gym.',
+  },
 }
 
 function RootLayout() {
@@ -11081,10 +11177,108 @@ function ExperienceRoutePage() {
   )
 }
 
+function HeroPreviewRoutePage() {
+  const { data: uploadedRatingImages = [] } = useStudentRatingImagesQuery()
+  const [modalOpen, setModalOpen] = useState(false)
+  const [modalMode, setModalMode] = useState<'demo' | 'comm-gym'>('comm-gym')
+  const [howItWorksOpen, setHowItWorksOpen] = useState(false)
+  const [collection, setCollection] = useState<'designs' | 'variants'>(() => {
+    if (typeof window === 'undefined') return 'designs'
+    const opt = new URLSearchParams(window.location.search).get('option')?.toLowerCase()
+    return opt === 'a' || opt === 'b' || opt === 'c' ? 'variants' : 'designs'
+  })
+
+  const openDemo = () => {
+    setModalMode('demo')
+    setModalOpen(true)
+  }
+  const openJoinGym = () => {
+    setModalMode('comm-gym')
+    setModalOpen(true)
+  }
+
+  const avatarUrls = useMemo(() => {
+    const list =
+      uploadedRatingImages.length > 0
+        ? uploadedRatingImages
+        : api.studentRating.DEFAULT_STUDENT_RATING_AVATARS
+    return list.slice(0, 4).map(item => item.image_url)
+  }, [uploadedRatingImages])
+
+  return (
+    <>
+      {collection === 'variants' ? (
+        <HeroGymVariantsPreview
+          header={<SiteHeader onDemo={openDemo} />}
+          avatars={avatarUrls}
+          pillars={HERO_CONFIG.pillars}
+          ratingScore={HERO_CONFIG.ratingScore}
+          ratingScale={HERO_CONFIG.ratingScale}
+          studentCount={HERO_CONFIG.studentCount}
+          onJoinGym={openJoinGym}
+          onOpenHowItWorks={() => setHowItWorksOpen(true)}
+          onSwitchToDesigns={() => setCollection('designs')}
+        />
+      ) : (
+        <HeroOtherRoutes
+          header={<SiteHeader onDemo={openDemo} />}
+          trustBar={<HeroBottomTrustBar />}
+          onJoinGym={openJoinGym}
+          onSwitchToVariants={() => setCollection('variants')}
+        />
+      )}
+      <DemoModal open={modalOpen} onClose={() => setModalOpen(false)} mode={modalMode} />
+      <HowItWorksVideoModal open={howItWorksOpen} onClose={() => setHowItWorksOpen(false)} />
+    </>
+  )
+}
+
+function HeroOtherRoutesPage() {
+  const [modalOpen, setModalOpen] = useState(false)
+  const [modalMode, setModalMode] = useState<'demo' | 'comm-gym'>('comm-gym')
+
+  const openDemo = () => {
+    setModalMode('demo')
+    setModalOpen(true)
+  }
+  const openJoinGym = () => {
+    setModalMode('comm-gym')
+    setModalOpen(true)
+  }
+
+  return (
+    <>
+      <HeroOtherRoutes
+        header={<SiteHeader onDemo={openDemo} />}
+        trustBar={<HeroBottomTrustBar />}
+        onJoinGym={openJoinGym}
+      />
+      <DemoModal open={modalOpen} onClose={() => setModalOpen(false)} mode={modalMode} />
+    </>
+  )
+}
+
+function CommGymPreviewPage() {
+  const [modalOpen, setModalOpen] = useState(false)
+
+  return (
+    <>
+      <CommGymTracksPreview
+        header={<SiteHeader onDemo={() => setModalOpen(true)} />}
+        trustBar={<HeroBottomTrustBar />}
+      />
+      <DemoModal open={modalOpen} onClose={() => setModalOpen(false)} mode="demo" />
+    </>
+  )
+}
+
 const rootRoute = createRootRoute({ component: RootLayout, notFoundComponent: NotFoundPage })
 const indexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/', component: LandingPage })
 const homeRoute = createRoute({ getParentRoute: () => rootRoute, path: '/home', component: LandingPage })
 const experienceRoute = createRoute({ getParentRoute: () => rootRoute, path: '/experience', component: ExperienceRoutePage })
+const heroPreviewRoute = createRoute({ getParentRoute: () => rootRoute, path: '/hero-preview', component: HeroPreviewRoutePage })
+const heroOtherRoutesRoute = createRoute({ getParentRoute: () => rootRoute, path: '/hero-other-routes', component: HeroOtherRoutesPage })
+const commGymPreviewRoute = createRoute({ getParentRoute: () => rootRoute, path: '/comm-gym-preview', component: CommGymPreviewPage })
 const coursesIndexRoute = createRoute({ getParentRoute: () => rootRoute, path: '/courses', component: CoursesPage })
 const courseRoute = createRoute({ getParentRoute: () => rootRoute, path: '/courses/$courseSlug', component: CourseDetail })
 const aboutRoute = createRoute({ getParentRoute: () => rootRoute, path: '/about', component: AboutPage })
@@ -11154,6 +11348,9 @@ const routeTree = rootRoute.addChildren([
   indexRoute,
   homeRoute,
   experienceRoute,
+  heroPreviewRoute,
+  heroOtherRoutesRoute,
+  commGymPreviewRoute,
   coursesIndexRoute,
   courseRoute,
   aboutRoute,

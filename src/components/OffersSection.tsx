@@ -3,6 +3,11 @@ import { createPortal } from 'react-dom'
 import { Link } from '@tanstack/react-router'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, CheckCircle2, UsersRound, X } from 'lucide-react'
+import {
+  COMM_GYM_STATEMENT,
+  COMM_GYM_TRACKS,
+  resolveCommGymTrackPricing,
+} from '../lib/commGymTracks'
 import type { OffersConfig } from '../types/database'
 import { stripHtmlToText } from '../lib/richText'
 import './offers.css'
@@ -395,8 +400,6 @@ export function OffersModal({
     samePercent,
     maxPct,
     gymActive,
-    gymMonthly,
-    gymOriginalMonthly,
     gymDiscountPct,
   } = state
 
@@ -560,53 +563,57 @@ export function OffersModal({
           )}
 
           {/* Communication Gym Offer Block */}
-          {(scope === 'comm-gym' || Boolean(effectiveCommGym)) && (
-            <div className="offers-modal-gym">
-              <div className="offers-modal-gym-copy">
-                <span className="offers-modal-gym-badge">
-                  <UsersRound size={13} strokeWidth={2.2} />
-                  <span>
-                    {effectiveCommGym?.tag ||
-                      (gymDiscountPct > 0 ? `${gymDiscountPct}% OFF` : 'Founding Batch')}
-                  </span>
-                </span>
-                <h3>{effectiveCommGym?.title || 'Communication Gym Membership'}</h3>
-                <p>
-                  {effectiveCommGym?.sub ||
-                    'Role-plays, debates & live feedback 3 days/week in small 8-member cohorts.'}
-                </p>
-                <div className="offers-modal-gym-perks">
-                  <span>
-                    <CheckCircle2 size={13} /> 3 Sessions / Week
-                  </span>
-                  <span>
-                    <CheckCircle2 size={13} /> Max 8 Members / Batch
-                  </span>
-                </div>
-              </div>
+          {(scope === 'comm-gym' || Boolean(effectiveCommGym)) && (() => {
+            const studentTrack = resolveCommGymTrackPricing('students', offersConfig)
+            const proTrack = resolveCommGymTrackPricing('professionals', offersConfig)
+            const effectivePct = studentTrack.discountPct || gymDiscountPct
 
-              <div className="offers-modal-gym-action">
-                <div className="offers-modal-gym-price">
-                  <strong>{formatINR(gymMonthly)}</strong>
-                  <span>/ month</span>
-                  {gymOriginalMonthly > gymMonthly && (
-                    <del>{formatINR(gymOriginalMonthly)}</del>
-                  )}
+            return (
+              <div className="offers-modal-gym">
+                <div className="offers-modal-gym-copy">
+                  <span className="offers-modal-gym-badge">
+                    <UsersRound size={13} strokeWidth={2.2} />
+                    <span>
+                      {effectivePct > 0
+                        ? `${effectivePct}% OFF`
+                        : effectiveCommGym?.tag || 'Founding Batch'}
+                    </span>
+                  </span>
+                  <h3>{effectiveCommGym?.title || 'Communication Gym Membership'}</h3>
+                  <p>{COMM_GYM_STATEMENT}</p>
+                  <div className="offers-modal-gym-perks">
+                    <span>
+                      <CheckCircle2 size={13} /> {COMM_GYM_TRACKS.students.pill}: {formatINR(studentTrack.finalPrice)}/mo ({COMM_GYM_TRACKS.students.schedule})
+                    </span>
+                    <span>
+                      <CheckCircle2 size={13} /> {COMM_GYM_TRACKS.professionals.pill}: {formatINR(proTrack.finalPrice)}/mo ({COMM_GYM_TRACKS.professionals.schedule})
+                    </span>
+                  </div>
                 </div>
-                <button
-                  type="button"
-                  className="offers-modal-gym-btn"
-                  onClick={() => {
-                    onClose()
-                    onJoinGym()
-                  }}
-                >
-                  <span>Join Comm Gym</span>
-                  <ArrowRight size={14} strokeWidth={2.2} />
-                </button>
+
+                <div className="offers-modal-gym-action">
+                  <div className="offers-modal-gym-price">
+                    <strong>{formatINR(studentTrack.finalPrice)}</strong>
+                    <span>/ mo onwards</span>
+                    {studentTrack.finalPrice < studentTrack.regularPrice && (
+                      <del>{formatINR(studentTrack.regularPrice)}</del>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    className="offers-modal-gym-btn"
+                    onClick={() => {
+                      onClose()
+                      onJoinGym()
+                    }}
+                  >
+                    <span>Join Comm Gym</span>
+                    <ArrowRight size={14} strokeWidth={2.2} />
+                  </button>
+                </div>
               </div>
-            </div>
-          )}
+            )
+          })()}
         </div>
 
         <div className="offers-modal-footer">
