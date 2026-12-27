@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { HeroOfferBrief, type OfferCourseSummary } from '../OffersSection'
@@ -48,12 +48,10 @@ export function DualPathHero({
 }: DualPathHeroProps) {
   const [internalTrack, setInternalTrack] = useState<CommGymTrackId>('students')
   const [trackSwitchCount, setTrackSwitchCount] = useState(0)
-  const [activeMobileCard, setActiveMobileCard] = useState<0 | 1>(0)
   const [animateDesktopEntrance] = useState(() => !hasPlayedDesktopCardEntranceOnLoad)
   const [minOrbWindowActive, setMinOrbWindowActive] = useState(
     () => Boolean(isCoursesLoading) && !hasShownCoursesOrbOnLoad,
   )
-  const sliderRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     const entranceTimer = window.setTimeout(() => {
@@ -79,27 +77,6 @@ export function DualPathHero({
     }
     setInternalTrack(next)
     onTrackChange?.(next)
-  }
-
-  const handleSliderScroll = () => {
-    const el = sliderRef.current
-    if (!el) return
-    const threshold = el.clientWidth * 0.35
-    setActiveMobileCard(el.scrollLeft > threshold ? 1 : 0)
-  }
-
-  const scrollToCard = (index: 0 | 1) => {
-    const el = sliderRef.current
-    if (!el) return
-    const cards = el.querySelectorAll<HTMLElement>('.hor-d4-card')
-    const target = cards[index]
-    if (!target) return
-    const paddingLeft = Number.parseFloat(window.getComputedStyle(el).paddingLeft || '0') || 0
-    el.scrollTo({
-      left: Math.max(0, target.offsetLeft - paddingLeft),
-      behavior: 'smooth',
-    })
-    setActiveMobileCard(index)
   }
 
   const trackPricing = resolveCommGymTrackPricing(activeTrack, offersConfig)
@@ -132,11 +109,7 @@ export function DualPathHero({
         </h1>
       </div>
 
-      <div
-        ref={sliderRef}
-        className="hor-d4-grid"
-        onScroll={handleSliderScroll}
-      >
+      <div className="hor-d4-grid">
         <article className={`hor-d4-card is-featured ${animateDesktopEntrance ? 'is-enter-left' : ''}`}>
           <div>
             <div className="hor-d4-photo">
@@ -218,7 +191,8 @@ export function DualPathHero({
                   key={`cta-${trackSwitchCount}`}
                   className={trackSwitchCount > 0 ? 'hor-d4-cta-swap' : undefined}
                 >
-                  {trackPricing.meta.ctaLabel}
+                  <span className="hor-d4-cta-full">{trackPricing.meta.ctaLabel}</span>
+                  <span className="hor-d4-cta-short">Join Batch</span>
                 </span>
               </span>
               <ArrowRight size={15} />
@@ -293,23 +267,6 @@ export function DualPathHero({
             <ArrowRight size={15} />
           </a>
         </article>
-      </div>
-
-      <div className="hor-d4-mobile-dots" aria-label="Switch hero cards">
-        <button
-          type="button"
-          className={`hor-d4-mobile-dot ${activeMobileCard === 0 ? 'is-active' : ''}`}
-          onClick={() => scrollToCard(0)}
-        >
-          Communication Gym
-        </button>
-        <button
-          type="button"
-          className={`hor-d4-mobile-dot ${activeMobileCard === 1 ? 'is-active' : ''}`}
-          onClick={() => scrollToCard(1)}
-        >
-          Structured Programs
-        </button>
       </div>
     </div>
   )

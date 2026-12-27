@@ -171,6 +171,10 @@
   height: 13px;
 }
 
+.hor-d4-cta-short {
+  display: none;
+}
+
 @media (min-width: 769px) {
   .hor-home-hero {
     min-height: 100svh;
@@ -297,7 +301,8 @@
   }
 
   .hor-home-hero .hor-d4-h1 {
-    font-size: 27px;
+    font-size: clamp(18px, 5.8vw, 26px);
+    white-space: nowrap;
   }
 
   .hor-home-hero .hor-d4-card {
@@ -321,12 +326,47 @@
     margin-top: 12px;
   }
 
-  .hor-home-hero .hor-d4-mobile-dots {
-    margin-top: 10px;
-  }
-
   .hor-home-hero .hor-trust-wrap {
     margin-top: 16px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hor-home-hero .hor-d4-meta-row {
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding-top: 11px;
+  }
+
+  .hor-home-hero .hor-d4-price strong {
+    font-size: clamp(20px, 5.6vw, 23px);
+  }
+
+  .hor-home-hero .hor-d4-price span,
+  .hor-home-hero .hor-d4-price-strike {
+    font-size: 12px;
+  }
+
+  .hor-home-hero .hor-d4-session-note {
+    margin-top: 2px;
+    font-size: 11px;
+  }
+
+  .hor-home-hero .hor-d4-meta-row .hor-btn-primary {
+    flex-shrink: 0;
+    padding: 9px 14px;
+    font-size: 12.5px;
+    gap: 5px;
+  }
+
+  .hor-d4-cta-full {
+    display: none;
+  }
+
+  .hor-d4-cta-short {
+    display: inline;
   }
 }
 
@@ -783,6 +823,29 @@
   }
 }
 
+@media (max-width: 768px) and (prefers-reduced-motion: no-preference) {
+  @keyframes horD4MobileReveal {
+    0% {
+      opacity: 0;
+      transform: translate3d(0, 24px, 0) scale(0.97);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0) scale(1);
+    }
+  }
+
+  .hor-d4-card.is-enter-left {
+    animation: horD4MobileReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.08s both;
+    will-change: transform, opacity;
+  }
+
+  .hor-d4-card.is-enter-right {
+    animation: horD4MobileReveal 0.85s cubic-bezier(0.22, 1, 0.36, 1) 0.16s both;
+    will-change: transform, opacity;
+  }
+}
+
 .hor-d4-photo {
   position: relative;
   height: 190px;
@@ -982,19 +1045,15 @@
   color: #075bb9;
 }
 
-@media (max-width: 640px) {
+@media (max-width: 768px) {
   .cg-track-btn {
-    flex-direction: column;
-    gap: 3px;
-    font-size: clamp(10.5px, 3vw, 12px);
-    padding: 7px 6px;
-    white-space: normal;
+    padding: 8px 8px;
+    font-size: clamp(11.5px, 3.2vw, 12.5px);
     text-align: center;
   }
 
   .cg-track-price {
-    padding: 2px 7px;
-    font-size: 10.5px;
+    display: none;
   }
 }
 
@@ -1318,10 +1377,6 @@
   margin-left: 3px;
 }
 
-.hor-d4-mobile-dots {
-  display: none;
-}
-
 /* =========================================================================
    Floating Bottom Design Switcher (1 / 2 / 3 / 4)
    ========================================================================= */
@@ -1447,33 +1502,6 @@
     min-width: 0;
     scroll-snap-align: start;
     box-sizing: border-box;
-  }
-
-  .hor-d4-mobile-dots {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin-top: 6px;
-  }
-
-  .hor-d4-mobile-dot {
-    padding: 5px 12px;
-    border-radius: 999px;
-    border: 1px solid #d4e2f2;
-    background: #ffffff;
-    color: #5b7088;
-    font-family: inherit;
-    font-size: 11.5px;
-    font-weight: 700;
-    cursor: pointer;
-    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
-  }
-
-  .hor-d4-mobile-dot.is-active {
-    background: #eff6ff;
-    border-color: #075bb9;
-    color: #075bb9;
   }
 }
 
