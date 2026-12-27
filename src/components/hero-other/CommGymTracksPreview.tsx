@@ -327,9 +327,7 @@ export function CommGymTracksPreview({ header, trustBar }: CommGymTracksPreviewP
             {/* Header Bar */}
             <header className="comm-gym-header-bar cgp-section-head">
               <div className="comm-gym-header-copy">
-                <span className="comm-gym-brand-kicker">
-                  Separate Curated Batches · Students &amp; Professionals
-                </span>
+
                 <div className="comm-gym-heading-block">
                   <h2 className="comm-gym-title">
                     Communication <span>Gym</span>
