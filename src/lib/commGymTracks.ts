@@ -11,21 +11,21 @@ export type CommGymActivityIconKey =
   | 'book'
   | 'target'
 
-export const COMM_GYM_STATEMENT =
-  'Developing people who can think, articulate, influence and lead.'
-
 export interface CommGymTrackMeta {
   id: CommGymTrackId
   pill: string
   badge: string
   audienceLine: string
   heroPitch: string
+  heroShortPitch: string
   sectionDesc: string
   regularPrice: number
   sessionsPerMonth: number
   schedule: string
   batchSize: string
   ctaLabel: string
+  imageUrl: string
+  imageAlt: string
   activities: ReadonlyArray<{ label: string; iconKey: CommGymActivityIconKey }>
 }
 
@@ -36,13 +36,17 @@ export const COMM_GYM_TRACKS: Record<CommGymTrackId, CommGymTrackMeta> = {
     badge: 'FOR COLLEGE STUDENTS AND GRADUATES',
     audienceLine: 'For college students and graduates.',
     heroPitch:
-      'For college students and graduates — 12 sessions per month.',
+      'For college students and graduates — master intellectual discussions, debates and rebuttals, impromptu speaking, critical thinking, real-world vocabulary, and group confidence.',
+    heroShortPitch:
+      'Think fast, debate sharply, and speak without hesitation through live discussions, impromptu speaking, and real-world group practice.',
     sectionDesc: 'For college students and graduates.',
     regularPrice: 1999,
     sessionsPerMonth: 12,
     schedule: '12 Sessions / Month',
     batchSize: 'Small Focused Cohort',
     ctaLabel: 'Join Students Batch',
+    imageUrl: '/assets/comm-gym-circle.jpg',
+    imageAlt: 'VERBORA Communication Gym session for college students and graduates',
     activities: [
       { label: 'Intellectual discussions', iconKey: 'message' },
       { label: 'Debates and rebuttals', iconKey: 'users' },
@@ -58,13 +62,17 @@ export const COMM_GYM_TRACKS: Record<CommGymTrackId, CommGymTrackMeta> = {
     badge: 'FOR WORKING PROFESSIONALS AND ASPIRING LEADERS',
     audienceLine: 'For working professionals and aspiring leaders.',
     heroPitch:
-      'For working professionals and aspiring leaders — 10 sessions per month.',
+      'For working professionals and aspiring leaders — sharpen executive presence, business and leadership communication, negotiation, difficult conversations, and stakeholder presentations.',
+    heroShortPitch:
+      'Influence rooms, negotiate with clarity, and lead high-stakes conversations through executive presence and live stakeholder role-plays.',
     sectionDesc: 'For working professionals and aspiring leaders.',
     regularPrice: 2999,
     sessionsPerMonth: 10,
     schedule: '10 Sessions / Month',
     batchSize: 'Small Executive Cohort',
     ctaLabel: 'Join Professionals Batch',
+    imageUrl: '/assets/comm-gym-professionals.jpg',
+    imageAlt: 'VERBORA Communication Gym session for working professionals and aspiring leaders',
     activities: [
       { label: 'Executive presence', iconKey: 'briefcase' },
       { label: 'Business communication', iconKey: 'message' },

@@ -17,7 +17,7 @@ import {
   X,
 } from 'lucide-react'
 import { COMM_GYM_HERO_PHOTO_URL } from './DualPathHero'
-import { COMM_GYM_STATEMENT, COMM_GYM_TRACKS } from '../../lib/commGymTracks'
+import { COMM_GYM_TRACKS } from '../../lib/commGymTracks'
 import './hero-other.css'
 import './comm-gym-preview.css'
 
@@ -42,7 +42,7 @@ const TRACKS: Record<TrackId, TrackInfo> = {
     id: 'students',
     pill: COMM_GYM_TRACKS.students.pill,
     badge: COMM_GYM_TRACKS.students.badge,
-    heroPitch: COMM_GYM_STATEMENT,
+    heroPitch: COMM_GYM_TRACKS.students.heroPitch,
     sectionDesc: COMM_GYM_TRACKS.students.audienceLine,
     price: COMM_GYM_TRACKS.students.regularPrice,
     schedule: COMM_GYM_TRACKS.students.schedule,
@@ -61,7 +61,7 @@ const TRACKS: Record<TrackId, TrackInfo> = {
     id: 'professionals',
     pill: COMM_GYM_TRACKS.professionals.pill,
     badge: COMM_GYM_TRACKS.professionals.badge,
-    heroPitch: COMM_GYM_STATEMENT,
+    heroPitch: COMM_GYM_TRACKS.professionals.heroPitch,
     sectionDesc: COMM_GYM_TRACKS.professionals.audienceLine,
     price: COMM_GYM_TRACKS.professionals.regularPrice,
     schedule: COMM_GYM_TRACKS.professionals.schedule,
@@ -241,7 +241,7 @@ export function CommGymTracksPreview({ header, trustBar }: CommGymTracksPreviewP
 
                 {variant === '3' && (
                   <p>
-                    {COMM_GYM_STATEMENT} Separate live cohorts for college students (12 sessions/month) and working professionals (10 sessions/month).
+                    Separate live cohorts for college students (12 sessions/month) and working professionals (10 sessions/month).
                   </p>
                 )}
               </div>

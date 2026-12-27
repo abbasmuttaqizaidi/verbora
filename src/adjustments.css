@@ -13976,30 +13976,6 @@ section.comm-gym-section {
   max-width: 620px;
 }
 
-.comm-gym-statement-highlight {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 11px 15px;
-  border-radius: 14px;
-  border-left: 4px solid #075bb9;
-  background: linear-gradient(135deg, #e0f2fe 0%, #f0f9ff 100%);
-  border-top: 1px solid #bae6fd;
-  border-right: 1px solid #bae6fd;
-  border-bottom: 1px solid #bae6fd;
-  color: #071d46;
-  font-family: Manrope, 'DM Sans', sans-serif;
-  font-size: 15px;
-  font-weight: 800;
-  line-height: 1.38;
-  box-shadow: 0 8px 20px rgba(7, 91, 185, 0.08);
-}
-
-.comm-gym-statement-highlight svg {
-  color: #0284c7;
-  flex-shrink: 0;
-}
-
 .comm-gym-highlights {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -14131,6 +14107,19 @@ section.comm-gym-section {
   object-fit: cover;
   object-position: center 52%;
   display: block;
+}
+
+.comm-gym-photo.cg-track-photo,
+.comm-gym-mobile-thumb .cg-track-photo {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.comm-gym-photo.cg-track-photo.is-active,
+.comm-gym-mobile-thumb .cg-track-photo.is-active {
+  opacity: 1;
 }
 
 .comm-gym-photo-badge {
@@ -18567,6 +18556,7 @@ section.comm-gym-section {
   }
 
   .comm-gym-mobile-thumb {
+    position: relative;
     display: block !important;
     width: 82px;
     height: 82px;

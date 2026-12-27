@@ -98,20 +98,29 @@
   margin-top: 28px;
 }
 
-/* Home Dual-Path Hero Wrapper (no bottom switcher padding) */
+/* Home Dual-Path Hero Wrapper (locked top flow so async badges never shift hero downward) */
 .hor-home-hero {
   background: linear-gradient(180deg, #f8fbff 0%, #f0f6fc 100%);
   color: #101c30;
   font-family: 'DM Sans', Manrope, -apple-system, BlinkMacSystemFont, sans-serif;
-  padding: 88px 0 42px;
+  padding: 140px 0 20px;
   box-sizing: border-box;
   overflow-x: clip;
   position: relative;
 }
 
 .hor-home-hero .vhm-offer-strip-shell {
-  margin: 0 auto 18px;
-  padding: 0;
+  position: absolute;
+  top: 78px;
+  left: 0;
+  right: 0;
+  z-index: 12;
+  margin: 0 auto !important;
+  padding: 0 36px;
+}
+
+.hor-home-hero .hor-d4-head {
+  margin-bottom: 24px;
 }
 
 .hor-home-hero .hero-bottom-trust-bar {
@@ -120,22 +129,204 @@
   box-sizing: border-box;
 }
 
-@media (max-width: 640px) {
+.hor-home-hero .hor-trust-wrap {
+  margin-top: 22px;
+}
+
+.hor-home-hero .hor-d4-meta-row {
+  padding-top: 9px;
+  gap: 10px;
+}
+
+.hor-home-hero .hor-d4-price {
+  white-space: nowrap;
+}
+
+.hor-home-hero .hor-d4-price strong {
+  font-size: 18px;
+}
+
+.hor-home-hero .hor-d4-price span {
+  font-size: 11.5px;
+}
+
+.hor-home-hero .hor-d4-price-strike {
+  margin-left: 5px;
+  font-size: 11.5px;
+}
+
+.hor-home-hero .hor-d4-session-note {
+  margin-top: 1px;
+  font-size: 10.5px;
+}
+
+.hor-home-hero .hor-d4-meta-row .hor-btn-primary {
+  padding: 7px 14px;
+  font-size: 12px;
+  gap: 6px;
+}
+
+.hor-home-hero .hor-d4-meta-row .hor-btn-primary svg {
+  width: 13px;
+  height: 13px;
+}
+
+@media (min-width: 769px) {
   .hor-home-hero {
-    padding: 74px 0 28px;
+    min-height: 100svh;
+    padding: 141px 0 18px;
   }
 
   .hor-home-hero .hor-d4-head {
-    margin-bottom: 18px;
+    margin-bottom: 24px;
+  }
+
+  .hor-home-hero .hor-d4-h1 {
+    font-size: clamp(28px, 2.8vw, 38px);
+  }
+
+  .hor-home-hero .hor-d4-grid {
+    gap: 22px;
   }
 
   .hor-home-hero .hor-d4-card {
-    padding: 18px 16px;
-    border-radius: 18px;
+    height: clamp(394px, 46vh, 414px);
+    min-height: clamp(394px, 46vh, 414px);
+    box-sizing: border-box;
+    padding: 16px 22px;
+    gap: 10px;
   }
 
   .hor-home-hero .hor-d4-photo {
-    height: 165px;
+    height: clamp(152px, 19vh, 178px);
+  }
+
+  .hor-home-hero .cg-track-toggle {
+    margin-top: 10px;
+  }
+
+  .hor-home-hero .cg-track-btn {
+    padding: 6px 10px;
+  }
+
+  .hor-home-hero .hor-d4-card h2 {
+    margin-top: 4px;
+    font-size: 22px;
+  }
+
+  .hor-home-hero .hor-d4-card h2.hor-d4-gym-title {
+    margin-top: 9px !important;
+    font-size: clamp(27px, 2.55vw, 34px);
+    line-height: 1.1;
+  }
+
+  .hor-home-hero .hor-d4-card p,
+  .hor-home-hero .hor-d4-track-summary {
+    margin-top: 6px !important;
+    font-size: clamp(13px, 1vw, 13.8px) !important;
+    line-height: 1.48 !important;
+  }
+
+  .hor-home-hero .hor-d4-track-summary {
+    width: 100%;
+    max-width: none;
+    color: #334155 !important;
+  }
+
+  .hor-home-hero .hor-d4-courses-top {
+    flex: 1 1 auto;
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .hor-home-hero .hor-d4-course-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    gap: clamp(4px, 0.65vh, 6px);
+    margin-top: 10px;
+  }
+
+  .hor-home-hero .hor-d4-orb-stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    margin-top: 10px;
+  }
+
+  .hor-home-hero .hor-d4-course-item {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 28px;
+    max-height: 58px;
+    padding: 0 12px;
+    gap: 8px;
+    font-size: 13px;
+    box-sizing: border-box;
+  }
+
+  .hor-home-hero .hor-d4-course-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .hor-home-hero .hor-btn-secondary {
+    padding: 9px 18px;
+    font-size: 13px;
+  }
+
+  .hor-home-hero .hero-bottom-trust-bar {
+    padding: 13px 22px;
+  }
+}
+
+@media (max-width: 640px) {
+  .hor-home-hero {
+    padding: 120px 0 24px;
+  }
+
+  .hor-home-hero .vhm-offer-strip-shell {
+    top: 66px;
+    padding: 0 12px;
+  }
+
+  .hor-home-hero .hor-d4-head {
+    margin-bottom: 20px;
+  }
+
+  .hor-home-hero .hor-d4-h1 {
+    font-size: 27px;
+  }
+
+  .hor-home-hero .hor-d4-card {
+    padding: 15px 15px;
+    border-radius: 18px;
+    gap: 12px;
+  }
+
+  .hor-home-hero .hor-d4-photo {
+    height: 178px;
+  }
+
+  .hor-home-hero .hor-d4-card h2.hor-d4-gym-title {
+    margin-top: 10px !important;
+    font-size: clamp(25px, 7.1vw, 29px);
+    line-height: 1.12;
+  }
+
+  .hor-home-hero .hor-d4-course-list {
+    gap: 7px;
+    margin-top: 12px;
+  }
+
+  .hor-home-hero .hor-d4-mobile-dots {
+    margin-top: 10px;
+  }
+
+  .hor-home-hero .hor-trust-wrap {
+    margin-top: 16px;
   }
 }
 
@@ -558,6 +749,40 @@
   box-shadow: 0 22px 50px rgba(7, 91, 185, 0.11);
 }
 
+@media (min-width: 769px) and (prefers-reduced-motion: no-preference) {
+  @keyframes horD4SlideFromLeft {
+    0% {
+      opacity: 0;
+      transform: translate3d(-90px, 0, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  @keyframes horD4SlideFromRight {
+    0% {
+      opacity: 0;
+      transform: translate3d(90px, 0, 0);
+    }
+    100% {
+      opacity: 1;
+      transform: translate3d(0, 0, 0);
+    }
+  }
+
+  .hor-d4-card.is-enter-left {
+    animation: horD4SlideFromLeft 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+    will-change: transform, opacity;
+  }
+
+  .hor-d4-card.is-enter-right {
+    animation: horD4SlideFromRight 1.25s cubic-bezier(0.22, 1, 0.36, 1) 0.18s both;
+    will-change: transform, opacity;
+  }
+}
+
 .hor-d4-photo {
   position: relative;
   height: 190px;
@@ -579,25 +804,12 @@
   font-weight: 800;
   letter-spacing: 0.05em;
   box-shadow: 0 6px 16px rgba(185, 28, 28, 0.34);
-}
-
-.hor-d4-track-badge {
-  position: absolute;
-  top: 12px;
-  left: 12px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: rgba(16, 28, 48, 0.82);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  color: #ffffff;
-  font-family: Manrope, 'DM Sans', sans-serif;
-  font-size: 11px;
-  font-weight: 700;
+  z-index: 2;
 }
 
 /* Segmented Comm Gym Track Switcher (For Students | For Professionals) */
 .cg-track-toggle {
+  position: relative;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
@@ -612,7 +824,31 @@
   overflow: hidden;
 }
 
+.cg-track-toggle::before {
+  content: '';
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 7px);
+  border-radius: 9px;
+  background: #ffffff;
+  border: 1px solid #bfdbfe;
+  box-shadow: 0 4px 12px rgba(7, 91, 185, 0.14);
+  box-sizing: border-box;
+  pointer-events: none;
+  z-index: 0;
+  transform: translateX(0);
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.cg-track-toggle[data-active='professionals']::before {
+  transform: translateX(calc(100% + 6px));
+}
+
 .cg-track-btn {
+  position: relative;
+  z-index: 1;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -632,7 +868,11 @@
   cursor: pointer;
   white-space: nowrap;
   box-sizing: border-box;
-  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease, box-shadow 0.16s ease;
+  transition: color 0.22s ease, transform 0.14s ease;
+}
+
+.cg-track-btn:active {
+  transform: scale(0.98);
 }
 
 .cg-track-btn:hover {
@@ -640,20 +880,18 @@
 }
 
 .cg-track-btn.is-active {
-  background: #ffffff;
   color: #075bb9;
-  border-color: #bfdbfe;
-  box-shadow: 0 4px 12px rgba(7, 91, 185, 0.12);
 }
 
 .cg-track-price {
   padding: 2px 7px;
   border-radius: 999px;
-  background: #e2e8f0;
+  background: #dce7f5;
   color: #334155;
   font-size: 11px;
   font-weight: 800;
   flex-shrink: 0;
+  transition: background-color 0.24s ease, color 0.24s ease;
 }
 
 .cg-track-btn.is-active .cg-track-price {
@@ -661,50 +899,79 @@
   color: #075bb9;
 }
 
+.hor-d4-track-summary.is-switching {
+  animation: horTrackSwap 0.3s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hor-d4-price-mask {
+  overflow: hidden;
+  min-width: 0;
+}
+
+.hor-d4-cta-mask {
+  display: inline-flex;
+  overflow: hidden;
+  vertical-align: middle;
+}
+
+.hor-d4-price.is-switching {
+  animation: horFooterEmergeDown 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hor-d4-price.is-switching .hor-d4-session-note {
+  animation: horFooterSubEmerge 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.06s both;
+}
+
+.hor-d4-cta-swap {
+  display: inline-block;
+  animation: horFooterEmergeDown 0.38s cubic-bezier(0.22, 1, 0.36, 1) 0.04s both;
+}
+
+@keyframes horTrackSwap {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes horFooterEmergeDown {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -105%, 0);
+  }
+  55% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes horFooterSubEmerge {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
 .hor-d4-gym-title {
   margin: 14px 0 0 !important;
 }
 
-.hor-d4-statement {
+.hor-d4-track-summary {
   margin: 10px 0 0 !important;
-  padding: 9px 12px;
-  border-radius: 12px;
-  border-left: 3px solid #075bb9;
-  background: linear-gradient(135deg, #eff6ff 0%, #f8fbff 100%);
   font-size: 13.5px !important;
-  font-weight: 700;
-  line-height: 1.42 !important;
-  color: #071d46 !important;
-}
-
-.hor-d4-audience-caption {
-  margin: 10px 0 0 !important;
-  font-size: 12.5px !important;
+  line-height: 1.5 !important;
   color: #475569 !important;
-}
-
-.hor-d4-audience-caption strong {
-  color: #075bb9;
-}
-
-.hor-d4-focus-pills {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 10px;
-}
-
-.hor-d4-focus-pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: #ffffff;
-  border: 1px solid #d5e5f5;
-  font-size: 11.5px;
-  font-weight: 600;
-  color: #102a4e;
-  line-height: 1.25;
 }
 
 .hor-d4-session-note {
@@ -758,11 +1025,19 @@
 }
 
 .hor-d4-photo img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center 52%;
   display: block;
+  opacity: 0;
+  transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hor-d4-photo img.is-active {
+  opacity: 1;
 }
 
 .hor-d4-card h2 {
@@ -790,6 +1065,210 @@
   flex-direction: column;
   gap: 8px;
   margin-top: 14px;
+}
+
+.hor-d4-orb-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  margin-top: 10px;
+  min-height: 205px;
+  border-radius: 18px;
+  background: radial-gradient(
+    circle at 50% 45%,
+    rgba(224, 242, 254, 0.55) 0%,
+    rgba(246, 249, 253, 0.65) 58%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  overflow: hidden;
+}
+
+.hor-d4-orb-wrap {
+  position: relative;
+  width: 78px;
+  height: 78px;
+  display: grid;
+  place-items: center;
+}
+
+.hor-d4-orb-halo {
+  position: absolute;
+  inset: 2px;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle,
+    rgba(4, 168, 235, 0.34) 0%,
+    rgba(7, 91, 185, 0.14) 55%,
+    rgba(7, 91, 185, 0) 75%
+  );
+  filter: blur(8px);
+  animation: horOrbBreathe 2.6s ease-in-out infinite;
+}
+
+.hor-d4-orb-ripple {
+  position: absolute;
+  inset: 8px;
+  border-radius: 50%;
+  border: 1.5px solid rgba(4, 168, 235, 0.42);
+  opacity: 0;
+  animation: horOrbRipple 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
+.hor-d4-orb-ripple.is-delayed {
+  animation-delay: 1.2s;
+}
+
+.hor-d4-orb-ring {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: conic-gradient(
+    from 0deg,
+    rgba(7, 91, 185, 0) 0deg,
+    rgba(7, 91, 185, 0.16) 110deg,
+    rgba(4, 168, 235, 0.85) 265deg,
+    rgba(125, 211, 252, 0.95) 335deg,
+    rgba(7, 91, 185, 0) 360deg
+  );
+  -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.5px));
+  mask: radial-gradient(farthest-side, transparent calc(100% - 2.5px), #000 calc(100% - 1.5px));
+  animation: horOrbSpin 2.1s linear infinite;
+}
+
+.hor-d4-orb-core {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 52% 48% 55% 45% / 46% 54% 46% 54%;
+  background:
+    radial-gradient(circle at 32% 28%, rgba(255, 255, 255, 0.94) 0%, rgba(186, 230, 253, 0.6) 24%, transparent 52%),
+    radial-gradient(circle at 72% 76%, #04a8eb 0%, #075bb9 48%, #06265b 100%);
+  box-shadow:
+    0 10px 26px rgba(7, 91, 185, 0.34),
+    inset 0 -6px 14px rgba(6, 38, 91, 0.32);
+  animation: horOrbMorph 3.8s ease-in-out infinite;
+}
+
+.hor-d4-orb-caption {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid #d5e7fa;
+  box-shadow: 0 4px 14px rgba(7, 91, 185, 0.08);
+}
+
+.hor-d4-orb-caption span {
+  font-family: Manrope, 'DM Sans', sans-serif;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  background: linear-gradient(90deg, #075bb9 0%, #04a8eb 45%, #06265b 75%, #075bb9 100%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: horOrbTextShimmer 2.4s linear infinite;
+}
+
+.hor-d4-course-list.is-revealed .hor-d4-course-item {
+  animation: horCourseReveal 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.hor-d4-course-list.is-revealed .hor-d4-course-item:nth-child(1) { animation-delay: 0.02s; }
+.hor-d4-course-list.is-revealed .hor-d4-course-item:nth-child(2) { animation-delay: 0.06s; }
+.hor-d4-course-list.is-revealed .hor-d4-course-item:nth-child(3) { animation-delay: 0.1s; }
+.hor-d4-course-list.is-revealed .hor-d4-course-item:nth-child(4) { animation-delay: 0.14s; }
+.hor-d4-course-list.is-revealed .hor-d4-course-item:nth-child(5) { animation-delay: 0.18s; }
+.hor-d4-course-list.is-revealed .hor-d4-course-item:nth-child(6) { animation-delay: 0.22s; }
+
+@keyframes horOrbBreathe {
+  0%, 100% {
+    transform: scale(0.9);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.16);
+    opacity: 1;
+  }
+}
+
+@keyframes horOrbRipple {
+  0% {
+    transform: scale(0.72);
+    opacity: 0.7;
+  }
+  100% {
+    transform: scale(1.42);
+    opacity: 0;
+  }
+}
+
+@keyframes horOrbSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes horOrbMorph {
+  0%, 100% {
+    transform: scale(0.96) rotate(0deg);
+    border-radius: 52% 48% 55% 45% / 46% 54% 46% 54%;
+  }
+  33% {
+    transform: scale(1.06) rotate(8deg);
+    border-radius: 44% 56% 48% 52% / 56% 44% 52% 48%;
+  }
+  66% {
+    transform: scale(0.99) rotate(-6deg);
+    border-radius: 56% 44% 52% 48% / 48% 52% 44% 56%;
+  }
+}
+
+@keyframes horOrbTextShimmer {
+  0% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: -120% 50%;
+  }
+}
+
+@keyframes horCourseReveal {
+  0% {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hor-d4-orb-halo,
+  .hor-d4-orb-ripple,
+  .hor-d4-orb-ring,
+  .hor-d4-orb-core,
+  .hor-d4-orb-caption span,
+  .hor-d4-course-list.is-revealed .hor-d4-course-item,
+  .hor-d4-track-summary.is-switching,
+  .hor-d4-price.is-switching,
+  .hor-d4-price.is-switching .hor-d4-session-note,
+  .hor-d4-cta-swap {
+    animation: none !important;
+  }
+
+  .cg-track-toggle::before,
+  .cg-track-btn,
+  .cg-track-price,
+  .hor-d4-photo img {
+    transition: none !important;
+  }
 }
 
 .hor-d4-course-item {

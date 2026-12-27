@@ -53,7 +53,6 @@ import {
 } from './types/database'
 import { sanitizeRichHtml, stripHtmlToText } from './lib/richText'
 import {
-  COMM_GYM_STATEMENT,
   COMM_GYM_TRACKS,
   type CommGymActivityIconKey,
   type CommGymTrackId,
@@ -2202,11 +2201,7 @@ function CommGymDetailsModal({
         </div>
 
         <div className="comm-gym-modal-body">
-          <div className="comm-gym-statement-highlight">
-            <Sparkles size={15} />
-            <span>{COMM_GYM_STATEMENT}</span>
-          </div>
-          <p className="comm-gym-modal-desc">{gymPricing.meta.sectionDesc}</p>
+          <p className="comm-gym-modal-desc">{gymPricing.meta.heroPitch}</p>
 
           <div className="comm-gym-modal-block">
             <div className="comm-gym-modal-block-head">WHAT HAPPENS IN THE GYM?</div>
@@ -2298,7 +2293,12 @@ function CommunicationGymSection({
   ]
 
   const renderTrackToggle = (extraClass = '') => (
-    <div className={`cg-track-toggle ${extraClass}`} role="tablist" aria-label="Choose Communication Gym track">
+    <div
+      className={`cg-track-toggle ${extraClass}`}
+      data-active={selectedTrack}
+      role="tablist"
+      aria-label="Choose Communication Gym track"
+    >
       {(['students', 'professionals'] as const).map(id => {
         const info = resolveCommGymTrackPricing(id, offersConfig)
         const isSelected = selectedTrack === id
@@ -2381,11 +2381,15 @@ function CommunicationGymSection({
 
                   {/* Compact square thumbnail visible on mobile beside heading */}
                   <div className="comm-gym-mobile-thumb" aria-hidden="true">
-                    <img
-                      src="/assets/comm-gym-circle.jpg"
-                      alt=""
-                      loading="lazy"
-                    />
+                    {(['students', 'professionals'] as const).map(id => (
+                      <img
+                        key={id}
+                        src={COMM_GYM_TRACKS[id].imageUrl}
+                        alt=""
+                        className={`cg-track-photo ${selectedTrack === id ? 'is-active' : ''}`}
+                        loading="lazy"
+                      />
+                    ))}
                   </div>
                 </div>
 
@@ -2393,12 +2397,7 @@ function CommunicationGymSection({
                   {renderTrackToggle('is-section-mobile')}
                 </div>
 
-                <div className="comm-gym-statement-highlight">
-                  <Sparkles size={16} />
-                  <span>{COMM_GYM_STATEMENT}</span>
-                </div>
-
-                <p className="comm-gym-desc">{gymPricing.meta.audienceLine}</p>
+                <p className="comm-gym-desc">{gymPricing.meta.heroPitch}</p>
 
                 <div className="comm-gym-highlights">
                   {trackHighlights.map(({ Icon, line1, line2 }) => (
@@ -2470,12 +2469,15 @@ function CommunicationGymSection({
               {/* Right Column: Prominent Live Photo + Floating Membership Card */}
               <div className="comm-gym-media-col">
                 <div className="comm-gym-photo-wrap">
-                  <img
-                    src="/assets/comm-gym-circle.jpg"
-                    alt="VERBORA Communication Gym live group speaking practice session"
-                    className="comm-gym-photo"
-                    loading="eager"
-                  />
+                  {(['students', 'professionals'] as const).map(id => (
+                    <img
+                      key={id}
+                      src={COMM_GYM_TRACKS[id].imageUrl}
+                      alt={COMM_GYM_TRACKS[id].imageAlt}
+                      className={`comm-gym-photo cg-track-photo ${selectedTrack === id ? 'is-active' : ''}`}
+                      loading="eager"
+                    />
+                  ))}
                 </div>
 
                 <div className="comm-gym-membership-card">
@@ -2975,7 +2977,7 @@ function LandingPage() {
   const [modalMode, setModalMode] = useState<'demo' | 'comm-gym'>('demo')
   const [gymTrack, setGymTrack] = useState<CommGymTrackId>('students')
   const [offersModalOpen, setOffersModalOpen] = useState(false)
-  const { courses: mergedCourses } = useMergedCourses()
+  const { courses: mergedCourses, isPending: coursesPending } = useMergedCourses()
   const { data: offersConfig } = useOffersConfigQuery()
 
   const showDemo = () => {
@@ -3015,6 +3017,7 @@ function LandingPage() {
           <div className="hor-container">
             <DualPathHero
               courses={mergedCourses}
+              isCoursesLoading={coursesPending}
               offersConfig={offersConfig}
               selectedTrack={gymTrack}
               onTrackChange={setGymTrack}

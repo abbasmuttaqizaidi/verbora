@@ -17,7 +17,7 @@ export const DEFAULT_OFFERS_CONFIG: OffersConfig = {
   comm_gym_badge_text: 'Founding Offer',
   comm_gym_title: 'Communication Gym Membership',
   comm_gym_subtitle:
-    'Developing people who can think, articulate, influence and lead.',
+    'Separate live cohorts for college students and working professionals.',
 }
 
 const OFFERS_COLUMNS =

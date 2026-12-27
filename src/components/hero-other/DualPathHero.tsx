@@ -1,9 +1,8 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from '@tanstack/react-router'
 import { ArrowRight, ArrowUpRight } from 'lucide-react'
 import { HeroOfferBrief, type OfferCourseSummary } from '../OffersSection'
 import {
-  COMM_GYM_STATEMENT,
   COMM_GYM_TRACKS,
   type CommGymTrackId,
   resolveCommGymTrackPricing,
@@ -12,6 +11,9 @@ import type { OffersConfig } from '../../types/database'
 import './hero-other.css'
 
 export const COMM_GYM_HERO_PHOTO_URL = '/assets/comm-gym-circle.jpg'
+
+let hasPlayedDesktopCardEntranceOnLoad = false
+let hasShownCoursesOrbOnLoad = false
 
 const FALLBACK_STRUCTURED_COURSES: ReadonlyArray<{
   id: string
@@ -27,6 +29,7 @@ const FALLBACK_STRUCTURED_COURSES: ReadonlyArray<{
 
 export interface DualPathHeroProps {
   courses?: OfferCourseSummary[]
+  isCoursesLoading?: boolean
   offersConfig?: OffersConfig
   selectedTrack?: CommGymTrackId
   onTrackChange?: (track: CommGymTrackId) => void
@@ -36,6 +39,7 @@ export interface DualPathHeroProps {
 
 export function DualPathHero({
   courses = [],
+  isCoursesLoading = false,
   offersConfig,
   selectedTrack,
   onTrackChange,
@@ -43,10 +47,36 @@ export function DualPathHero({
   onOpenOffers,
 }: DualPathHeroProps) {
   const [internalTrack, setInternalTrack] = useState<CommGymTrackId>('students')
+  const [trackSwitchCount, setTrackSwitchCount] = useState(0)
   const [activeMobileCard, setActiveMobileCard] = useState<0 | 1>(0)
+  const [animateDesktopEntrance] = useState(() => !hasPlayedDesktopCardEntranceOnLoad)
+  const [minOrbWindowActive, setMinOrbWindowActive] = useState(
+    () => Boolean(isCoursesLoading) && !hasShownCoursesOrbOnLoad,
+  )
   const sliderRef = useRef<HTMLDivElement | null>(null)
+
+  useEffect(() => {
+    const entranceTimer = window.setTimeout(() => {
+      hasPlayedDesktopCardEntranceOnLoad = true
+    }, 1500)
+    return () => window.clearTimeout(entranceTimer)
+  }, [])
+
+  useEffect(() => {
+    if (!minOrbWindowActive) return
+    const orbTimer = window.setTimeout(() => {
+      hasShownCoursesOrbOnLoad = true
+      setMinOrbWindowActive(false)
+    }, 1250)
+    return () => window.clearTimeout(orbTimer)
+  }, [minOrbWindowActive])
+
+  const showCoursesOrb = isCoursesLoading || minOrbWindowActive
   const activeTrack = selectedTrack ?? internalTrack
   const handleSelectTrack = (next: CommGymTrackId) => {
+    if (next !== activeTrack) {
+      setTrackSwitchCount(count => count + 1)
+    }
     setInternalTrack(next)
     onTrackChange?.(next)
   }
@@ -78,7 +108,7 @@ export function DualPathHero({
     courses.length > 0
       ? courses
           .filter(c => c.is_visible !== false && !c.is_upcoming)
-          .slice(0, 5)
+          .slice(0, 6)
           .map(c => ({
             id: c.id,
             title: c.title,
@@ -107,21 +137,28 @@ export function DualPathHero({
         className="hor-d4-grid"
         onScroll={handleSliderScroll}
       >
-        <article className="hor-d4-card is-featured">
+        <article className={`hor-d4-card is-featured ${animateDesktopEntrance ? 'is-enter-left' : ''}`}>
           <div>
             <div className="hor-d4-photo">
-              <img
-                src={COMM_GYM_HERO_PHOTO_URL}
-                alt="VERBORA Communication Gym session"
-              />
-              {trackPricing.hasOffer && trackPricing.discountPct > 0 ? (
+              {(['students', 'professionals'] as const).map(id => (
+                <img
+                  key={id}
+                  src={COMM_GYM_TRACKS[id].imageUrl}
+                  alt={COMM_GYM_TRACKS[id].imageAlt}
+                  className={activeTrack === id ? 'is-active' : undefined}
+                />
+              ))}
+              {trackPricing.hasOffer && trackPricing.discountPct > 0 && (
                 <span className="hor-d4-offer-badge">{trackPricing.discountPct}% OFF</span>
-              ) : (
-                <span className="hor-d4-track-badge">{trackPricing.meta.pill}</span>
               )}
             </div>
 
-            <div className="cg-track-toggle" role="tablist" aria-label="Choose Communication Gym track">
+            <div
+              className="cg-track-toggle"
+              data-active={activeTrack}
+              role="tablist"
+              aria-label="Choose Communication Gym track"
+            >
               {(['students', 'professionals'] as const).map(id => {
                 const info = resolveCommGymTrackPricing(id, offersConfig)
                 const isSelected = activeTrack === id
@@ -147,45 +184,50 @@ export function DualPathHero({
               Communication <span>Gym</span>
             </h2>
 
-            <p className="hor-d4-statement">{COMM_GYM_STATEMENT}</p>
-
-            <p className="hor-d4-audience-caption">
-              {trackPricing.meta.audienceLine} · <strong>{trackPricing.meta.schedule}</strong>
+            <p
+              key={`summary-${trackSwitchCount}`}
+              className={`hor-d4-track-summary ${trackSwitchCount > 0 ? 'is-switching' : ''}`}
+            >
+              {trackPricing.meta.heroShortPitch}
             </p>
-
-            <div className="hor-d4-focus-pills">
-              {trackPricing.meta.activities.map(item => (
-                <span key={item.label} className="hor-d4-focus-pill">
-                  {item.label}
-                </span>
-              ))}
-            </div>
           </div>
 
           <div className="hor-d4-meta-row">
-            <div className="hor-d4-price">
-              <strong>₹{trackPricing.finalPrice.toLocaleString('en-IN')}</strong>
-              <span>/ month</span>
-              {trackPricing.hasOffer && trackPricing.discountPct > 0 && (
-                <del className="hor-d4-price-strike">
-                  ₹{trackPricing.regularPrice.toLocaleString('en-IN')}
-                </del>
-              )}
-              <small className="hor-d4-session-note">{trackPricing.meta.schedule}</small>
+            <div className="hor-d4-price-mask">
+              <div
+                key={`price-${trackSwitchCount}`}
+                className={`hor-d4-price ${trackSwitchCount > 0 ? 'is-switching' : ''}`}
+              >
+                <strong>₹{trackPricing.finalPrice.toLocaleString('en-IN')}</strong>
+                <span>/ month</span>
+                {trackPricing.hasOffer && trackPricing.discountPct > 0 && (
+                  <del className="hor-d4-price-strike">
+                    ₹{trackPricing.regularPrice.toLocaleString('en-IN')}
+                  </del>
+                )}
+                <small className="hor-d4-session-note">{trackPricing.meta.schedule}</small>
+              </div>
             </div>
             <button
               type="button"
               className="hor-btn-primary"
               onClick={() => onJoinGym(activeTrack)}
             >
-              <span>{trackPricing.meta.ctaLabel}</span>
+              <span className="hor-d4-cta-mask">
+                <span
+                  key={`cta-${trackSwitchCount}`}
+                  className={trackSwitchCount > 0 ? 'hor-d4-cta-swap' : undefined}
+                >
+                  {trackPricing.meta.ctaLabel}
+                </span>
+              </span>
               <ArrowRight size={15} />
             </button>
           </div>
         </article>
 
-        <article className="hor-d4-card">
-          <div>
+        <article className={`hor-d4-card ${animateDesktopEntrance ? 'is-enter-right' : ''}`}>
+          <div className="hor-d4-courses-top">
             <p className="hor-eyebrow">STRUCTURED PROGRAMS</p>
             <h2>Guided Courses</h2>
             <p>
@@ -193,26 +235,46 @@ export function DualPathHero({
               readiness.
             </p>
 
-            <div className="hor-d4-course-list">
-              {courseRows.map(course => (
-                <Link
-                  key={course.id}
-                  to="/courses/$courseSlug"
-                  params={{ courseSlug: course.id }}
-                  className="hor-d4-course-item"
-                >
-                  <span>{course.title}</span>
-                  <span className="hor-d4-course-right">
-                    {(course.discount_percent ?? 0) > 0 && (
-                      <span className="hor-d4-course-discount">
-                        {course.discount_percent}% OFF
-                      </span>
-                    )}
-                    <ArrowUpRight size={15} />
-                  </span>
-                </Link>
-              ))}
-            </div>
+            {showCoursesOrb ? (
+              <div
+                className="hor-d4-orb-stage"
+                role="status"
+                aria-live="polite"
+                aria-label="Loading guided courses"
+              >
+                <div className="hor-d4-orb-wrap" aria-hidden="true">
+                  <span className="hor-d4-orb-ripple" />
+                  <span className="hor-d4-orb-ripple is-delayed" />
+                  <span className="hor-d4-orb-halo" />
+                  <span className="hor-d4-orb-ring" />
+                  <span className="hor-d4-orb-core" />
+                </div>
+                <span className="hor-d4-orb-caption">
+                  <span>Curating your learning tracks</span>
+                </span>
+              </div>
+            ) : (
+              <div className="hor-d4-course-list is-revealed">
+                {courseRows.map(course => (
+                  <Link
+                    key={course.id}
+                    to="/courses/$courseSlug"
+                    params={{ courseSlug: course.id }}
+                    className="hor-d4-course-item"
+                  >
+                    <span className="hor-d4-course-title">{course.title}</span>
+                    <span className="hor-d4-course-right">
+                      {(course.discount_percent ?? 0) > 0 && (
+                        <span className="hor-d4-course-discount">
+                          {course.discount_percent}% OFF
+                        </span>
+                      )}
+                      <ArrowUpRight size={15} />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
 
           <a

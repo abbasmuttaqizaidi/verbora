@@ -4,7 +4,6 @@ import { Link } from '@tanstack/react-router'
 import { motion, useReducedMotion } from 'motion/react'
 import { ArrowRight, CheckCircle2, UsersRound, X } from 'lucide-react'
 import {
-  COMM_GYM_STATEMENT,
   COMM_GYM_TRACKS,
   resolveCommGymTrackPricing,
 } from '../lib/commGymTracks'
@@ -329,9 +328,9 @@ export function HeroOfferBrief({
       <motion.button
         type="button"
         className="vhm-offer-ribbon"
-        initial={reducedMotion ? false : { opacity: 0, y: -10, scale: 0.98 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+        initial={reducedMotion ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.25, ease: 'easeOut' }}
         onClick={onOpenOffers}
       >
         <span className="vhm-offer-ribbon-tag">
@@ -580,7 +579,10 @@ export function OffersModal({
                     </span>
                   </span>
                   <h3>{effectiveCommGym?.title || 'Communication Gym Membership'}</h3>
-                  <p>{COMM_GYM_STATEMENT}</p>
+                  <p>
+                    {effectiveCommGym?.sub ||
+                      'Separate live cohorts for college students and working professionals.'}
+                  </p>
                   <div className="offers-modal-gym-perks">
                     <span>
                       <CheckCircle2 size={13} /> {COMM_GYM_TRACKS.students.pill}: {formatINR(studentTrack.finalPrice)}/mo ({COMM_GYM_TRACKS.students.schedule})
