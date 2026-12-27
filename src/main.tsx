@@ -2270,6 +2270,12 @@ function CommunicationGymSection({
   onTrackChange: (track: CommGymTrackId) => void
 }) {
   const [detailsOpen, setDetailsOpen] = useState(false)
+  const [prevTrack, setPrevTrack] = useState<CommGymTrackId>(selectedTrack)
+  const [switchSeq, setSwitchSeq] = useState(0)
+  if (selectedTrack !== prevTrack) {
+    setPrevTrack(selectedTrack)
+    setSwitchSeq(seq => seq + 1)
+  }
   const { data: offersConfig } = useOffersConfigQuery()
   const gymPricing = resolveCommGymTrackPricing(selectedTrack, offersConfig)
   const offerRibbonLabel =
@@ -2300,7 +2306,6 @@ function CommunicationGymSection({
       aria-label="Choose Communication Gym track"
     >
       {(['students', 'professionals'] as const).map(id => {
-        const info = resolveCommGymTrackPricing(id, offersConfig)
         const isSelected = selectedTrack === id
         return (
           <button
@@ -2312,7 +2317,6 @@ function CommunicationGymSection({
             onClick={() => onTrackChange(id)}
           >
             <span>{COMM_GYM_TRACKS[id].pill}</span>
-            <span className="cg-track-price">₹{info.finalPrice.toLocaleString('en-IN')}</span>
           </button>
         )
       })}
@@ -2346,7 +2350,6 @@ function CommunicationGymSection({
                   <h2 className="comm-gym-title">
                     Communication <span>Gym</span>
                   </h2>
-                  <p className="comm-gym-tagline">Speak. Debate. Role-play. Grow.</p>
                 </div>
               </div>
 
@@ -2358,7 +2361,14 @@ function CommunicationGymSection({
                     className="comm-gym-cta-btn"
                     onClick={() => onJoinGym(selectedTrack)}
                   >
-                    <span>{gymPricing.meta.ctaLabel}</span>
+                    <span className="cg-cta-mask">
+                      <span
+                        key={`cta-${switchSeq}`}
+                        className={switchSeq > 0 ? 'cg-cta-swap' : undefined}
+                      >
+                        {gymPricing.meta.ctaLabel}
+                      </span>
+                    </span>
                     <MoveRight size={16} />
                   </button>
                 </div>
@@ -2375,7 +2385,6 @@ function CommunicationGymSection({
                       <h2 className="comm-gym-title">
                         Communication <span>Gym</span>
                       </h2>
-                      <p className="comm-gym-tagline">Speak. Debate. Role-play. Grow.</p>
                     </div>
                   </div>
 
@@ -2397,9 +2406,17 @@ function CommunicationGymSection({
                   {renderTrackToggle('is-section-mobile')}
                 </div>
 
-                <p className="comm-gym-desc">{gymPricing.meta.heroPitch}</p>
+                <p
+                  key={`desc-${switchSeq}`}
+                  className={`comm-gym-desc ${switchSeq > 0 ? 'is-cg-switching' : ''}`}
+                >
+                  {gymPricing.meta.heroPitch}
+                </p>
 
-                <div className="comm-gym-highlights">
+                <div
+                  key={`hl-${switchSeq}`}
+                  className={`comm-gym-highlights ${switchSeq > 0 ? 'is-cg-switching' : ''}`}
+                >
                   {trackHighlights.map(({ Icon, line1, line2 }) => (
                     <div key={`${line1}-${line2}`} className="comm-gym-highlight-card">
                       <span className="comm-gym-highlight-icon">
@@ -2413,7 +2430,10 @@ function CommunicationGymSection({
                   ))}
                 </div>
 
-                <div className="comm-gym-activities-box">
+                <div
+                  key={`act-${switchSeq}`}
+                  className={`comm-gym-activities-box ${switchSeq > 0 ? 'is-cg-switching' : ''}`}
+                >
                   <div className="comm-gym-activities-head">
                     {gymPricing.meta.badge} · {gymPricing.meta.schedule.toUpperCase()}
                   </div>
@@ -2440,20 +2460,25 @@ function CommunicationGymSection({
                 </button>
 
                 <div className="comm-gym-mobile-bottom">
-                  <div className="comm-gym-mobile-price">
-                    <strong>
-                      ₹{gymPricing.finalPrice.toLocaleString('en-IN')}<span>/mo</span>
-                      {gymPricing.hasOffer && gymPricing.discountPct > 0 && (
-                        <del className="comm-gym-price-strike">
-                          ₹{gymPricing.regularPrice.toLocaleString('en-IN')}
-                        </del>
-                      )}
-                    </strong>
-                    <small>
-                      {gymPricing.discountPct > 0
-                        ? `${gymPricing.discountPct}% OFF · ${gymPricing.meta.schedule}`
-                        : `${gymPricing.meta.pill} · ${gymPricing.meta.schedule}`}
-                    </small>
+                  <div className="comm-gym-mobile-price-mask">
+                    <div
+                      key={`mprice-${switchSeq}`}
+                      className={`comm-gym-mobile-price ${switchSeq > 0 ? 'is-cg-switching' : ''}`}
+                    >
+                      <strong>
+                        ₹{gymPricing.finalPrice.toLocaleString('en-IN')}<span>/mo</span>
+                        {gymPricing.hasOffer && gymPricing.discountPct > 0 && (
+                          <del className="comm-gym-price-strike">
+                            ₹{gymPricing.regularPrice.toLocaleString('en-IN')}
+                          </del>
+                        )}
+                      </strong>
+                      <small>
+                        {gymPricing.discountPct > 0
+                          ? `${gymPricing.discountPct}% OFF · ${gymPricing.meta.schedule}`
+                          : `${gymPricing.meta.pill} · ${gymPricing.meta.schedule}`}
+                      </small>
+                    </div>
                   </div>
                   <button
                     type="button"
@@ -2481,24 +2506,29 @@ function CommunicationGymSection({
                 </div>
 
                 <div className="comm-gym-membership-card">
-                  <div className="comm-gym-membership-copy">
-                    <span className="comm-gym-membership-kicker">
-                      {gymPricing.discountPct > 0
-                        ? `${gymPricing.meta.pill.toUpperCase()} · ${gymPricing.discountPct}% OFF`
-                        : gymPricing.meta.badge}
-                    </span>
-                    <div className="comm-gym-membership-price">
-                      <strong>₹{gymPricing.finalPrice.toLocaleString('en-IN')}</strong>
-                      <span>/ month</span>
-                      {gymPricing.hasOffer && gymPricing.discountPct > 0 && (
-                        <del className="comm-gym-price-strike">
-                          ₹{gymPricing.regularPrice.toLocaleString('en-IN')}
-                        </del>
-                      )}
+                  <div className="comm-gym-membership-mask">
+                    <div
+                      key={`mem-${switchSeq}`}
+                      className={`comm-gym-membership-copy ${switchSeq > 0 ? 'is-cg-switching' : ''}`}
+                    >
+                      <span className="comm-gym-membership-kicker">
+                        {gymPricing.discountPct > 0
+                          ? `${gymPricing.meta.pill.toUpperCase()} · ${gymPricing.discountPct}% OFF`
+                          : gymPricing.meta.badge}
+                      </span>
+                      <div className="comm-gym-membership-price">
+                        <strong>₹{gymPricing.finalPrice.toLocaleString('en-IN')}</strong>
+                        <span>/ month</span>
+                        {gymPricing.hasOffer && gymPricing.discountPct > 0 && (
+                          <del className="comm-gym-price-strike">
+                            ₹{gymPricing.regularPrice.toLocaleString('en-IN')}
+                          </del>
+                        )}
+                      </div>
+                      <p className="comm-gym-membership-meta">
+                        {gymPricing.meta.schedule} &nbsp;&bull;&nbsp; {gymPricing.meta.batchSize}
+                      </p>
                     </div>
-                    <p className="comm-gym-membership-meta">
-                      {gymPricing.meta.schedule} &nbsp;&bull;&nbsp; {gymPricing.meta.batchSize}
-                    </p>
                   </div>
                   <div className="comm-gym-membership-pill">
                     A Practical Speaking Community for Life.
@@ -3029,6 +3059,11 @@ function LandingPage() {
             </div>
           </div>
         </section>
+        <CommunicationGymSection
+          selectedTrack={gymTrack}
+          onTrackChange={setGymTrack}
+          onJoinGym={showJoinGym}
+        />
         <div className="content-shell without-demo">
           <CoursesSection />
           <PlacementsSection />
@@ -3036,11 +3071,6 @@ function LandingPage() {
           <HomeTrainerSection onDemo={showDemo} />
           <StoriesSection />
         </div>
-        <CommunicationGymSection
-          selectedTrack={gymTrack}
-          onTrackChange={setGymTrack}
-          onJoinGym={showJoinGym}
-        />
       </main>
       <SiteFooter onDemo={showDemo} />
       <DemoModal

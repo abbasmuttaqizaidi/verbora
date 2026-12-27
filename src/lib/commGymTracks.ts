@@ -79,7 +79,6 @@ export const COMM_GYM_TRACKS: Record<CommGymTrackId, CommGymTrackMeta> = {
       { label: 'Leadership communication', iconKey: 'users' },
       { label: 'Negotiation and persuasion', iconKey: 'target' },
       { label: 'Difficult conversations', iconKey: 'mic' },
-      { label: 'Presentation and stakeholder management', iconKey: 'sparkles' },
     ],
   },
 }

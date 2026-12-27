@@ -72,7 +72,6 @@ const TRACKS: Record<TrackId, TrackInfo> = {
       { label: 'Leadership communication', Icon: UsersRound },
       { label: 'Negotiation and persuasion', Icon: Sparkles },
       { label: 'Difficult conversations', Icon: Mic2 },
-      { label: 'Presentation and stakeholder management', Icon: GraduationCap },
     ],
     ctaLabel: 'Join Professionals Batch',
   },
