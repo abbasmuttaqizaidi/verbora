@@ -1838,6 +1838,112 @@ const placementCompanies = [
       </svg>
     ),
   },
+  {
+    id: 'siemens',
+    name: 'Siemens',
+    subtitle: 'Industrial Tech & Automation',
+    renderLogo: () => (
+      <svg viewBox="0 0 156 36" className="placement-logo-svg" aria-hidden="true">
+        <text
+          x="78"
+          y="25.5"
+          textAnchor="middle"
+          fill="#009999"
+          fontFamily="Montserrat, Manrope, 'DM Sans', sans-serif"
+          fontSize="21.5"
+          fontWeight="900"
+          letterSpacing="1.1"
+        >
+          SIEMENS
+        </text>
+      </svg>
+    ),
+  },
+  {
+    id: 'capgemini',
+    name: 'Capgemini',
+    subtitle: 'Consulting & Digital Tech',
+    renderLogo: () => (
+      <svg viewBox="0 0 166 36" className="placement-logo-svg" aria-hidden="true">
+        <text
+          x="74"
+          y="25"
+          textAnchor="middle"
+          fill="#0070AD"
+          fontFamily="Manrope, 'DM Sans', sans-serif"
+          fontSize="22"
+          fontWeight="800"
+          letterSpacing="-0.7"
+        >
+          Capgemini
+        </text>
+        <path
+          d="M140 16.5c3.5-5.2 10.5-5.2 13.5-.5-2.6 5.2-9.6 5.8-13.5.5z"
+          fill="#12ABDB"
+        />
+      </svg>
+    ),
+  },
+  {
+    id: 'cisco',
+    name: 'CISCO',
+    subtitle: 'Networking & Cloud Security',
+    renderLogo: () => (
+      <svg viewBox="0 0 144 38" className="placement-logo-svg" aria-hidden="true">
+        <g fill="#049FD9">
+          <rect x="41" y="7" width="3" height="6" rx="1.5" />
+          <rect x="48" y="4" width="3" height="10" rx="1.5" />
+          <rect x="55" y="2" width="3" height="13" rx="1.5" />
+          <rect x="62" y="5" width="3" height="8" rx="1.5" />
+          <rect x="69" y="2" width="3" height="13" rx="1.5" />
+          <rect x="76" y="4" width="3" height="10" rx="1.5" />
+          <rect x="83" y="7" width="3" height="6" rx="1.5" />
+          <rect x="90" y="4" width="3" height="10" rx="1.5" />
+          <rect x="97" y="7" width="3" height="6" rx="1.5" />
+        </g>
+        <text
+          x="71"
+          y="31"
+          textAnchor="middle"
+          fill="#0E344D"
+          fontFamily="Montserrat, Manrope, 'DM Sans', sans-serif"
+          fontSize="14.5"
+          fontWeight="800"
+          letterSpacing="2.4"
+        >
+          CISCO
+        </text>
+      </svg>
+    ),
+  },
+  {
+    id: 'sap',
+    name: 'SAP',
+    subtitle: 'Enterprise Cloud & ERP',
+    renderLogo: () => (
+      <svg viewBox="0 0 120 36" className="placement-logo-svg" aria-hidden="true">
+        <defs>
+          <linearGradient id="sapGrad" x1="0" y1="0" x2="120" y2="36" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stopColor="#0FAAFF" />
+            <stop offset="100%" stopColor="#0066D6" />
+          </linearGradient>
+        </defs>
+        <polygon points="24,6 96,6 76,30 24,30" fill="url(#sapGrad)" />
+        <text
+          x="53"
+          y="24"
+          textAnchor="middle"
+          fill="#FFFFFF"
+          fontFamily="Montserrat, Manrope, 'DM Sans', sans-serif"
+          fontSize="18"
+          fontWeight="900"
+          letterSpacing="0.8"
+        >
+          SAP
+        </text>
+      </svg>
+    ),
+  },
 ]
 
 function PlacementsSection() {
