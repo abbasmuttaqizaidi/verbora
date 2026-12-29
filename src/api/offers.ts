@@ -12,7 +12,7 @@ export const DEFAULT_OFFERS_CONFIG: OffersConfig = {
   custom_headline: '',
   comm_gym_offer_active: false,
   comm_gym_discount_percent: 0,
-  comm_gym_monthly_price: 1999,
+  comm_gym_monthly_price: 2499,
   comm_gym_original_price: 0,
   comm_gym_badge_text: 'Founding Offer',
   comm_gym_title: 'Communication Gym Membership',
@@ -87,7 +87,7 @@ export function mapOffersRow(row: any): OffersConfig {
     ),
     comm_gym_monthly_price: Math.max(
       0,
-      Number(row.comm_gym_monthly_price ?? DEFAULT_OFFERS_CONFIG.comm_gym_monthly_price) || 1999
+      Number(row.comm_gym_monthly_price ?? DEFAULT_OFFERS_CONFIG.comm_gym_monthly_price) || 2499
     ),
     comm_gym_original_price: Math.max(0, Number(row.comm_gym_original_price ?? 0) || 0),
     comm_gym_badge_text:

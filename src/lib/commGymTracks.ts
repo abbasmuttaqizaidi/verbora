@@ -40,7 +40,7 @@ export const COMM_GYM_TRACKS: Record<CommGymTrackId, CommGymTrackMeta> = {
     heroShortPitch:
       'Think fast, debate sharply, and speak without hesitation through live discussions, impromptu speaking, and real-world group practice.',
     sectionDesc: 'For college students and graduates.',
-    regularPrice: 1999,
+    regularPrice: 2499,
     sessionsPerMonth: 12,
     schedule: '12 Sessions / Month',
     batchSize: 'Small Focused Cohort',
@@ -66,7 +66,7 @@ export const COMM_GYM_TRACKS: Record<CommGymTrackId, CommGymTrackMeta> = {
     heroShortPitch:
       'Influence rooms, negotiate with clarity, and lead high-stakes conversations through executive presence and live stakeholder role-plays.',
     sectionDesc: 'For working professionals and aspiring leaders.',
-    regularPrice: 2999,
+    regularPrice: 3999,
     sessionsPerMonth: 10,
     schedule: '10 Sessions / Month',
     batchSize: 'Small Executive Cohort',

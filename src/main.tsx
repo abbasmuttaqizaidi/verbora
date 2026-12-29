@@ -8081,7 +8081,13 @@ function VerboraEduAdminPage({ defaultRoute }: { defaultRoute?: 'leads' | 'testi
                       const waUrl = cleanPhone
                         ? `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
                             isGymLead
-                              ? `Hi ${lead.name}, thank you for applying to the VERBORA Communication Gym (₹1,999/Month)! When would be a good time to share batch timings and get you started?`
+                              ? `Hi ${lead.name}, thank you for applying to the VERBORA Communication Gym (${
+                                  lead.course?.includes('Professionals')
+                                    ? `₹${COMM_GYM_TRACKS.professionals.regularPrice.toLocaleString('en-IN')}/Month`
+                                    : lead.course?.includes('Students')
+                                      ? `₹${COMM_GYM_TRACKS.students.regularPrice.toLocaleString('en-IN')}/Month`
+                                      : `Students ₹${COMM_GYM_TRACKS.students.regularPrice.toLocaleString('en-IN')}/mo · Professionals ₹${COMM_GYM_TRACKS.professionals.regularPrice.toLocaleString('en-IN')}/mo`
+                                })! When would be a good time to share batch timings and get you started?`
                               : isContest
                                 ? `Hi ${lead.name}, thank you for registering for the VERBORA Speaking Contest!${lead.time_slot ? ` Your preferred slot is ${lead.time_slot}.` : ''} We will share your round details shortly.`
                                 : lead.lead_type === 'demo-booking'

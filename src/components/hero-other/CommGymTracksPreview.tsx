@@ -90,19 +90,19 @@ const VARIANT_META: Record<VariantId, { short: string; label: string; summary: s
     short: 'Option 1',
     label: 'Sync Toggle',
     summary:
-      'Hero card aur neeche full section dono mein synced [For Students ₹1,999 | For Professionals ₹2,999] toggle.',
+      'Hero card aur neeche full section dono mein synced [For Students ₹2,499 | For Professionals ₹3,999] toggle.',
   },
   '2': {
     short: 'Option 2',
     label: '2-Card Compare',
     summary:
-      'Hero mein split pricing chips aur neeche dono tracks (Students ₹1,999 vs Professionals ₹2,999) side-by-side.',
+      'Hero mein split pricing chips aur neeche dono tracks (Students ₹2,499 vs Professionals ₹3,999) side-by-side.',
   },
   '3': {
     short: 'Option 3',
     label: 'Hero Simple + Modal',
     summary:
-      'Hero bilkul clean/simple ("From ₹1,999/mo"); track toggle full section aur Join modal ke andar.',
+      'Hero bilkul clean/simple ("From ₹2,499/mo"); track toggle full section aur Join modal ke andar.',
   },
 }
 
@@ -173,7 +173,7 @@ export function CommGymTracksPreview({ header, trustBar }: CommGymTracksPreviewP
                   <span className="cgp-hero-corner-tag">
                     {variant === '1'
                       ? activeTrack.pill
-                      : 'Students ₹1,999 · Professionals ₹2,999'}
+                      : 'Students ₹2,499 · Professionals ₹3,999'}
                   </span>
                 </div>
 
@@ -220,7 +220,7 @@ export function CommGymTracksPreview({ header, trustBar }: CommGymTracksPreviewP
                         <GraduationCap size={15} />
                         <div>
                           <strong>Students Batch</strong>
-                          <span>₹1,999 / month</span>
+                          <span>₹2,499 / month</span>
                         </div>
                       </button>
                       <button
@@ -231,7 +231,7 @@ export function CommGymTracksPreview({ header, trustBar }: CommGymTracksPreviewP
                         <BriefcaseBusiness size={15} />
                         <div>
                           <strong>Professionals Batch</strong>
-                          <span>₹2,999 / month</span>
+                          <span>₹3,999 / month</span>
                         </div>
                       </button>
                     </div>
@@ -255,7 +255,7 @@ export function CommGymTracksPreview({ header, trustBar }: CommGymTracksPreviewP
                   ) : (
                     <>
                       <span className="cgp-from-label">Starting</span>
-                      <strong>₹1,999</strong>
+                      <strong>₹2,499</strong>
                       <span>/ month</span>
                     </>
                   )}

@@ -222,7 +222,7 @@ export function resolveOfferState(
   const minPct = percents.length > 0 ? Math.min(...percents) : 0
   const samePercent = percents.length > 0 && minPct === maxPct
 
-  const gymMonthly = commGymOffer?.monthlyPrice ?? 1999
+  const gymMonthly = commGymOffer?.monthlyPrice ?? COMM_GYM_TRACKS.students.regularPrice
   const gymOriginalMonthly = commGymOffer?.originalMonthlyPrice ?? 0
   const gymDiscountPct = Math.round(commGymOffer?.discountPercent ?? 0)
   const gymActive = Boolean(commGymOffer)

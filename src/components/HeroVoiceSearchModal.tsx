@@ -10,6 +10,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react'
+import { COMM_GYM_TRACKS } from '../lib/commGymTracks'
 import { stripHtmlToText } from '../lib/richText'
 import { CourseId } from '../types/database'
 
@@ -195,7 +196,7 @@ export function HeroVoiceSearchModal({
         id: 'action-comm-gym',
         kind: 'action',
         title: 'VERBORA Communication Gym',
-        subtitle: 'Students ₹1,999/mo (12 sessions) · Professionals ₹2,999/mo (10 sessions)',
+        subtitle: `${COMM_GYM_TRACKS.students.pill.replace(/^For /, '')} ₹${COMM_GYM_TRACKS.students.regularPrice.toLocaleString('en-IN')}/mo (${COMM_GYM_TRACKS.students.sessionsPerMonth} sessions) · ${COMM_GYM_TRACKS.professionals.pill.replace(/^For /, '')} ₹${COMM_GYM_TRACKS.professionals.regularPrice.toLocaleString('en-IN')}/mo (${COMM_GYM_TRACKS.professionals.sessionsPerMonth} sessions)`,
         badge: 'Membership',
         Icon: Dumbbell,
         keywords: 'communication gym debate role play speaking club daily practice membership',
